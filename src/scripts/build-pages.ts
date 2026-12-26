@@ -2,6 +2,7 @@ import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { resolve } from 'node:path';
 
 import { build } from 'esbuild';
+import { House } from 'lucide-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -15,9 +16,14 @@ import { createDemoData } from '@/scripts/demo-data';
 const out = 'dist/pages';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-for (const path of ['index.html', 'demo.css', 'demo.js', 'console.html']) {
+for (const path of ['index.html', 'demo.js', 'console.html']) {
   copyFileSync('scripts/pages/' + path, out + '/' + path);
 }
+// 外层菜单和嵌入的控制台使用同一套系统主题与导航样式。
+writeFileSync(out + '/demo.css', [
+  readFileSync('src/app/homelab.css', 'utf8'),
+  readFileSync('scripts/pages/demo.css', 'utf8'),
+].join('\n'));
 copyFileSync('public/icon.svg', out + '/icon.svg');
 copyFileSync('LICENSE', out + '/LICENSE');
 const notices = ['three', 'react', 'react-dom', 'lucide-react'].map(
@@ -30,6 +36,7 @@ writeFileSync(
 writeFileSync(out + '/.nojekyll', '');
 const fixture = createDemoData(Date.UTC(2026, 0, 1));
 const groups = GROUPS.filter((group) => group.id !== 'plugins').map((group) => ({
+  id: group.id,
   label: group.label,
   items: group.items.map(({ label, href, icon, tabs, feature }) => ({
     label,
@@ -46,6 +53,7 @@ const capabilities = getCapabilityRegistry()
   .map(describeCapability);
 const data = {
   ...fixture,
+  homeIcon: renderToStaticMarkup(createElement(House, { size: 17 })),
   groups,
   capabilities,
   protocol: MCP_PROTOCOL_VERSION,

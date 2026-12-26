@@ -210,7 +210,7 @@ function Home({ demo, entries, devices }) {
 export function ConsolePage({ path, params, demo }) {
   const [feedback, setFeedback] = useState('');
   const [, redraw] = useState(0);
-  const entries = demo.groups.flatMap((group) => group.items);
+  const { entries } = demo;
   const devices = demo.fixture.mesh.nodes.flatMap((node) => node.devices);
   function change(message, apply) {
     apply();

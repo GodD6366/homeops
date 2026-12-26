@@ -4,7 +4,7 @@ const frame = document.querySelector('iframe');
 const notice = document.querySelector('output');
 const loading = document.querySelector('#loading');
 const panel = document.querySelector('#console');
-const nav = document.querySelector('nav');
+const nav = document.querySelector('aside nav');
 const button = document.querySelector('#menu');
 const prefix = '/admin/netdash/v2';
 const { router, mesh, owners } = fixture;
@@ -27,30 +27,34 @@ const routes = new Map([
   ['/admin/backups', '/backups'],
   ['/admin/operations', '/operations'],
 ]);
-const groups = [{ label: '', items: [{ label: '首页启动台', path: '/home' }] }];
-for (const group of fixture.groups) {
-  const items = group.items.flatMap((item) => {
-    const entries = item.tabs ?? [item];
-    return entries.map((entry) => {
-      const path = routes.get(entry.href) ?? (entry.href.replace(prefix, '') || '/overview');
-      const label = path === '/overview' ? '网络概览' : entry.id === 'overview' ? '代理与分流 · 全球流向' : entry.label;
-      return { ...item, label, path };
-    });
-  });
-  groups.push({ label: group.label, items });
-}
-groups.splice(4, 0, {
-  label: '服务与接口',
-  items: [
-    { label: 'AI 用量监控', path: '/usage', feature: 'aiUsage' },
-    { label: 'AI 服务配置', path: '/ai', feature: 'aiConfig' },
-    { label: 'API 文档', path: '/docs', feature: 'apiDocs' },
-  ],
-});
-const entries = groups.flatMap((group) => group.items);
+// 侧栏与自托管版共用分组。页内标签和首页工具可单独寻址，不提升为侧栏入口。
+const home = { label: '首页', path: '/home', icon: fixture.homeIcon };
+const toPath = (href) => routes.get(href) ?? (href.replace(prefix, '') || '/overview');
+const groups = fixture.groups.map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({
+    ...item,
+    path: toPath(item.href),
+    tabs: item.tabs?.map((tab) => ({ ...tab, path: toPath(tab.href) })),
+  })),
+}));
+const entries = [
+  home,
+  ...groups.flatMap((group) => group.items.flatMap((item) =>
+    item.tabs?.map((tab) => ({ ...item, ...tab, parent: item })) ??
+      [{ ...item, label: item.path === '/overview' ? '网络概览' : item.label }],
+  )),
+  { label: 'AI 用量监控', path: '/usage', feature: 'aiUsage' },
+  { label: 'AI 服务配置', path: '/ai', feature: 'aiConfig' },
+  { label: 'API 文档', path: '/docs', feature: 'apiDocs' },
+];
+const search = document.querySelector('aside input');
+const tabs = document.querySelector('#tabs');
+const folded = new Set();
+let current = home;
 const native = ['/topology', '/overview', '/clients', '/hardware', '/timeline', '/proxy'];
 const audit = [];
-window.demo = { fixture, groups, audit, disabled: new Set(), log };
+window.demo = { fixture, entries, audit, disabled: new Set(), log };
 function log(title) {
   audit.unshift({ id: audit.length + 1, lastSeenAt: Date.now(), severity: 'info', title });
 }
@@ -58,32 +62,91 @@ log('加载演示家庭');
 function menu(open) {
   document.querySelector('.workspace').classList.toggle('open', open);
   button.setAttribute('aria-expanded', String(open));
+  button.setAttribute('aria-label', open ? '收起菜单' : '打开菜单');
+  if (open) nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
 }
 button.onclick = () => menu(button.getAttribute('aria-expanded') !== 'true');
 document.querySelector('#shade').onclick = () => menu(false);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') menu(false);
 });
-nav.onclick = () => menu(false);
+nav.onclick = (event) => {
+  if (event.target.closest('a')) menu(false);
+};
+search.oninput = drawMenu;
+
+function menuLink(item) {
+  const link = document.createElement('a');
+  link.href = '#' + item.path;
+  link.className = 'u5-side-item';
+  if (item.isTab) link.dataset.tab = 'true';
+  if (item.icon) link.innerHTML = item.icon;
+  link.append(item.label);
+  nav.append(link);
+}
+
+function highlightMenu() {
+  for (const link of nav.querySelectorAll('a')) {
+    const path = link.hash.slice(1);
+    const active = path === current.path || (path === current.parent?.path && !link.dataset.tab);
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
 
 function drawMenu() {
+  const query = search.value.trim().toLowerCase();
+  const matches = (value) => value.toLowerCase().includes(query);
   nav.replaceChildren();
+  menuLink(home);
   for (const group of groups) {
-    const items = group.items.filter((item) => !window.demo.disabled.has(item.feature));
+    const items = group.items.flatMap((item) => {
+      if (window.demo.disabled.has(item.feature)) return [];
+      if (matches(group.label) || matches(item.label)) return [item];
+      if (!item.tabs) return matches(item.href) ? [item] : [];
+      return item.tabs.filter((tab) => matches(tab.label) || matches(tab.href))
+        .map((tab) => ({ ...tab, icon: item.icon, isTab: true }));
+    });
     if (!items.length) continue;
-    if (group.label) {
-      const label = document.createElement('small');
-      label.textContent = group.label;
-      nav.append(label);
-    }
-    for (const item of items) {
-      const link = document.createElement('a');
-      link.href = '#' + item.path;
-      if (item.icon) link.innerHTML = item.icon;
-      link.append(item.label);
-      nav.append(link);
-    }
+    const closed = !query && folded.has(group.id);
+    const label = document.createElement('button');
+    label.textContent = group.label;
+    label.setAttribute('aria-expanded', String(!closed));
+    label.disabled = !!query;
+    label.onclick = () => {
+      if (closed) folded.delete(group.id);
+      else folded.add(group.id);
+      drawMenu();
+    };
+    nav.append(label);
+    if (!closed) items.forEach(menuLink);
   }
+  if (query && nav.childElementCount === 1) {
+    const empty = document.createElement('p');
+    empty.textContent = '没有匹配的菜单';
+    nav.append(empty);
+  }
+  highlightMenu();
+}
+
+function drawTabs(section) {
+  tabs.replaceChildren();
+  tabs.hidden = !current.tabs;
+  if (!current.tabs) return;
+  // 桌面网络看板已内置代理标签，移动端及扩展页由外层补齐。
+  tabs.setAttribute('aria-label', current.parent.label + '子菜单');
+  tabs.classList.toggle('mobile-only', section === '/proxy');
+  for (const tab of current.tabs) {
+    const active = tab.path === current.path;
+    const link = document.createElement('a');
+    link.className = 'u5-top-tab' + (active ? ' on' : '');
+    link.href = '#' + tab.path;
+    link.textContent = tab.label;
+    if (active) link.setAttribute('aria-current', 'page');
+    tabs.append(link);
+  }
+  tabs.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 window.demo.drawMenu = drawMenu;
 window.demo.restore = (copy) => {
@@ -108,8 +171,10 @@ function explain() {
 
 function syncRoute() {
   const raw = location.hash.slice(1) || '/smart';
-  const section = raw.split('?')[0];
-  const entry = entries.find((item) => item.path === raw) ?? entries.find((item) => item.path === section);
+  const [section, query] = raw.split('?');
+  const tab = new URLSearchParams(query).get('tab');
+  const target = section === '/proxy' && tab ? section + '?tab=' + tab : raw;
+  const entry = entries.find((item) => item.path === target) ?? entries.find((item) => item.path === section);
   const available = entry && !window.demo.disabled.has(entry.feature);
   const path = available ? raw : '/home';
   const url = new URL(prefix + path, location.origin);
@@ -121,11 +186,10 @@ function syncRoute() {
     assign: navigate,
     replace: (href) => navigate(href, true),
   };
-  document.querySelector('#section').textContent = available ? entry.label : '首页启动台';
-  for (const link of nav.querySelectorAll('a')) {
-    if (link.hash.slice(1) === (available ? entry.path : '/home')) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
+  current = available ? entry : home;
+  document.querySelector('#section').textContent = current.label;
+  highlightMenu();
+  drawTabs(section);
   notice.hidden = true;
   if (!available && raw) explain();
   const embedded = available && native.includes(section);
@@ -366,7 +430,7 @@ panel.addEventListener('load', () => {
 frame.addEventListener('load', sendSnapshot);
 if (location.search === '?visit') {
   document.querySelector('header').hidden = true;
-  nav.hidden = true;
+  document.querySelector('aside').hidden = true;
   panel.hidden = false;
   panel.src = './console.html?visit' + location.hash;
 } else {
