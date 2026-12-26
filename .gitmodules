@@ -1,0 +1,3 @@
+[submodule "packages/openhome-3d"]
+	path = packages/openhome-3d
+	url = https://github.com/GodD6366/openhome-3d.git

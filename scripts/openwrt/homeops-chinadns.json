@@ -1,0 +1,1 @@
+{"homeops-chinadns":{"description":"HomeOps ChinaDNS-NG control","read":{"ubus":{"homeops.chinadns":["status"]}},"write":{"ubus":{"homeops.chinadns":["configure","restart"]}}}}

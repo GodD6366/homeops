@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="roof" x1="10" y1="9" x2="49" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#179BFF"/>
+      <stop offset=".55" stop-color="#006FFF"/>
+      <stop offset="1" stop-color="#1648DB"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#roof)" d="M26.6 3.9a9 9 0 0 1 10.8 0L58 19.35a10 10 0 0 1 4 8V50a12 12 0 0 1-12 12H14A12 12 0 0 1 2 50V27.35a10 10 0 0 1 4-8Z"/>
+  <path d="M21 24v24m0-12h22v12" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="43" cy="23.5" r="4.9" fill="#68F9DC"/>
+</svg>

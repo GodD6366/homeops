@@ -1,0 +1,379 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  color: var(--u5-ink);
+  font-size: 14px;
+}
+.page small,
+.note,
+.axis,
+.task p,
+.detail {
+  font-size: 12px;
+  color: var(--u5-ink-3);
+  line-height: 1.6;
+}
+.page :is(h1, h2),
+.head,
+.head button,
+.metric span,
+.metric small,
+.rooms :is(b, span),
+.axis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page :is(h1, h2) svg,
+.metric span svg {
+  color: var(--u5-blue);
+  width: 17px;
+  height: 17px;
+}
+.head,
+.metric small,
+.rooms :is(b, span),
+.axis {
+  justify-content: space-between;
+}
+.head {
+  flex-wrap: wrap;
+}
+.head button {
+  color: var(--u5-blue);
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.metrics,
+.pair,
+.rooms,
+.facts,
+.filters {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.metric,
+.panel {
+  padding: 20px;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.metric {
+  cursor: pointer;
+  gap: 8px;
+}
+.metric:hover,
+.rooms button:hover {
+  background: var(--u5-selected);
+}
+.metric:first-child span svg {
+  color: var(--u5-warn);
+}
+.metric span,
+.rooms span,
+.trend {
+  font-size: 13px;
+  color: var(--u5-ink-2);
+}
+.metric strong,
+.big {
+  font-size: clamp(19px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.rooms {
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+}
+.rooms button {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  text-align: left;
+}
+.rooms :is(b, span) {
+  width: 100%;
+}
+.rooms b svg {
+  color: var(--u5-ink-3);
+}
+.rooms strong,
+.facts b {
+  font-weight: 500;
+  color: var(--u5-ink);
+}
+.task,
+.rows summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  overflow-wrap: anywhere;
+}
+.task + .task,
+.rows details + details {
+  border-top: 1px solid var(--u5-hairline);
+}
+.task div,
+.rows summary div {
+  min-width: 0;
+  flex: 1;
+}
+.task b,
+.rows summary b {
+  display: block;
+  font-weight: 500;
+}
+.task strong,
+.rows strong {
+  max-width: 29%;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+}
+.rows strong[data-muted='true'] {
+  color: var(--u5-ink-3);
+}
+.tag {
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: var(--u5-r-xs);
+  color: var(--u5-blue);
+  background: var(--u5-blue-soft);
+  white-space: nowrap;
+}
+.tag[data-level='处理'] {
+  color: var(--u5-bad);
+  background: var(--u5-bad-soft);
+}
+.tag[data-level='核实'] {
+  color: var(--u5-warn);
+  background: var(--u5-warn-soft);
+}
+.facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.facts b {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.trend {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+}
+.bars {
+  height: 100px;
+  display: flex;
+  gap: 1px;
+  align-items: stretch;
+  background: repeating-linear-gradient(to top, var(--u5-hairline) 0 1px, transparent 1px 25%);
+  border-bottom: 1px solid var(--u5-border);
+}
+.bars > * {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  cursor: pointer;
+}
+.bars i {
+  cursor: default;
+}
+.bars span {
+  display: block;
+  position: absolute;
+  left: 8%;
+  width: 84%;
+  background: var(--u5-blue);
+  opacity: 0.44;
+  border-radius: 3px 3px 0 0;
+}
+.bars [aria-pressed='true'] span,
+.bars button:hover span {
+  opacity: 1;
+}
+.filters {
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 8px;
+}
+.filters > * {
+  min-width: 0;
+  width: 100%;
+}
+.select {
+  font-size: 13px;
+  color: var(--u5-ink);
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  padding: 0 8px;
+  height: 36px;
+}
+.rows summary {
+  cursor: pointer;
+  list-style: none;
+}
+.rows summary::-webkit-details-marker {
+  display: none;
+}
+.rows summary:hover b {
+  color: var(--u5-blue);
+}
+.rows details[open] summary svg {
+  transform: rotate(180deg);
+}
+.detail {
+  background: var(--u5-subtle);
+  padding: 14px;
+  border-radius: var(--u5-r-md);
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--u5-ink-2);
+}
+@media (max-width: 1100px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page,
+  .pair {
+    gap: 12px;
+  }
+  .panel,
+  .metric {
+    padding: 14px;
+    gap: 10px;
+  }
+  .metrics,
+  .rooms {
+    gap: 8px;
+  }
+  .rooms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rooms button {
+    padding: 10px;
+  }
+  .rooms span {
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .metric {
+    padding: 12px;
+    gap: 6px;
+  }
+  .metric strong {
+    font-size: clamp(15px, 4.5vw, 22px);
+    overflow-wrap: anywhere;
+  }
+  .task,
+  .rows summary {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .task {
+    align-items: flex-start;
+  }
+  .filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .filters input {
+    grid-column: 1/-1;
+    font-size: 16px;
+  }
+  .select {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .facts b {
+    font-size: 12px;
+  }
+  .axis,
+  .page small {
+    font-size: 11px;
+  }
+}
+.modes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+}
+.directory button {
+  padding: 14px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.directory button:hover {
+  background: var(--u5-selected);
+}
+.directory button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.directory button > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 12px;
+  color: var(--u5-blue);
+}
+.directory button > span:last-child {
+  margin-top: auto;
+}
+.filters input:nth-last-child(2) {
+  grid-column: span 3;
+}
+@media (max-width: 760px) {
+  .filters input:nth-last-child(2) {
+    grid-column: span 2;
+  }
+  .directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directory button {
+    padding: 10px;
+    font-size: 13px;
+  }
+}

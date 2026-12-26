@@ -1,0 +1,392 @@
+// PostgreSQL schema —— 与 prisma/sqlite/schema.prisma 保持模型完全一致（schema parity）。
+// 本文件只允许使用两个 provider 的公共能力：
+// - 业务时间统一使用毫秒 BigInt，由应用写入默认值（禁止 dbgenerated）。
+// - scopes 等集合存为 JSON，不使用 PostgreSQL 数组。
+// 修改模型时必须同步修改两个 schema，并通过 `npm run db:validate` 与 parity 测试验证。
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../../src/generated/postgresql"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 单例 OWNER 记录：固定主键 id=1，保证任何时刻只有一个 OWNER。
+model InstanceOwner {
+  id           Int    @id
+  username     String @unique
+  passwordHash String @map("password_hash")
+  createdAt    BigInt @map("created_at")
+  updatedAt    BigInt @map("updated_at")
+
+  @@map("instance_owners")
+}
+
+// ===== 认证（Better Auth）：新认证表按 Better Auth 要求使用 DateTime =====
+
+model User {
+  id              String    @id
+  name            String?
+  username        String?   @unique
+  displayUsername String?   @map("display_username")
+  email           String    @unique
+  emailVerified   Boolean   @default(false)
+  image           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  sessions        Session[]
+  accounts        Account[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ===== API Token（脚本/机器访问，Bearer 鉴权；只存哈希与前缀） =====
+
+model ApiToken {
+  id         Int     @id @default(autoincrement())
+  name       String
+  prefix     String  @unique
+  tokenHash  String  @unique @map("token_hash")
+  scopes     Json    @map("scopes")
+  expiresAt  BigInt? @map("expires_at") // null = 永不过期
+  lastUsedAt BigInt? @map("last_used_at")
+  revokedAt  BigInt? @map("revoked_at")
+  createdAt  BigInt  @map("created_at")
+  updatedAt  BigInt  @map("updated_at")
+
+  @@index([revokedAt])
+  @@map("api_tokens")
+}
+
+// 恢复码：一次生成、只存哈希，可重置密码。
+
+model RecoveryCode {
+  id        Int     @id @default(autoincrement())
+  codeHash  String  @unique @map("code_hash")
+  createdAt BigInt  @map("created_at")
+  usedAt    BigInt? @map("used_at")
+
+  @@map("recovery_codes")
+}
+
+// Webhook 客户端凭据（独立多客户端 Bearer，只存哈希与前缀）
+
+model WebhookClient {
+  id        Int     @id @default(autoincrement())
+  name      String
+  prefix    String  @unique
+  tokenHash String  @unique @map("token_hash")
+  enabled   Boolean @default(true)
+  createdAt BigInt  @map("created_at")
+  updatedAt BigInt  @map("updated_at")
+
+  @@map("webhook_clients")
+}
+
+model AIConfig {
+  id             Int    @id @default(autoincrement())
+  apiKey         String @default("") @map("api_key")
+  baseUrl        String @default("") @map("base_url")
+  fastModel      String @default("") @map("fast_model")
+  textModel      String @default("") @map("text_model")
+  vlmModel       String @default("") @map("vlm_model")
+  embeddingModel String @default("qwen3-embedding:0.6b") @map("embedding_model")
+  updatedAt      BigInt @map("updated_at")
+
+  @@map("ai_config")
+}
+
+model WebhookRecord {
+  id        Int     @id @default(autoincrement())
+  type      String
+  model     String  @default("")
+  request   String?
+  response  String?
+  status    Int     @default(200)
+  createdAt BigInt  @map("created_at")
+
+  @@index([createdAt], map: "idx_webhook_created_at")
+  @@index([type], map: "idx_webhook_type")
+  @@map("webhook_records")
+}
+
+model WebhookConfig {
+  id        Int     @id @default(autoincrement())
+  type      String  @unique
+  model     String  @default("text")
+  enabled   Boolean @default(true)
+  updatedAt BigInt  @map("updated_at")
+
+  @@map("webhook_configs")
+}
+
+model AwtrixRule {
+  id           Int     @id @default(autoincrement())
+  name         String
+  enabled      Boolean @default(true)
+  triggerType  String  @map("trigger_type")
+  webhookToken String? @unique @map("webhook_token")
+  schedule     String?
+  payload      String
+  lastRunAt    BigInt? @map("last_run_at")
+  lastStatus   Int?    @map("last_status")
+  lastError    String? @map("last_error")
+  nextRunAt    BigInt? @map("next_run_at")
+  createdAt    BigInt  @map("created_at")
+  updatedAt    BigInt  @map("updated_at")
+
+  @@index([enabled, triggerType], map: "idx_awtrix_rules_enabled_trigger")
+  @@map("awtrix_rules")
+}
+
+model AwtrixMarketRule {
+  index     String  @id
+  enabled   Boolean @default(true)
+  updatedAt BigInt  @map("updated_at")
+
+  @@map("awtrix_market_rules")
+}
+
+model NetDashConfig {
+  key       String @id
+  value     Json
+  updatedAt BigInt @map("updated_at")
+
+  @@map("netdash_configs")
+}
+
+model NetDashDevice {
+  deviceKey       String              @id @map("device_key")
+  mac             String
+  name            String
+  ipAddress       String              @map("ip_address")
+  vendor          String
+  seenIkuai       Boolean             @default(false) @map("seen_ikuai")
+  seenSurge       Boolean             @default(false) @map("seen_surge")
+  managed         Boolean?
+  actuallyManaged Boolean?            @map("actually_managed")
+  firstSeenAt     BigInt              @map("first_seen_at")
+  lastSeenAt      BigInt              @map("last_seen_at")
+  alias           NetDashDeviceAlias?
+
+  @@index([firstSeenAt(sort: Desc)], map: "idx_netdash_devices_first_seen")
+  @@index([lastSeenAt(sort: Desc)], map: "idx_netdash_devices_last_seen")
+  @@map("netdash_devices")
+}
+
+model NetDashDeviceAlias {
+  deviceKey String        @id @map("device_key")
+  name      String
+  updatedAt BigInt        @map("updated_at")
+  device    NetDashDevice @relation(fields: [deviceKey], references: [deviceKey], onDelete: Cascade)
+
+  @@map("netdash_device_aliases")
+}
+
+model NetDashMetricSample {
+  id       Int    @id @default(autoincrement())
+  series   String
+  sampleAt BigInt @map("sample_at")
+  value    Float
+
+  @@unique([series, sampleAt], map: "idx_netdash_metric_series_time")
+  @@index([sampleAt], map: "idx_netdash_metric_sample_time")
+  @@map("netdash_metric_samples")
+}
+
+model NetDashAnomalyEvent {
+  id                      Int     @id @default(autoincrement())
+  ruleId                  String  @map("rule_id")
+  service                 String
+  severity                String
+  title                   String
+  evidence                String
+  entity                  String  @default("")
+  startedAt               BigInt  @map("started_at")
+  lastSeenAt              BigInt  @map("last_seen_at")
+  endedAt                 BigInt? @map("ended_at")
+  occurrences             Int     @default(1)
+  notificationAttemptedAt BigInt? @map("notification_attempted_at")
+  notifiedAt              BigInt? @map("notified_at")
+
+  @@index([startedAt], map: "idx_netdash_anomaly_started")
+  @@index([ruleId, entity, lastSeenAt], map: "idx_netdash_anomaly_recent")
+  @@index([endedAt, lastSeenAt], map: "idx_netdash_anomaly_ended_recent")
+  @@map("netdash_anomaly_events")
+}
+
+model NetDashServiceProbe {
+  id        Int     @id @default(autoincrement())
+  serviceId String  @map("service_id")
+  timestamp BigInt
+  ok        Boolean
+  status    Int?
+  dnsMs     Float   @map("dns_ms")
+  httpsMs   Float   @map("https_ms")
+  totalMs   Float   @map("total_ms")
+  address   String?
+  error     String?
+
+  @@index([serviceId, timestamp], map: "idx_netdash_service_probe_service_time")
+  @@index([timestamp], map: "idx_netdash_service_probe_timestamp")
+  @@map("netdash_service_probes")
+}
+
+model AppConfig {
+  key       String @id
+  value     Json
+  updatedAt BigInt @map("updated_at")
+
+  @@map("app_configs")
+}
+
+model AiUsageDailyStat {
+  id        Int    @id @default(autoincrement())
+  /** 数据源标识（baseUrl 归一化后的哈希）；空串为历史遗留行，由采集任务认领 */
+  sourceId  String @map("source_id") @default("")
+  keyId     Int    @map("key_id")
+  day       String
+  requests  Int    @default(0)
+  tokens    BigInt @default(0)
+  cost      Float  @default(0)
+  updatedAt BigInt @map("updated_at")
+
+  @@unique([sourceId, keyId, day], map: "uq_ai_usage_daily_key_day")
+  @@index([sourceId, day], map: "idx_ai_usage_daily_day")
+  @@map("ai_usage_daily_stats")
+}
+
+/** 按 Key 小时粒度快照（bucket = `YYYY-MM-DD HH:00`，Asia/Shanghai）。 */
+model AiUsageHourlyStat {
+  id        Int    @id @default(autoincrement())
+  sourceId  String @map("source_id") @default("")
+  keyId     Int    @map("key_id")
+  bucket    String
+  requests  Int    @default(0)
+  tokens    BigInt @default(0)
+  cost      Float  @default(0)
+  updatedAt BigInt @map("updated_at")
+
+  @@unique([sourceId, keyId, bucket], map: "uq_ai_usage_hourly_key_bucket")
+  @@index([sourceId, bucket], map: "idx_ai_usage_hourly_bucket")
+  @@map("ai_usage_hourly_stats")
+}
+
+/** 全平台天粒度快照（趋势接口无 Key 过滤时的全局口径）。 */
+model AiUsagePlatformDailyStat {
+  id        Int    @id @default(autoincrement())
+  sourceId  String @map("source_id")
+  day       String
+  requests  Int    @default(0)
+  tokens    BigInt @default(0)
+  cost      Float  @default(0)
+  updatedAt BigInt @map("updated_at")
+
+  @@unique([sourceId, day], map: "uq_ai_usage_platform_daily_day")
+  @@map("ai_usage_platform_daily_stats")
+}
+
+/** 按监控账号天粒度快照（账号 30 天图表的长期历史）。 */
+model AiUsageAccountDailyStat {
+  id         Int    @id @default(autoincrement())
+  sourceId   String @map("source_id")
+  accountId  Int    @map("account_id")
+  day        String
+  requests   Int    @default(0)
+  tokens     BigInt @default(0)
+  cost       Float  @default(0)
+  actualCost Float  @map("actual_cost") @default(0)
+  userCost   Float  @map("user_cost") @default(0)
+  updatedAt  BigInt @map("updated_at")
+
+  @@unique([sourceId, accountId, day], map: "uq_ai_usage_account_daily_day")
+  @@map("ai_usage_account_daily_stats")
+}
+
+/** 全平台按天模型分布快照（模型分布图表的长期历史）。 */
+model AiUsageModelDailyStat {
+  id                  Int    @id @default(autoincrement())
+  sourceId            String @map("source_id")
+  day                 String
+  model               String
+  requests            Int    @default(0)
+  inputTokens         BigInt @map("input_tokens") @default(0)
+  outputTokens        BigInt @map("output_tokens") @default(0)
+  cacheCreationTokens BigInt @map("cache_creation_tokens") @default(0)
+  cacheReadTokens     BigInt @map("cache_read_tokens") @default(0)
+  totalTokens         BigInt @map("total_tokens") @default(0)
+  cost                Float  @default(0)
+  actualCost          Float  @map("actual_cost") @default(0)
+  updatedAt           BigInt @map("updated_at")
+
+  @@unique([sourceId, day, model], map: "uq_ai_usage_model_daily_day_model")
+  @@map("ai_usage_model_daily_stats")
+}
+
+model AiUsageKeyPolicy {
+  sourceId       String  @map("source_id")
+  keyId          Int     @map("key_id")
+  homeGroupId    Int     @map("home_group_id")
+  homeAccountId  Int     @map("home_account_id")
+  enabled        Boolean @default(false)
+  expectedGroupId Int    @map("expected_group_id")
+  homeResetAt    BigInt? @map("home_reset_at")
+  version        Int     @default(0)
+  state          String  @default("idle")
+  message        String?
+  pendingFrom    Int?    @map("pending_from")
+  pendingTo      Int?    @map("pending_to")
+  pendingKind    String? @map("pending_kind")
+  pendingAt      BigInt? @map("pending_at")
+  leaseOwner     String? @map("lease_owner")
+  leaseUntil     BigInt? @map("lease_until")
+  history        Json
+  updatedAt      BigInt  @map("updated_at")
+
+  @@id([sourceId, keyId])
+  @@index([sourceId, enabled], map: "idx_ai_usage_policy_enabled")
+  @@map("ai_usage_key_policies")
+}

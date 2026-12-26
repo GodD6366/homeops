@@ -1,0 +1,33 @@
+# 本地 Docker 开发镜像（替代 PM2 homeops-dev）：
+# 不执行生产 build，直接启动 `next dev` 并挂载源码热更新。
+FROM golang:1.24-bookworm AS speedtest-builder
+WORKDIR /src/tools/speedtest
+COPY tools/speedtest/go.mod tools/speedtest/go.sum ./
+RUN go mod download
+COPY tools/speedtest ./
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/homeops-speedtest .
+
+FROM node:24-bookworm-slim
+# 源码挂载在 /app，Linux 辅助程序放在挂载点之外。
+COPY --from=speedtest-builder /out/homeops-speedtest /usr/local/bin/homeops-speedtest
+ENV SPEEDTEST_HELPER_BIN=/usr/local/bin/homeops-speedtest
+
+WORKDIR /app
+
+# Samba 运行依赖（SMB 备份上传目标）
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libsmbclient openssh-client ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN npm install -g pnpm@10
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/openhome-3d/package.json ./packages/openhome-3d/package.json
+COPY prisma ./prisma
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+
+EXPOSE 9999
+
+CMD ["pnpm", "dev"]

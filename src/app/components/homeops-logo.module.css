@@ -1,0 +1,16 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: .28em;
+  flex: none;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.logo img { width: 1em; height: 1em; }
+.logo strong {
+  font: 700 .64em/1 var(--font-geist-sans), system-ui, sans-serif;
+  color: var(--u5-ink, var(--text-strong));
+  letter-spacing: -.045em;
+}
+.logo strong span { color: var(--u5-blue, #006fff); }

@@ -1,0 +1,768 @@
+/* 经典大盘深色弹窗兼容默认样式（仅用于非 [data-netdash-tools] 宿主） */
+.explorer {
+  --fe-sky: #7cd4ff;
+  --fe-mint: #6ce8c1;
+  --fe-dim: #a1b6ce;
+  --fe-stroke: #263c55;
+  background: #0a1426;
+  color: #edf6ff;
+  overflow: hidden;
+  border-radius: 16px;
+  container-type: inline-size;
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+}
+
+.explorer :global(.u5-search) {
+  background: #12233b;
+  border-color: #34506e;
+  color: #8ca3bc;
+}
+
+.explorer :global(.u5-search) input {
+  color: #edf6ff;
+}
+
+.explorer :global(.u5-input) {
+  background: #07121f;
+  border-color: #355070;
+  color: #edf6ff;
+}
+
+:global([data-netdash-tools]) .explorer :global(.u5-search) {
+  background: var(--u5-pill-track);
+  border-color: var(--u5-ctrl-line);
+  color: var(--u5-ink-3);
+}
+
+:global([data-netdash-tools]) .explorer :global(.u5-search:focus-within) {
+  background: var(--u5-surface);
+  border-color: var(--u5-blue);
+}
+
+:global([data-netdash-tools]) .explorer :global(.u5-search) input {
+  color: var(--u5-ink);
+}
+
+:global([data-netdash-tools]) .explorer :global(.u5-input) {
+  background: var(--u5-surface);
+  border-color: var(--u5-border);
+  color: var(--u5-ink);
+}
+
+.explorer:is(:fullscreen, :popover-open) {
+  border-radius: 0;
+  overflow: auto;
+}
+
+.explorer:popover-open {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overscroll-behavior: contain;
+}
+
+.explorer :is(h2, h3, p) {
+  margin: 0;
+}
+
+.explorer button {
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.explorer button:disabled {
+  cursor: default;
+}
+
+/* ==================== 经典大盘页头（V2 下隐藏） ==================== */
+.legacyHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--fe-stroke);
+}
+
+.legacyHeader h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.legacyTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--fe-dim);
+}
+
+.legacyTools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #12233b;
+  color: #d7e9ff;
+  border: 1px solid #34506e;
+  font: inherit;
+}
+
+.legacyTools button:hover:not(:disabled) {
+  background: #183755;
+}
+
+/* ==================== 顶部工具栏 ==================== */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--fe-stroke);
+  background: #0c1a2e;
+  flex-shrink: 0;
+}
+
+.searchGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.searchField {
+  flex: 1 1 180px;
+  max-width: 300px;
+  min-width: 0;
+}
+
+.toolbarRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--fe-dim);
+}
+
+.liveMetrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.liveMetrics b {
+  color: var(--fe-mint);
+  font-weight: 600;
+}
+
+.metricSep {
+  margin: 0 2px;
+  opacity: 0.55;
+}
+
+.v2Tools {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.sampleStamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sampleStamp::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fe-mint);
+  flex-shrink: 0;
+}
+
+.explorer[data-paused='true'] .sampleStamp::before {
+  background: var(--fe-dim);
+}
+
+.alert {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: #ffd397;
+  border-bottom: 1px solid var(--fe-stroke);
+}
+
+/* ==================== 三栏分割主体 ==================== */
+.deviceLayout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.clientsPane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--fe-stroke);
+}
+
+.paneHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--fe-stroke);
+  flex-shrink: 0;
+}
+
+.railTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.countBadge {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fe-dim);
+}
+
+.clients {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-height: 0;
+  max-height: clamp(420px, 60vh, 780px);
+}
+
+.clientItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--u5-r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.clientItem svg {
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+.clientItem:hover {
+  background: #183755;
+}
+
+.clientItem[aria-pressed='true'] {
+  background: #103133;
+  border-color: #42ba9c;
+  color: var(--fe-mint);
+}
+
+.clientMeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.clientMeta b {
+  font-size: 12.5px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clientMeta small {
+  font-size: 11px;
+  color: var(--fe-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==================== 右侧设备详情与双栏列表 ==================== */
+.activity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.deviceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--fe-stroke);
+  flex-shrink: 0;
+}
+
+.deviceTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.deviceName {
+  color: inherit;
+}
+
+.renameForm {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.renameInput {
+  width: 180px;
+}
+
+.deviceStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 12px;
+}
+
+.deviceInfo {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--fe-dim);
+  font-size: 12px;
+}
+
+.rateDown {
+  color: var(--rate-down);
+}
+
+.rateUp {
+  color: var(--rate-up);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--fe-stroke);
+}
+
+.columns .rail:first-child {
+  border-left: none;
+}
+
+.rows {
+  flex: 1;
+  min-height: 0;
+  max-height: clamp(360px, 53vh, 720px);
+}
+
+.rowBtn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--fe-stroke);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-size: 12px;
+}
+
+.rowBtn:last-child {
+  border-bottom: 0;
+}
+
+.rowBtn:hover:not(:disabled) {
+  background: #183755;
+}
+
+.rowTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rowTop b {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #cbebff;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTop small {
+  font-size: 11px;
+  color: var(--fe-dim);
+  flex-shrink: 0;
+}
+
+.rowSub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rowPath {
+  font-size: 11px;
+  color: var(--fe-dim);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ruleBadge {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fe-dim);
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emptyText {
+  padding: 20px 16px;
+  font-size: 12px;
+  color: var(--fe-dim);
+}
+
+.footer {
+  padding: 7px 16px;
+  border-top: 1px solid var(--fe-stroke);
+  font-size: 11px;
+  color: var(--fe-dim);
+  flex-shrink: 0;
+}
+
+.spin {
+  animation: feSpin 0.9s linear infinite;
+}
+
+@keyframes feSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+/* ==================== HomeLab OS V5 满高通栏分割工作台 ==================== */
+:global([data-netdash-tools]) .explorer {
+  --fe-sky: var(--u5-blue);
+  --fe-mint: var(--u5-ok);
+  --fe-dim: var(--u5-ink-3);
+  --fe-stroke: var(--u5-hairline);
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--u5-canvas);
+  color: var(--u5-ink);
+  overflow: hidden;
+}
+
+:global([data-netdash-tools]) .legacyHeader {
+  display: none;
+}
+
+:global([data-netdash-tools]) .v2Tools {
+  display: inline-flex;
+}
+
+:global([data-netdash-tools]) .toolbar {
+  min-height: 44px;
+  padding: 6px 16px;
+  background: var(--u5-surface);
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+:global([data-netdash-tools]) .toolbarRight {
+  color: var(--u5-ink-2);
+}
+
+:global([data-netdash-tools]) .liveMetrics b {
+  color: var(--u5-ink);
+}
+
+:global([data-netdash-tools]) .sampleStamp::before {
+  background: var(--u5-ok);
+}
+
+:global([data-netdash-tools]) .explorer[data-paused='true'] .sampleStamp::before {
+  background: var(--u5-offline);
+}
+
+:global([data-netdash-tools]) .alert {
+  background: var(--u5-warn-soft);
+  color: var(--u5-warn);
+  border-bottom: 1px solid color-mix(in srgb, var(--u5-warn) 25%, transparent);
+}
+
+:global([data-netdash-tools]) .deviceLayout {
+  overflow: hidden;
+}
+
+:global([data-netdash-tools]) .clientsPane {
+  background: var(--u5-canvas);
+  border-right: 1px solid var(--u5-hairline);
+}
+
+:global([data-netdash-tools]) .paneHead {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--u5-hairline);
+  background: var(--u5-canvas);
+}
+
+:global([data-netdash-tools]) .countBadge,
+:global([data-netdash-tools]) .ruleBadge {
+  background: var(--u5-subtle);
+  color: var(--u5-ink-2);
+}
+
+:global([data-netdash-tools]) .clients {
+  max-height: none;
+  padding: 8px;
+}
+
+:global([data-netdash-tools]) .clientItem {
+  color: var(--u5-ink);
+}
+
+:global([data-netdash-tools]) .clientItem:hover {
+  background: var(--u5-hover);
+}
+
+:global([data-netdash-tools]) .clientItem[aria-pressed='true'] {
+  background: var(--u5-selected);
+  border-color: transparent;
+  color: var(--u5-blue);
+}
+
+:global([data-netdash-tools]) .clientItem[aria-pressed='true'] small {
+  color: color-mix(in srgb, var(--u5-blue) 78%, var(--u5-ink-2));
+}
+
+:global([data-netdash-tools]) .clientMeta small {
+  color: var(--u5-ink-3);
+}
+
+:global([data-netdash-tools]) .activity {
+  overflow: hidden;
+}
+
+:global([data-netdash-tools]) .deviceHead {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--u5-hairline);
+  background: var(--u5-canvas);
+}
+
+:global([data-netdash-tools]) .deviceInfo {
+  color: var(--u5-ink-2);
+}
+
+:global([data-netdash-tools]) .columns {
+  overflow: hidden;
+}
+
+:global([data-netdash-tools]) .rail {
+  border-left: 1px solid var(--u5-hairline);
+  overflow: hidden;
+}
+
+:global([data-netdash-tools]) .columns .rail:first-child {
+  border-left: none;
+}
+
+:global([data-netdash-tools]) .rows {
+  max-height: none;
+}
+
+:global([data-netdash-tools]) .rowBtn {
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+:global([data-netdash-tools]) .rowBtn:hover:not(:disabled) {
+  background: var(--u5-hover);
+}
+
+:global([data-netdash-tools]) .rowTop b {
+  color: var(--u5-ink);
+}
+
+:global([data-netdash-tools]) .rowBtn:hover:not(:disabled) .rowTop b {
+  color: var(--u5-blue);
+}
+
+:global([data-netdash-tools]) .rowTop small,
+:global([data-netdash-tools]) .rowPath,
+:global([data-netdash-tools]) .emptyText {
+  color: var(--u5-ink-3);
+}
+
+:global([data-netdash-tools]) .footer {
+  border-top: 1px solid var(--u5-hairline);
+  background: var(--u5-canvas);
+  color: var(--u5-ink-3);
+}
+
+/* ==================== 响应式：窄屏退化为单列无嵌套滚动冲突 ==================== */
+@media (max-width: 880px) {
+  :global([data-netdash-tools]) .explorer {
+    height: auto;
+    overflow: visible;
+  }
+
+  :global([data-netdash-tools]) .toolbar {
+    padding: 10px 14px;
+  }
+
+  :global([data-netdash-tools]) .deviceLayout,
+  :global([data-netdash-tools]) .activity,
+  :global([data-netdash-tools]) .columns,
+  :global([data-netdash-tools]) .rail {
+    overflow: visible;
+  }
+
+  :global([data-netdash-tools]) .deviceLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global([data-netdash-tools]) .clientsPane {
+    border-right: 0;
+    border-bottom: 1px solid var(--u5-hairline);
+  }
+
+  :global([data-netdash-tools]) .clients {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  :global([data-netdash-tools]) .clientItem {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 190px;
+    border-color: var(--u5-border);
+  }
+
+  :global([data-netdash-tools]) .clientItem[aria-pressed='true'] {
+    border-color: var(--u5-blue);
+  }
+
+  :global([data-netdash-tools]) .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :global([data-netdash-tools]) .rail {
+    border-left: 0;
+    border-top: 1px solid var(--u5-hairline);
+  }
+
+  :global([data-netdash-tools]) .columns .rail:first-child {
+    border-top: 0;
+  }
+
+  :global([data-netdash-tools]) .rows {
+    overflow: visible;
+  }
+}
+
+@container (max-width: 880px) {
+  .deviceLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clientsPane {
+    border-right: 0;
+    border-bottom: 1px solid var(--fe-stroke);
+  }
+
+  .clients {
+    flex-direction: row;
+    overflow-x: auto;
+    max-height: none;
+  }
+
+  .clientItem {
+    flex: 0 0 170px;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    border-left: 0;
+    border-top: 1px solid var(--fe-stroke);
+  }
+
+  .columns .rail:first-child {
+    border-top: 0;
+  }
+}
+
+@container (max-width: 580px) {
+  .searchField {
+    max-width: none;
+    flex-basis: 100%;
+  }
+}

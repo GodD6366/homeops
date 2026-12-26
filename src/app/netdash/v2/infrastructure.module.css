@@ -1,0 +1,921 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  color: var(--u5-ink);
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ---------- 顶部单行紧凑状态与工具栏 ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.statusText {
+  margin: 0;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-3);
+  white-space: nowrap;
+}
+
+.searchBox {
+  width: 220px;
+  max-width: 100%;
+}
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.segScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.segScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.spinning {
+  animation: spin 900ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 语义徽标色系（配合 .u5-badge） ---------- */
+
+.badgeBlue {
+  background: var(--u5-blue-soft);
+  color: var(--u5-blue);
+}
+
+.badgeOk {
+  background: var(--u5-ok-soft);
+  color: var(--u5-ok);
+}
+
+.badgeWarn {
+  background: var(--u5-warn-soft);
+  color: var(--u5-warn);
+}
+
+.badgeBad {
+  background: var(--u5-bad-soft);
+  color: var(--u5-bad);
+}
+
+.badgeNeutral {
+  background: var(--u5-subtle);
+  color: var(--u5-ink-2);
+}
+
+/* ---------- KPI 指标条（扁平 .u5-panel） ---------- */
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpiCard {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiCard span {
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+  color: var(--u5-ink-3);
+}
+
+.kpiCard strong {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--u5-ink);
+}
+
+.toneBlue strong {
+  color: var(--u5-blue);
+}
+
+.toneOk strong {
+  color: var(--u5-ok);
+}
+
+.toneWarn strong {
+  color: var(--u5-warn);
+}
+
+.toneBad strong {
+  color: var(--u5-bad);
+}
+
+/* ---------- 服务器卡片网格与展开详情 ---------- */
+
+.serverGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 354px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.placeholder {
+  height: 202px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  background: var(--u5-subtle);
+  opacity: 0.65;
+}
+
+.serverTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.detailTiles {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.detailTile {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.detailTileWide {
+  grid-column: 1 / -1;
+}
+
+.detailTile dt {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+.detailTile dd {
+  margin: 0;
+  font-size: var(--u5-fs-sm);
+  font-weight: 500;
+  color: var(--u5-ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dotOnline {
+  background: var(--u5-ok);
+}
+
+.dotOffline {
+  background: var(--u5-bad);
+}
+
+.dotIdle {
+  background: var(--u5-offline);
+}
+
+.progressTrack {
+  height: 5px;
+  border-radius: var(--u5-r-pill);
+  background: var(--u5-border);
+  overflow: hidden;
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--u5-r-pill);
+  background: var(--u5-blue);
+  transition: width 220ms ease;
+}
+
+.fillOk {
+  background: var(--u5-ok);
+}
+
+.fillWarn {
+  background: var(--u5-warn);
+}
+
+.fillBad {
+  background: var(--u5-bad);
+}
+
+.sensorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fsRow {
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  font-size: var(--u5-fs-sm);
+  align-items: center;
+}
+
+.fsRow code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--u5-fs-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--u5-ink);
+}
+
+.fsRow span {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.fsRow .progressTrack {
+  grid-column: 1 / -1;
+}
+
+.linkedServices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--u5-hairline);
+}
+
+.linkedServicesHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+.linkedServicePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.servicePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-xs);
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.servicePill:hover {
+  background: var(--u5-hover);
+  color: var(--u5-blue);
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--u5-hairline);
+}
+
+.cardFooterLinks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 服务目录面板与主机表 ---------- */
+
+.panelCard {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.panelCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panelCardTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+}
+
+.groupCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+
+.groupCard {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupCard strong {
+  font-size: var(--u5-fs-base);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.groupCard small {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+.serviceHostBlock {
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  overflow: hidden;
+  background: var(--u5-surface);
+}
+
+.serviceHostHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--u5-subtle);
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+.serviceHostTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--u5-fs-base);
+  color: var(--u5-ink);
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.serviceNameCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--u5-ink);
+}
+
+.serviceUrlLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--u5-blue);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--u5-fs-xs);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.serviceUrlLink:hover {
+  text-decoration: underline;
+}
+
+.mutedCell {
+  color: var(--u5-ink-2);
+}
+
+/* ---------- 空态 ---------- */
+
+.emptyCard {
+  padding: 24px 18px;
+  border-style: dashed;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.emptyCard p {
+  margin: 0;
+  font-size: var(--u5-fs-base);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.emptyCard small {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-sm);
+  max-width: 560px;
+}
+
+/* ---------- 原生模态 <dialog>（主机配置弹窗） ---------- */
+
+.dialog {
+  width: min(820px, calc(100vw - 24px));
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-modal);
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  box-shadow: var(--u5-shadow-modal);
+}
+
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: var(--u5-backdrop);
+  backdrop-filter: blur(var(--u5-backdrop-blur));
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialogInner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 88dvh;
+}
+
+.dialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+.dialogTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dialogTitleGroup h1 {
+  margin: 0;
+  font-size: var(--u5-fs-md);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--u5-ink);
+}
+
+.dialogTitleGroup small {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+}
+
+.dialogBody {
+  overflow-y: auto;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dialogFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--u5-hairline);
+  background: var(--u5-subtle);
+}
+
+/* ---------- 主机配置表单与列表 ---------- */
+
+.hostManager {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hostManagerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+}
+
+.configuredList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.configuredItem {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.configuredHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.configuredHead > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--u5-fs-base);
+}
+
+.configuredActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.configuredMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-xs);
+}
+
+.fingerprintPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  color: var(--u5-ok);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--u5-fs-xs);
+}
+
+.inlineSuccess,
+.inlineError {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--u5-fs-xs);
+}
+
+.inlineSuccess {
+  color: var(--u5-ok);
+}
+
+.inlineError {
+  color: var(--u5-bad);
+}
+
+.inlineConfirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.inlineConfirm strong {
+  font-size: var(--u5-fs-sm);
+}
+
+.inlineConfirm small {
+  display: block;
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-xs);
+}
+
+.inlineConfirmActions {
+  display: flex;
+  gap: 6px;
+}
+
+.suggestSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--u5-hairline);
+}
+
+.suggestGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.suggestCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.suggestCard strong {
+  display: block;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink);
+}
+
+.suggestCard small {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+}
+
+.hostForm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+  color: var(--u5-ink-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.checkRow legend {
+  padding: 0 4px;
+  font-size: var(--u5-fs-xs);
+  font-weight: 600;
+  color: var(--u5-ink-2);
+}
+
+.checkRow label,
+.singleCheck,
+.inlineFlags label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--u5-ctrl-h);
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink);
+  cursor: pointer;
+}
+
+.checkRow input[type='checkbox'],
+.singleCheck input[type='checkbox'],
+.inlineFlags input[type='checkbox'],
+.fingerprintList input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--u5-blue);
+  cursor: pointer;
+}
+
+.subPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.secretFieldBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hostKeyBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hostKeyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--u5-fs-sm);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.hostKeyHead span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fingerprintList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--u5-r-sm);
+  background: var(--u5-surface);
+  border: 1px solid color-mix(in srgb, var(--u5-ok) 30%, transparent);
+  font-size: var(--u5-fs-xs);
+}
+
+.fingerprintList > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fingerprintList code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--u5-ok);
+  word-break: break-all;
+}
+
+.fingerprintList label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink);
+  cursor: pointer;
+}
+
+.inlineFlags {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.helpText {
+  margin: 0;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+/* ---------- 移动端视口适配 ---------- */
+
+@media (max-width: 767px) {
+  .root {
+    gap: 12px;
+  }
+
+  .searchBox {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .refreshText {
+    display: none;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kpiCard {
+    padding: 10px 12px;
+  }
+
+  .kpiCard strong {
+    font-size: 17px;
+  }
+
+  .kpiCard:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .detailTiles {
+    grid-template-columns: 1fr;
+  }
+
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dialog {
+    width: calc(100vw - 16px);
+    max-height: 92dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+
+  .progressFill {
+    transition: none;
+  }
+}

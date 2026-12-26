@@ -1,0 +1,19 @@
+# 实验性 Docker 部署（默认 SQLite；正式部署以 PM2 为准）
+# 环境变量请通过 .env 或 shell 提供（BETTER_AUTH_SECRET / CONFIG_ENCRYPTION_KEY / BACKUP_ENCRYPTION_KEY 必填）
+services:
+  homeops:
+    build: .
+    ports:
+      - "127.0.0.1:9999:9999"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_PROVIDER=sqlite
+      - DATABASE_URL=file:/app/.data/homeops.db
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL:-}
+      - CONFIG_ENCRYPTION_KEY=${CONFIG_ENCRYPTION_KEY:?Set CONFIG_ENCRYPTION_KEY}
+      - BACKUP_ENCRYPTION_KEY=${BACKUP_ENCRYPTION_KEY}
+      - APP_BACKGROUND_JOBS_ENABLED=${APP_BACKGROUND_JOBS_ENABLED:-false}
+    volumes:
+      - ./data:/app/.data
+    restart: unless-stopped

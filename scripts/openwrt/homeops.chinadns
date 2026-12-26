@@ -1,0 +1,159 @@
+#!/bin/sh
+# rpcd executable for HomeOps ChinaDNS-NG status and configuration.
+set -eu
+conf=/etc/chinadns-ng/chinadns-ng.conf
+svc=/etc/init.d/chinadns-ng
+fail() { printf '{"error":"%s"}\n' "$1"; exit 0; }
+json_escape() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+emit_status() {
+	[ -f "$conf" ] || fail missing_config
+	bind_addr=$(awk '$1=="bind-addr"{print $2; exit}' "$conf")
+	bind_port=$(awk '$1=="bind-port"{print $2; exit}' "$conf")
+	default_tag=$(awk '$1=="default-tag"{print $2; exit}' "$conf")
+	gfw_file=$(awk '$1=="gfwlist-file"{print $2; exit}' "$conf")
+	timeout_sec=$(awk '$1=="timeout-sec"{print $2; exit}' "$conf")
+	cache=$(awk '$1=="cache"{print $2; exit}' "$conf")
+	cache_stale=$(awk '$1=="cache-stale"{print $2; exit}' "$conf")
+	[ -n "$bind_addr" ] || bind_addr=127.0.0.1
+	[ -n "$bind_port" ] || bind_port=15355
+	[ -n "$default_tag" ] || default_tag=chn
+	[ -n "$timeout_sec" ] || timeout_sec=0
+	[ -n "$cache" ] || cache=0
+	[ -n "$cache_stale" ] || cache_stale=0
+	china=$(awk '$1=="china-dns"{printf "%s\"%s\"", sep, $2; sep=","}' "$conf")
+	trust=$(awk '$1=="trust-dns"{printf "%s\"%s\"", sep, $2; sep=","}' "$conf")
+	gfw_count=0
+	if [ -n "$gfw_file" ] && [ -r "$gfw_file" ]; then
+		gfw_count=$(wc -l < "$gfw_file" 2>/dev/null | tr -d ' ')
+		[ -n "$gfw_count" ] || gfw_count=0
+	fi
+	running=false
+	pid=null
+	if p=$(pidof chinadns-ng 2>/dev/null); then
+		p=${p%% *}
+		if [ -n "$p" ]; then
+			running=true
+			pid=$p
+		fi
+	fi
+	version=$(/usr/bin/chinadns-ng -V 2>&1 | head -n 1 || true)
+	printf '{"running":%s,"pid":%s,"version":"%s","listen":"%s:%s","defaultTag":"%s","chinaDns":[%s],"trustDns":[%s],"gfwlistFile":"%s","gfwlistCount":%s,"timeoutSec":%s,"cache":%s,"cacheStale":%s}\n' \
+		"$running" "$pid" "$(json_escape "$version")" "$(json_escape "$bind_addr")" "$(json_escape "$bind_port")" \
+		"$(json_escape "$default_tag")" "$china" "$trust" "$(json_escape "$gfw_file")" \
+		"$gfw_count" "$timeout_sec" "$cache" "$cache_stale"
+}
+
+restart_service() {
+	"$svc" restart >/dev/null 2>&1 || fail restart_failed
+	sleep 1
+	if ! pidof chinadns-ng >/dev/null 2>&1; then
+		fail not_running
+	fi
+}
+
+case "$1" in
+list)
+	cat <<'EOF'
+{"status":{},"configure":{"chinaDns":[],"trustDns":[],"timeoutSec":0,"cache":0,"cacheStale":0},"restart":{}}
+EOF
+	exit 0;;
+call) ;;
+*) exit 1;;
+esac
+
+exec 9>/var/lock/homeops-chinadns.lock
+# Readers may overlap and wait for a pending restart. Never queue duplicate writes.
+if [ "$2" = status ]; then
+	flock -s 9 || fail busy
+else
+	flock -n 9 || fail busy
+fi
+
+case "$2" in
+status)
+	emit_status;;
+restart)
+	restart_service
+	echo '{"ok":true}';;
+configure)
+	[ -f "$conf" ] || fail missing_config
+	payload=$(cat)
+	set +e
+	parsed=$(printf '%s' "$payload" | ucode -e '
+import { stdin } from "fs";
+let o = json(stdin.read("all"));
+function valid_dns(s) {
+  if (type(s) != "string") return false;
+  let parts = split(s, "#");
+  if (length(parts) > 2) return false;
+  let ip = split(parts[0], ".");
+  if (length(ip) != 4) return false;
+  for (let i = 0; i < 4; i++) {
+    if (!match(ip[i], /^[0-9]{1,3}$/)) return false;
+    let n = +ip[i];
+    if (n < 0 || n > 255) return false;
+  }
+  if (length(parts) == 2) {
+    if (!match(parts[1], /^[0-9]{1,5}$/)) return false;
+    let p = +parts[1];
+    if (p < 1 || p > 65535) return false;
+  }
+  return true;
+}
+if (type(o) != "object" || o == null) exit(2);
+if (type(o.chinaDns) != "array" || length(o.chinaDns) < 1 || length(o.chinaDns) > 4) exit(3);
+if (type(o.trustDns) != "array" || length(o.trustDns) < 1 || length(o.trustDns) > 4) exit(3);
+for (let x in o.chinaDns) if (!valid_dns(x)) exit(3);
+for (let x in o.trustDns) if (!valid_dns(x)) exit(3);
+if (type(o.timeoutSec) != "int" || o.timeoutSec < 1 || o.timeoutSec > 10) exit(4);
+if (type(o.cache) != "int" || o.cache < 0 || o.cache > 65536) exit(4);
+if (type(o.cacheStale) != "int" || o.cacheStale < 0 || o.cacheStale > 604800) exit(4);
+print(join("\n", [join(" ", o.chinaDns), join(" ", o.trustDns), o.timeoutSec, o.cache, o.cacheStale]));
+')
+	rc=$?
+	set -e
+	[ "$rc" = 0 ] || { [ "$rc" = 3 ] && fail invalid_upstream; fail invalid_config; }
+	china=$(printf '%s\n' "$parsed" | sed -n '1p')
+	trust=$(printf '%s\n' "$parsed" | sed -n '2p')
+	timeout_sec=$(printf '%s\n' "$parsed" | sed -n '3p')
+	cache=$(printf '%s\n' "$parsed" | sed -n '4p')
+	cache_stale=$(printf '%s\n' "$parsed" | sed -n '5p')
+	bind_addr=$(awk '$1=="bind-addr"{print $2; exit}' "$conf")
+	bind_port=$(awk '$1=="bind-port"{print $2; exit}' "$conf")
+	default_tag=$(awk '$1=="default-tag"{print $2; exit}' "$conf")
+	gfw_file=$(awk '$1=="gfwlist-file"{print $2; exit}' "$conf")
+	tmp=$(mktemp "$conf.XXXXXX") || fail temp_failed
+	trap 'rm -f "$tmp"' EXIT
+	{
+		echo "bind-addr $bind_addr"
+		echo "bind-port $bind_port"
+		echo "default-tag $default_tag"
+		for s in $china; do echo "china-dns $s"; done
+		for s in $trust; do echo "trust-dns $s"; done
+		echo "gfwlist-file $gfw_file"
+		echo "timeout-sec $timeout_sec"
+		echo "cache $cache"
+		echo "cache-stale $cache_stale"
+	} > "$tmp" || fail write_failed
+	chmod 644 "$tmp"
+	cp -p "$conf" "$conf.prev" || true
+	if ! mv "$tmp" "$conf"; then
+		fail persist_failed
+	fi
+	trap - EXIT
+	if ! "$svc" restart >/dev/null 2>&1; then
+		[ -f "$conf.prev" ] && mv "$conf.prev" "$conf"
+		"$svc" restart >/dev/null 2>&1 || true
+		fail restart_failed
+	fi
+	sleep 1
+	if ! pidof chinadns-ng >/dev/null 2>&1; then
+		[ -f "$conf.prev" ] && mv "$conf.prev" "$conf"
+		"$svc" restart >/dev/null 2>&1 || true
+		fail not_running
+	fi
+	echo '{"ok":true}';;
+*)
+	fail invalid_method;;
+esac

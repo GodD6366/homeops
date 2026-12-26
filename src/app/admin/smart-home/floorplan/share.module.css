@@ -1,0 +1,81 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(364px, 100vw - 32px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 18px 22px 22px;
+  color: #f4f7ff;
+  font-size: 14px;
+  text-align: left;
+  border-radius: 24px;
+  border: 1px solid #d9e7ff29;
+  background: linear-gradient(140deg, #283457, #19213e);
+  box-shadow: 0 20px 70px #060a1f66;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: #02071866; backdrop-filter: blur(5px); }
+.dialog header, .scope, .actions, .info, .dialog fieldset div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dialog header, .info { justify-content: space-between; }
+.dialog h2 { font-size: 19px; font-weight: 620; }
+.scope { color: #c3d6f8; font-size: 13px; margin: 2px 0 18px; }
+.scope svg { color: #96cfef; }
+.dialog.dialog button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 12px;
+  gap: 7px;
+  color: #e3ecff;
+  border-radius: 16px;
+  font-size: 14px;
+  background: #d3e2ff10;
+}
+.dialog.dialog header button { border-radius: 50%; width: 42px; margin-right: -6px; }
+.dialog.dialog button:hover { filter: brightness(1.1); }
+.dialog.dialog button:active { transform: scale(.98); }
+.dialog.dialog button.primary, .dialog.dialog button[aria-pressed=true] {
+  background: #bddaff;
+  color: #142746;
+  font-weight: 600;
+}
+.dialog.dialog .live {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+}
+.live small { display: block; color: #bacbeb; font-size: 12px; }
+.live i { width: 42px; padding: 3px; border-radius: 20px; background: #545f7b; }
+.live i::after { content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: white; }
+.live[aria-checked=true] i { background: #4a95e7; }
+.live[aria-checked=true] i::after { transform: translateX(16px); }
+.dialog button.primary { width: 100%; min-height: 46px; }
+.dialog fieldset { margin-bottom: 18px; }
+.dialog fieldset div { padding: 4px; background: #121b36; border-radius: 18px; gap: 2px; }
+.dialog.dialog fieldset button { flex: 1; padding: 0; background: transparent; border-radius: 14px; }
+.dialog legend { font-size: 13px; margin-bottom: 8px; }
+.dialog.dialog .stop { color: #ffb6aa; background: transparent; padding: 0; }
+.dialog input {
+  padding: 10px 12px;
+  background: #101932;
+  color: #e4efff;
+  border: 1px solid #bcd6ff22;
+  border-radius: 12px;
+  width: 100%;
+  font-size: 16px;
+}
+.actions { margin-top: 16px; }
+.actions .primary { flex: 1; }
+.dialog [role=alert] { color: #ffccaa; margin-top: 12px; }
+@media (max-height: 390px) {
+  .dialog { padding-block: 10px 14px; }
+  .scope, .dialog fieldset { margin-bottom: 8px; }
+  .dialog.dialog .live { margin-bottom: 6px; padding-block: 4px; }
+}

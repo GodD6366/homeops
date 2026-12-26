@@ -1,0 +1,25 @@
+# 本地 Docker 开发（替代 PM2 homeops-dev）
+# 用法：docker compose -f compose.dev.yml up -d --build
+# 环境变量从 .env.local 注入（与本地 PM2 dev 同一套配置），数据库保持 PostgreSQL（见 .env.local DATABASE_URL）。
+name: homeops-dev
+
+services:
+  homeops:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    command: ["pnpm", "dev"]
+    environment:
+      - NODE_ENV=development
+      - PORT=9999
+    env_file:
+      - .env.local
+    ports:
+      - "9999:9999"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/packages/openhome-3d/node_modules
+      - /app/.next
+      - /app/src/generated
+    restart: unless-stopped

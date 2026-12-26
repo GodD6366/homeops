@@ -1,0 +1,10 @@
+-- 为 AIConfig 表增加 Hermes 语音 Agent 配置字段
+
+ALTER TABLE "ai_config"
+ADD COLUMN IF NOT EXISTS "hermes_enabled" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN IF NOT EXISTS "hermes_url" TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS "hermes_password" TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS "hermes_model" TEXT NOT NULL DEFAULT 'gpt-5.6-luna',
+ADD COLUMN IF NOT EXISTS "hermes_wake_words" TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS "hermes_session_id" TEXT NOT NULL DEFAULT '',
+ADD COLUMN IF NOT EXISTS "hermes_session_created_at" BIGINT NOT NULL DEFAULT 0;

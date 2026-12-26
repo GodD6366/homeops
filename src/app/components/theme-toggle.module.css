@@ -1,0 +1,195 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-soft);
+  color: var(--text-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.toggle:hover,
+.toggle:focus-visible,
+.toggleOpen {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+  outline: none;
+}
+
+.icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.systemDot {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-opaque);
+}
+
+.systemDotLight {
+  background: var(--accent-warn);
+}
+
+.systemDotDark {
+  background: var(--accent);
+}
+
+.label {
+  font-size: 12px;
+}
+
+/* 紧凑模式：侧边栏、移动端顶栏、首页工具栏 */
+.toggleCompact {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.toggleCompact .label {
+  display: none;
+}
+
+/* 弹出三态菜单（body Portal） */
+.menu {
+  position: fixed;
+  z-index: 600;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel-opaque);
+  box-shadow: var(--shadow-pop);
+}
+
+.menuItem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--panel-soft);
+  color: var(--text);
+  outline: none;
+}
+
+.menuItemActive {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.menuItemCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.menuItemCopy strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.menuItemCopy small {
+  color: var(--text-mute);
+  font-size: 11px;
+}
+
+.menuItemActive .menuItemCopy small {
+  color: var(--text);
+  opacity: 0.85;
+}
+
+.checkIcon {
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* 三态分段直选条（用于抽屉、登录页、设置页等） */
+.segmented {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel-soft);
+  gap: 2px;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.segment:hover,
+.segment:focus-visible {
+  color: var(--text);
+  background: var(--surface-hover);
+  outline: none;
+}
+
+.segmentActive {
+  border-color: var(--line);
+  background: var(--panel-strong);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-panel);
+}
+
+@media (max-width: 560px) {
+  .label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .menuItem,
+  .segment {
+    transition: none;
+  }
+}

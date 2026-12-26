@@ -1,0 +1,340 @@
+@import "tailwindcss";
+
+/* Tailwind v4：让所有 dark:* 工具类严格跟随 <html data-theme="dark">，
+ * 避免手动切换主题时被操作系统的 prefers-color-scheme 绑架。 */
+@custom-variant dark (&:where(html[data-theme='dark'], html[data-theme='dark'] *));
+
+/* 所有页面与 HomeLab 内嵌组件共用同一份上游变量。 */
+:root {
+  --font-geist-sans: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-geist-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --background: var(--u5-canvas);
+  --bg: var(--background);
+  --foreground: var(--u5-ink);
+  --panel: var(--u5-surface);
+  --panel-strong: var(--panel);
+  --panel-opaque: var(--panel);
+  --panel-elevated: var(--panel);
+  --panel-soft: var(--u5-subtle);
+  --panel-input: var(--u5-subtle);
+  --surface-hover: var(--u5-hover);
+  --backdrop: var(--u5-backdrop);
+  --text-strong: var(--u5-ink);
+  --text: var(--u5-ink);
+  --text-soft: var(--u5-ink-2);
+  --text-mute: var(--u5-ink-3);
+  --accent: var(--u5-blue);
+  --accent-strong: var(--u5-blue-hover);
+  --accent-soft: var(--u5-blue);
+  --accent-blue: var(--u5-blue);
+  --accent-orange: var(--u5-warn);
+  --accent-pink: var(--u5-bad);
+  --accent-pink-soft: var(--u5-bad-hover);
+  --accent-green: var(--u5-ok);
+  --accent-green-soft: var(--u5-ok);
+  --accent-warn: var(--u5-warn);
+  --accent-danger: var(--u5-bad);
+  --accent-bg: var(--u5-selected);
+  --accent-bg-hover: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 32%, transparent);
+  --green-bg: var(--u5-ok-soft);
+  --green-border: color-mix(in srgb, var(--u5-ok) 28%, transparent);
+  --pink-bg: var(--u5-bad-soft);
+  --pink-border: var(--danger-border);
+  --warn-bg: var(--u5-warn-soft);
+  --warn-border: color-mix(in srgb, var(--u5-warn) 28%, transparent);
+  --danger-bg: var(--u5-bad-soft);
+  --danger-border: color-mix(in srgb, var(--u5-bad) 28%, transparent);
+  --line: var(--u5-border);
+  --line-strong: var(--u5-border-strong);
+  --line-soft: var(--u5-hairline);
+  --shadow-panel: var(--u5-shadow-seg);
+  --shadow-pop: var(--u5-shadow-modal);
+  --glow-accent: none;
+  --glow-green: none;
+  --glow-pink: none;
+  --grid-line: transparent;
+  --grid-glow: none;
+  --primary: var(--u5-blue);
+  --primary-fg: #fff;
+  --radius-card: var(--u5-r-panel);
+  --radius-panel: var(--u5-r-panel);
+  --radius-control: var(--u5-r-ctrl);
+  --radius-md: var(--u5-r-sm);
+  --radius-sm: var(--u5-r-xs);
+  --scrollbar-track: var(--u5-canvas);
+  --scrollbar-thumb: var(--u5-border-strong);
+}
+
+@media (width < 48rem) {
+  :root { --background: var(--u5-m-bg); }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--background);
+}
+
+body {
+  color: var(--foreground);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+::selection {
+  background: var(--accent-bg-hover);
+  color: var(--text-strong);
+}
+
+/* iOS Safari 会在表单字号小于 16px 时自动放大页面。 */
+@media (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
+
+/* ============================================================
+ * homeopsTheme 兼容覆盖层
+ * 用于把老页面中的 Tailwind 灰阶组件（webhook / ai-config / features /
+ * tokens / ip）统一映射到当前主题变量，避免与深浅主题脱节。
+ * 注意：卡片（bg-white）与内嵌次级面板（bg-gray-50）分离映射，
+ * 避免 .dark\:bg-gray-900 反向覆盖 .bg-white。
+ * ============================================================ */
+
+.homeopsTheme .bg-white {
+  background-color: var(--panel) !important;
+}
+
+.homeopsTheme .bg-gray-50,
+.homeopsTheme .bg-gray-100 {
+  background-color: var(--panel-soft) !important;
+}
+
+.homeopsTheme .border-gray-100,
+.homeopsTheme .border-gray-200,
+.homeopsTheme .border-gray-300 {
+  border-color: var(--line) !important;
+}
+
+.homeopsTheme .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+.homeopsTheme .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--line-soft) !important;
+}
+
+.homeopsTheme .text-gray-900,
+.homeopsTheme .text-gray-800 {
+  color: var(--text-strong) !important;
+}
+
+.homeopsTheme .text-gray-700 {
+  color: var(--text) !important;
+}
+
+.homeopsTheme .text-gray-600,
+.homeopsTheme .text-gray-500 {
+  color: var(--text-soft) !important;
+}
+
+.homeopsTheme .text-gray-400 {
+  color: var(--text-mute) !important;
+}
+
+.homeopsTheme .hover\:bg-gray-50:hover,
+.homeopsTheme .hover\:bg-gray-100:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+/* 深色下：Tailwind dark:bg-gray-800/900/700 统一收口到控制台面板变量 */
+html[data-theme='dark'] .homeopsTheme .dark\:bg-gray-800,
+html[data-theme='dark'] .homeopsTheme .dark\:bg-gray-900 {
+  background-color: var(--panel) !important;
+}
+
+html[data-theme='dark'] .homeopsTheme .dark\:bg-gray-700 {
+  background-color: var(--panel-soft) !important;
+}
+
+html[data-theme='dark'] .homeopsTheme .dark\:border-gray-600,
+html[data-theme='dark'] .homeopsTheme .dark\:border-gray-700,
+html[data-theme='dark'] .homeopsTheme .dark\:border-gray-800 {
+  border-color: var(--line) !important;
+}
+
+html[data-theme='dark'] .homeopsTheme .dark\:divide-gray-700 > :not([hidden]) ~ :not([hidden]),
+html[data-theme='dark'] .homeopsTheme .dark\:divide-gray-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--line-soft) !important;
+}
+
+html[data-theme='dark'] .homeopsTheme .dark\:text-white,
+html[data-theme='dark'] .homeopsTheme .dark\:text-gray-100,
+html[data-theme='dark'] .homeopsTheme .dark\:text-gray-200 {
+  color: var(--text-strong) !important;
+}
+
+html[data-theme='dark'] .homeopsTheme .dark\:text-gray-300,
+html[data-theme='dark'] .homeopsTheme .dark\:text-gray-400 {
+  color: var(--text-soft) !important;
+}
+
+html[data-theme='dark'] .homeopsTheme .dark\:text-gray-500 {
+  color: var(--text-mute) !important;
+}
+
+html[data-theme='dark'] .homeopsTheme .dark\:hover\:bg-gray-700:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+/* 组合式搜索栏与原生 u5 控件保持自身配色和高度，仅以 0 特异性兜底未迁移的裸表单元素。 */
+:where(.homeopsTheme input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [data-inset-input], .u5-input, .u5-search *)),
+:where(.homeopsTheme textarea:not(.u5-textarea)),
+:where(.homeopsTheme select:not(.u5-select)) {
+  border-color: var(--line-strong);
+  background-color: var(--panel-input);
+  color: var(--text);
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg-hover);
+    outline: none;
+  }
+}
+
+.homeopsTheme .shadow,
+.homeopsTheme .shadow-sm,
+.homeopsTheme .shadow-md,
+.homeopsTheme .shadow-2xl {
+  box-shadow: var(--shadow-panel) !important;
+}
+
+/* ============================================================
+ * HomeLab V5 宿主共享骨架与补充控件原语
+ * 与 homelab.css 同一套 --u5-* 令牌，供所有 React 扩展页与管理页复用。
+ * ============================================================ */
+
+.u5-panel {
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+}
+
+.u5-select {
+  height: var(--u5-ctrl-h);
+  min-width: 0;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  background-color: var(--u5-surface);
+  color: var(--u5-ink);
+  font: inherit;
+  font-size: var(--u5-fs-sm);
+  outline: none;
+  transition: border-color 140ms ease;
+}
+
+.u5-select:focus {
+  border-color: var(--u5-blue);
+}
+
+.u5-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.u5-textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  font: inherit;
+  font-size: var(--u5-fs-sm);
+  line-height: 1.45;
+  outline: none;
+  resize: vertical;
+  transition: border-color 140ms ease;
+}
+
+.u5-textarea::placeholder {
+  color: var(--u5-ink-3);
+}
+
+.u5-textarea:focus {
+  border-color: var(--u5-blue);
+}
+
+.u5-textarea:disabled {
+  opacity: 0.5;
+}
+
+.u5-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-radius: var(--u5-r-ctrl);
+  border: 1px solid var(--u5-border);
+  background: var(--u5-subtle);
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-sm);
+}
+
+.u5-alert-ok {
+  background: var(--u5-ok-soft);
+  border-color: color-mix(in srgb, var(--u5-ok) 28%, transparent);
+  color: var(--u5-ok);
+}
+
+.u5-alert-warn {
+  background: var(--u5-warn-soft);
+  border-color: color-mix(in srgb, var(--u5-warn) 28%, transparent);
+  color: var(--u5-warn);
+}
+
+.u5-alert-bad {
+  background: var(--u5-bad-soft);
+  border-color: color-mix(in srgb, var(--u5-bad) 28%, transparent);
+  color: var(--u5-bad);
+}
+
+.u5-alert-info {
+  background: var(--u5-selected);
+  border-color: color-mix(in srgb, var(--u5-blue) 28%, transparent);
+  color: var(--u5-blue);
+}
+
+.u5-split-workspace {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  height: calc(100dvh - 44px);
+  overflow: hidden;
+  background: var(--u5-canvas);
+}
+
+@media (max-width: 880px) {
+  .u5-split-workspace {
+    height: auto;
+    min-height: calc(100dvh - 56px);
+    flex-direction: column;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,104 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+/** 嵌入式浏览器可能禁用原生全屏，用顶层浮层铺满当前窗口并保留原有组件状态。 */
+export function useBoardFullscreen(active = true) {
+  const panel = useRef<HTMLElement>(null);
+  const [full, setFull] = useState(false);
+  const [screenError, setScreenError] = useState('');
+  useEffect(() => {
+    const element = panel.current;
+    if (!element) return;
+    const changed = () => setFull(document.fullscreenElement === element || element.popover === 'manual');
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || element.popover !== 'manual' || document.querySelector('dialog[open]')) return;
+      element.popover = null;
+      setFull(false);
+    };
+    document.addEventListener('fullscreenchange', changed);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('fullscreenchange', changed);
+      document.removeEventListener('keydown', escape);
+    };
+  }, []);
+
+  // 全屏/顶层浮层期间保持屏幕常亮；切到后台会被系统自动释放，回到前台时重新申请。
+  useEffect(() => {
+    if (!full) return;
+    let sentinel: WakeLockSentinel | null = null;
+    let disposed = false;
+    const acquire = async () => {
+      if (disposed || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+      if (sentinel && !sentinel.released) return;
+      try {
+        const next = await navigator.wakeLock.request('screen');
+        if (disposed) {
+          void next.release();
+          return;
+        }
+        sentinel = next;
+        next.addEventListener('release', () => {
+          if (sentinel === next) sentinel = null;
+        });
+      } catch {
+        // 浏览器不支持或页面不可见时忽略，不影响全屏展示
+      }
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void acquire();
+    };
+    void acquire();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      disposed = true;
+      document.removeEventListener('visibilitychange', onVisibility);
+      const current = sentinel;
+      sentinel = null;
+      if (current && !current.released) void current.release();
+    };
+  }, [full]);
+
+  useEffect(() => {
+    if (active) return;
+    const element = panel.current;
+    if (element && document.fullscreenElement === element) void document.exitFullscreen().catch(() => setScreenError('请按 Esc 退出全屏'));
+    if (element?.popover === 'manual') {
+      element.popover = null;
+      const timer = window.setTimeout(() => setFull(false), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [active]);
+
+  function exit() {
+    const element = panel.current;
+    if (!element) return;
+    if (document.fullscreenElement === element) void document.exitFullscreen().catch(() => setScreenError('请按 Esc 退出全屏'));
+    if (element.popover === 'manual') {
+      element.popover = null;
+      setFull(false);
+    }
+  }
+
+  async function toggleFull() {
+    const element = panel.current;
+    if (!element) return;
+    setScreenError('');
+    if (full) return exit();
+    try {
+      await element.requestFullscreen({ navigationUI: 'hide' });
+    } catch {
+      if (!element.isConnected || !element.clientWidth) return;
+      try {
+        element.popover = 'manual';
+        element.showPopover();
+        setFull(true);
+      } catch {
+        element.popover = null;
+        setScreenError('浏览器无法切换全屏');
+      }
+    }
+  }
+  return { panel, full, screenError, exit, toggleFull };
+}

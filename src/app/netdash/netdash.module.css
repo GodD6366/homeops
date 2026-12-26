@@ -1,0 +1,609 @@
+/* NETDASH 大盘、服务卡片及 AI 用量页共用的图表样式。 */
+
+.page {
+  min-height: 100vh;
+  color: var(--text);
+  position: relative;
+  overflow-x: hidden;
+}
+.boot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 0.75rem;
+}
+
+.bootText {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.bootLine {
+  font-size: 0.8125rem;
+  color: var(--text-mute);
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1.35rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.brandMark {
+  color: var(--accent);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.brandName {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.brandVer {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-mute);
+  letter-spacing: 0.02em;
+}
+
+.sysLights {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 0.28rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-soft);
+}
+
+.sysLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.light {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.lightOn {
+  background: var(--accent-green);
+}
+
+.lightOff {
+  background: var(--accent-danger);
+  animation: blink 1.8s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.lightLabel {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+}
+
+.clockTime {
+  margin-right: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel-soft);
+  padding: 0.3rem 0.7rem;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.backLink:hover,
+.backLink:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  outline: none;
+}
+
+/* WAN 历史统计和用量城市图 */
+
+.chartSvg {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.chartGridLine {
+  stroke: var(--line);
+  stroke-dasharray: 2 3;
+  stroke-width: 0.5;
+  opacity: 0.7;
+}
+
+.chartArea {
+  opacity: 0.11;
+}
+
+.chartLine {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.chartCursor {
+  stroke: var(--text-mute);
+  stroke-dasharray: 2 2;
+  stroke-width: 0.85;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.chartTooltip {
+  position: absolute;
+  top: -0.15rem;
+  z-index: 4;
+  display: flex;
+  max-width: 13rem;
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 0.16rem;
+  padding: 0.32rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-opaque);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.chartTooltip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.chartTooltip i {
+  width: 0.4rem;
+  height: 0.4rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.metricLive {
+  flex-shrink: 0;
+  color: var(--text-mute);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+    padding: 0.65rem 0.75rem;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .sysLights {
+    display: none;
+  }
+
+  .clock {
+    display: grid;
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .clockTime {
+    display: none;
+  }
+
+  .backLink {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .backLink {
+    min-height: 2.15rem;
+    justify-content: center;
+    padding: 0.35rem 0.35rem;
+    white-space: nowrap;
+  }
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  padding: 1.1rem 1.2rem;
+  position: relative;
+  transition: border-color 0.18s ease;
+  scroll-margin-top: 5rem;
+}
+
+.panel:hover {
+  border-color: var(--line-strong);
+}
+
+.panelDown {
+  border-color: var(--danger-border);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.panelTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.panelTag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-mute);
+}
+
+.panelName {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+
+.panelStatus {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.24rem 0.68rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.ok { color: var(--accent-green); }
+.down { color: var(--accent-danger); }
+
+.panelStatus.ok {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+  color: var(--accent-green);
+}
+
+.panelStatus.down {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--accent-danger);
+}
+
+.errorLine {
+  font-size: 0.75rem;
+  color: var(--accent-danger);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  margin-bottom: 0.75rem;
+  word-break: break-word;
+}
+
+.statLabel {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  margin-bottom: 0.24rem;
+}
+
+.subTitle {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-strong);
+  margin: 0.95rem 0 0.55rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.subTitle > span:last-child:not(:first-child) {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+/* 常用网络服务（并入 WAN 左栏）：行式紧凑布局，左侧信息 + 右侧迷你趋势 */
+
+/* 移动端探测行改上下布局：基础规则在前，媒体查询在后，确保覆盖生效 */
+
+/* 域名过滤 */
+
+.rankEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--text-mute);
+  text-align: center;
+  padding: 0.9rem 0;
+}
+.actionStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius-panel);
+  background: var(--green-bg);
+}
+
+.actionStripPaused {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+
+.actionStripPaused .actionStripState {
+  color: var(--accent-warn);
+}
+
+.actionStripState {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--accent-green);
+}
+
+.readOnlyHint {
+  flex-shrink: 0;
+  color: var(--text-mute);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.actionStripState > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.actionStripState strong {
+  color: var(--text-strong);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.actionStripState small {
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.actionButtons button {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.34rem 0.62rem;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.actionButtons button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.actionButtons button:disabled {
+  cursor: not-allowed;
+  color: var(--text-mute);
+  border-color: var(--line);
+  background: var(--panel-soft);
+  opacity: 0.75;
+}
+
+.actionButtons .primaryAction {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+  color: var(--accent-green);
+  font-weight: 600;
+}
+
+.actionButtons .primaryAction:hover:not(:disabled) {
+  border-color: var(--accent-green);
+  background: var(--green-bg);
+  color: var(--accent-green);
+}
+
+@media (max-width: 640px) {
+
+  .actionStrip {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actionButtons {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bootText,
+  .lightOn,
+  .lightOff {
+    animation: none;
+  }
+}
+
+/* iPad Air 横屏：保留三套数据的同时改为双栏，减少滚动长度。 */
+@media (min-width: 900px) and (max-width: 1200px) {
+
+  .panel {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .panelHead {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .subTitle {
+    margin: 0.75rem 0 0.4rem;
+    padding-top: 0.5rem;
+  }
+
+}
+
+/* iPad Air 竖屏和小平板：保留可读宽度，压缩卡片高度。 */
+@media (min-width: 641px) and (max-width: 899px) {
+
+  .panel {
+    padding: 0.8rem 0.9rem;
+  }
+}
+
+/* 设备流量 TOP：清晰易读的行式列表 */
+
+/* 设备流量 TOP 的别名单元：名称 + 改名入口 */
+
+/* 移动端：网关统计卡改两列；设备流量行折行（名称+速率一行、进度条占满第二行），避免窄屏挤压 */
+
+html[data-theme='light'] .chartArea {
+  opacity: 0.1;
+}
+
+html[data-theme='dark'] .chartArea {
+  opacity: 0.16;
+}
+
+/* 深色模式下提亮分段控件激活滑块，避免 --panel-strong 暗于 --panel-soft 槽底 */
+
+/* maofan 风格兜底：未单独指定圆角的控件统一使用小圆角 */
+:where(.page) button,
+:where(.page) select,
+:where(.page) input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+:where(.page) textarea {
+  border-radius: var(--radius-sm);
+}
+
+.page .traceLink {
+  border: 0; background: transparent; color: var(--accent-strong); cursor: pointer;
+  text-align: left; font-size: 12px; padding: 2px 0; min-width: 0;
+}
+.traceLink:hover { text-decoration: underline; text-underline-offset: 4px; }
+.traceLink svg { display: inline; vertical-align: middle; }
+.page[data-console=true] { overflow-x: clip; background: var(--background); }
+.topbar[data-console=true] { background: var(--panel); }
+.topbar[data-console=true] .brandName { background: none; padding: 0; border: 0; cursor: pointer; letter-spacing: .035em; font-size: 18px; }
+.topbar[data-console=true] .clock > :is(button,a) {
+  background: transparent;
+  color: var(--text-soft);
+  border-color: transparent;
+}
+.topbar[data-console=true] .clock button:hover { background: var(--u5-selected); color: var(--u5-blue); }
+.page > [id] { scroll-margin-top: 65px; }
+@media (max-width: 1230px) {
+  .topbar[data-console=true] .clockTime { display: none; }
+}
+@media (max-width: 1040px) {
+  .topbar[data-console=true] { display: flex; flex-wrap: wrap; gap: 6px; }
+  .topbar[data-console=true] .clock { display: flex; flex: 1; gap: 6px; justify-content: flex-end; align-items: center; }
+  .topbar[data-console=true] .clock > :is(button,a) {
+    font-size: 0; gap: 0; padding: 0; min-width: 36px; width: 36px; height: 34px;
+  }
+  .topbar[data-console=true] .clock svg { width: 16px; height: 16px; }
+  .topbar[data-console=true] .backLink { display: none; }
+  .topbar[data-console=true] .brandVer { display: none; }
+}
+.page dialog .actionStrip { flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) {
+  .page dialog .subTitle { gap: 6px; flex-wrap: wrap; }
+  .page dialog .actionButtons { flex-wrap: wrap; }
+  .page dialog .actionButtons button { padding-inline: 7px; }
+}

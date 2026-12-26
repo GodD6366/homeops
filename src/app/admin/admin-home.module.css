@@ -1,0 +1,1695 @@
+.page {
+  --panel-deep: var(--panel-strong);
+  --muted: var(--text-soft);
+  --dim: var(--text-mute);
+  --cyan: var(--accent);
+  --green: var(--accent-green);
+  --amber: var(--accent-warn);
+  --pink: var(--accent-pink);
+  --danger: var(--accent-danger);
+  --line-bright: var(--line-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace {
+  position: relative;
+  z-index: 1;
+}
+
+.servicesArea {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* ==================== 顶部工具栏 ==================== */
+.servicesToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.toolbarTitle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.servicesToolbar h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  justify-content: flex-end;
+}
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 250px;
+  min-width: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--panel-input);
+  color: var(--dim);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.searchField:focus-within {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.searchField input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.searchField input::placeholder {
+  color: var(--dim);
+}
+
+.searchClear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.searchClear:hover {
+  color: var(--text);
+}
+
+.searchField kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--dim);
+  font: inherit;
+  font-size: 10px;
+}
+
+.toolbarBtn,
+.controlTrigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--panel-strong);
+  color: var(--text-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.controlTrigger {
+  min-width: 80px;
+  color: var(--text);
+}
+
+.toolbarBtn:hover,
+.toolbarBtn:focus-visible,
+.controlTrigger:hover,
+.controlTrigger:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+  outline: none;
+}
+
+.toolbarBtnActive {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* ==================== 编辑工作条 ==================== */
+.editToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-panel);
+  background: var(--accent-bg);
+}
+
+.editToolbarInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.editToolbarInfo strong {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.editToolbarInfo span {
+  color: var(--muted);
+}
+
+.editToolbarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.editToolbarBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.editToolbarBtn:hover,
+.editToolbarBtn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+.editToolbarBtnPrimary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.editToolbarBtnPrimary:hover,
+.editToolbarBtnPrimary:focus-visible {
+  color: #ffffff;
+  filter: brightness(1.06);
+}
+
+html[data-theme='dark'] .editToolbarBtnPrimary {
+  color: #0b1420;
+}
+
+html[data-theme='dark'] .editToolbarBtnPrimary:hover,
+html[data-theme='dark'] .editToolbarBtnPrimary:focus-visible {
+  color: #0b1420;
+}
+
+.statusBanner {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.statusBannerError {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* ==================== 顶部网络卡片 ==================== */
+.networkCard,
+.networkPlaceholder {
+  position: relative;
+  display: grid;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.networkCard {
+  grid-template-columns: minmax(168px, 0.9fr) minmax(0, 3.1fr) auto;
+}
+
+.networkPlaceholderLink {
+  display: grid;
+  grid-template-columns: minmax(168px, 0.82fr) minmax(0, 2.7fr);
+  align-items: stretch;
+  color: inherit;
+  text-decoration: none;
+}
+
+.networkPlaceholder:hover,
+.networkPlaceholder:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow: var(--shadow-pop);
+}
+
+.networkCardIdentity {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 17px;
+  border-right: 1px solid var(--line);
+  color: var(--dim);
+  text-decoration: none;
+}
+
+.networkCardIdentity > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.networkCardIdentity strong {
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.networkCardIdentity small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.networkCardIdentity:hover,
+.networkCardIdentity:focus-visible,
+.networkPlaceholderLink:hover .networkCardIdentity,
+.networkPlaceholderLink:focus-visible .networkCardIdentity {
+  color: var(--cyan);
+  outline: none;
+}
+
+.networkPlaceholderLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.networkStatusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: var(--glow-green);
+}
+
+.networkStatusDown {
+  background: var(--danger);
+  box-shadow: var(--glow-pink);
+}
+
+.networkStatusIdle {
+  background: var(--dim);
+}
+
+.networkCardMetrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(72px, 1fr));
+}
+
+.networkCardMetrics > span {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 12px 14px;
+  border-right: 1px solid var(--line-soft);
+}
+
+.networkCardMetrics > span:last-child {
+  border-right: 0;
+}
+
+.networkCardMetrics small {
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+
+.networkCardMetrics strong {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.networkCardMetrics .networkUp {
+  color: var(--amber);
+}
+
+.networkCardMetrics .networkDown {
+  color: var(--cyan);
+}
+
+.networkAlerts {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  padding: 0 11px;
+  border-left: 1px solid var(--pink-border);
+  background: var(--pink-bg);
+  color: var(--pink);
+  font-size: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  writing-mode: vertical-rl;
+}
+
+.networkFallback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.networkFallback strong {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ==================== 区块外框（组件区 / 快捷链接区） ==================== */
+.blockSection {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.blockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.blockHeaderMain {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.blockIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--accent);
+  flex: none;
+}
+
+.blockHeader h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.blockMeta {
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.blockCount {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.blockEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ==================== 分组与服务卡片 ==================== */
+.serviceSection {
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.sectionHead > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sectionHead h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.sectionHead span,
+.sectionHead b {
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sectionRule {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.serviceGrid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.serviceGridLinks {
+  align-items: flex-start;
+}
+
+.serviceGrid > .serviceCard {
+  flex: 1 1 224px;
+}
+
+.serviceGridWidgets > .serviceCard {
+  flex: 1 1 300px;
+}
+
+.serviceCard {
+  --card-accent: var(--cyan);
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-height: 72px;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-panel);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.serviceCard:hover,
+.serviceCard:focus-visible {
+  border-color: color-mix(in srgb, var(--card-accent) 46%, var(--line));
+  box-shadow: var(--shadow-pop);
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.serviceCardWithWidget {
+  min-height: 120px;
+}
+
+.serviceCardEditing:hover,
+.serviceCardEditing:focus-visible {
+  transform: none;
+}
+
+.serviceCardHidden {
+  align-self: flex-start;
+  opacity: 0.56;
+}
+
+.hiddenBadge {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--warn-bg);
+  color: var(--amber);
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.editBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.editBar select,
+.editBar button {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel-input);
+  color: var(--text-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.editBar select {
+  min-width: 0;
+  flex: 1 1 92px;
+}
+
+.editIconBtn {
+  width: 28px;
+  padding: 0 !important;
+}
+
+.editBar button:hover:not(:disabled),
+.editBar button:focus-visible,
+.editBar select:focus-visible {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  outline: none;
+}
+
+.editBar button:disabled,
+.editBar select:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.editBar .editDelete {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.editBar .editDelete:hover:not(:disabled),
+.editBar .editDelete:focus-visible {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.serviceCardMain {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+}
+
+.accentcyan { --card-accent: var(--cyan); }
+.accentgreen { --card-accent: var(--green); }
+.accentamber { --card-accent: var(--amber); }
+.accentpink { --card-accent: var(--pink); }
+.accentviolet { --card-accent: var(--accent-soft); }
+
+.serviceIcon {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--card-accent) 26%, var(--line));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card-accent) 12%, var(--panel-soft));
+  color: var(--card-accent);
+  isolation: isolate;
+}
+
+.serviceIconImage {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  transition: transform 160ms ease;
+}
+
+.serviceIconInvert .serviceIconImage {
+  filter: brightness(0) invert(1) opacity(0.84);
+}
+
+html[data-theme='light'] .serviceIconInvert .serviceIconImage {
+  filter: brightness(0) opacity(0.82);
+}
+
+.serviceCard:hover .serviceIconImage,
+.serviceCard:focus-visible .serviceIconImage {
+  transform: scale(1.04);
+}
+
+.serviceCard:hover .serviceIconInvert .serviceIconImage,
+.serviceCard:focus-visible .serviceIconInvert .serviceIconImage {
+  filter: brightness(0) invert(1) opacity(1);
+}
+
+html[data-theme='light'] .serviceCard:hover .serviceIconInvert .serviceIconImage,
+html[data-theme='light'] .serviceCard:focus-visible .serviceIconInvert .serviceIconImage {
+  filter: brightness(0) opacity(1);
+}
+
+.serviceCopy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.serviceCopy strong,
+.serviceCopy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.serviceCopy strong {
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.serviceCopy small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.externalIcon {
+  color: var(--dim);
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.serviceCard:hover .externalIcon,
+.serviceCard:focus-visible .externalIcon {
+  color: var(--card-accent);
+  transform: translate(1px, -1px);
+}
+
+.widgetPanel {
+  display: grid;
+  gap: 6px;
+  margin: 8px -1px -1px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.widgetStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
+  gap: 4px;
+}
+
+.widgetStats > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  padding: 5px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+}
+
+.widgetStats small {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.widgetStats strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widgetStats .widgetTonegood {
+  color: var(--green);
+}
+
+.widgetStats .widgetTonewarning {
+  color: var(--danger);
+}
+
+.widgetStats .widgetTonenormal {
+  color: var(--text);
+}
+
+.nowPlaying {
+  display: grid;
+  gap: 5px;
+}
+
+.nowPlaying > span:first-child {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--card-accent);
+  font-size: 10px;
+}
+
+.nowPlaying b {
+  overflow: hidden;
+  color: var(--muted);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nowPlaying small {
+  color: var(--dim);
+}
+
+.nowPlayingTrack {
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  background: var(--line-soft);
+}
+
+.nowPlayingTrack i {
+  display: block;
+  height: 100%;
+  background: var(--card-accent);
+  box-shadow: var(--glow-accent);
+}
+
+.widgetLoading {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.widgetLoading i {
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--text-mute) 6%, transparent),
+    var(--line-soft),
+    color-mix(in srgb, var(--text-mute) 6%, transparent)
+  );
+  background-size: 200% 100%;
+  animation: widgetShimmer 1.5s linear infinite;
+}
+
+.widgetError {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--danger-border);
+  color: var(--danger);
+  font-size: 11px;
+}
+
+.emptyState {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+  border: 1px dashed var(--line-bright);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ==================== 模态 Dialog 基础（遵循 Modern Web Guidance） ==================== */
+.modalDialog,
+.controlDialog {
+  color: var(--text);
+  border: 0;
+  background: transparent;
+}
+
+.modalDialog:modal,
+.controlDialog:modal {
+  overscroll-behavior: contain;
+}
+
+.modalDialog::backdrop,
+.controlDialog::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.modalDialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+}
+
+.modalDialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.modalCard {
+  display: grid;
+  gap: 14px;
+  width: min(490px, 100%);
+  margin: auto;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel-opaque);
+  box-shadow: var(--shadow-pop);
+}
+
+.modalCardWide {
+  width: min(560px, 100%);
+}
+
+.editorHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.editorHead > span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.editorHead small {
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.editorHead h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.modalDesc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.editorForm {
+  display: grid;
+  gap: 11px;
+}
+
+.formRow2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.editorForm label {
+  display: grid;
+  gap: 5px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.editorForm input,
+.editorForm select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel-input);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.editorForm input:focus-visible,
+.editorForm select:focus-visible {
+  border-color: var(--cyan);
+  outline: none;
+}
+
+.checkboxLabel {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px !important;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  width: 16px !important;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.editorActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.editorActions button {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--panel-soft);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.editorActions button[type='submit'],
+.btnPrimary {
+  border-color: var(--accent) !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme='dark'] .editorActions button[type='submit'],
+html[data-theme='dark'] .btnPrimary {
+  color: #0b1420 !important;
+}
+
+.editorActions button:hover:not(:disabled),
+.editorActions button:focus-visible {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  outline: none;
+}
+
+.editorActions button[type='submit']:hover:not(:disabled),
+.btnPrimary:hover:not(:disabled) {
+  color: #ffffff !important;
+  filter: brightness(1.06);
+}
+
+html[data-theme='dark'] .editorActions button[type='submit']:hover:not(:disabled),
+html[data-theme='dark'] .btnPrimary:hover:not(:disabled) {
+  color: #0b1420 !important;
+}
+
+.editorActions button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.actionPushLeft {
+  margin-right: auto;
+}
+
+/* ==================== 布局配置列表 & 分组管理列表 ==================== */
+.layoutList,
+.groupManagerList {
+  display: grid;
+  gap: 8px;
+}
+
+.layoutRow,
+.groupManagerRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel-soft);
+  transition: border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+.layoutRow[data-hidden='true'] {
+  opacity: 0.62;
+}
+
+.layoutRow[data-drag-over='true'] {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.dragGrip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dim);
+  cursor: grab;
+  flex: none;
+}
+
+.layoutRowInfo {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.layoutRowInfo strong {
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.layoutRowInfo small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.layoutRowControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.iconControlBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.iconControlBtn:hover:not(:disabled),
+.iconControlBtn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+.iconControlBtn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.iconControlBtnDanger {
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+
+.iconControlBtnDanger:hover:not(:disabled),
+.iconControlBtnDanger:focus-visible {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.visibilityPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.visibilityPill[aria-pressed='true'] {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.groupFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.groupFields input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.groupFields input:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.groupCountTag {
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+/* ==================== 管理面板抽屉 ==================== */
+.controlDialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(396px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.controlPanel {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  background: var(--panel-opaque);
+  box-shadow: var(--shadow-pop);
+}
+
+.controlDialog[open] .controlPanel {
+  animation: controlPanelIn 180ms ease-out;
+}
+
+.controlPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.controlIdentity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--cyan);
+}
+
+.controlIdentity > span {
+  display: grid;
+  gap: 2px;
+}
+
+.controlIdentity small {
+  color: var(--dim);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+
+.controlIdentity h1 {
+  margin: 0;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.closeButton {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.closeButton:hover,
+.closeButton:focus-visible {
+  border-color: var(--danger);
+  color: var(--danger);
+  outline: none;
+}
+
+.sessionStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-soft);
+}
+
+.sessionStrip > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.sessionStrip small {
+  color: var(--green);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.sessionStrip strong {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.themeStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-soft);
+}
+
+.themeStrip > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.drawerLogout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: max-content;
+  padding: 7px 11px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-bg);
+  color: var(--danger);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.drawerLogout:hover,
+.drawerLogout:focus-visible {
+  border-color: var(--danger);
+  outline: none;
+}
+
+.drawerLogout:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.controlPanelBody {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.railSection {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.railHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-soft);
+}
+
+.railHead span {
+  color: var(--text-strong);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.railHead small {
+  color: var(--dim);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.opsLinks {
+  display: grid;
+}
+
+.opsLink {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button.opsLink { height: auto; min-height: 44px; padding-block: 6px; }
+.opsLink > span:nth-child(2) { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.opsLink strong { font-weight: 400; }
+.opsLink small { color: var(--u5-ink-3); font-size: var(--u5-fs-xs); }
+.opsLink:focus-visible { outline: 2px solid var(--u5-blue); outline-offset: -2px; }
+
+.linkArrow {
+  flex: none;
+  color: var(--dim);
+}
+
+.navNotice {
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-panel);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.systemFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 11px;
+}
+
+@keyframes widgetShimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@keyframes controlPanelIn {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes controlSheetIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== 响应式断点 ==================== */
+@media (max-width: 1180px) {
+  .networkCard {
+    grid-template-columns: minmax(150px, 0.85fr) minmax(0, 3.15fr) auto;
+  }
+
+  .networkCardMetrics {
+    grid-template-columns: repeat(3, minmax(80px, 1fr));
+  }
+
+  .networkCardMetrics > span:nth-child(-n + 3) {
+    border-bottom: 1px solid var(--line-soft);
+  }
+}
+
+@media (max-width: 720px) {
+  .networkPlaceholderLink {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .networkPlaceholderLink .networkCardIdentity {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .networkCard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .networkCardIdentity {
+    padding: 12px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .networkCardMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .networkCardMetrics > span {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .networkCardMetrics > span:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .networkAlerts {
+    padding: 8px 12px;
+    border-left: 0;
+    border-top: 1px solid var(--pink-border);
+    writing-mode: horizontal-tb;
+  }
+
+  .formRow2,
+  .groupFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .servicesArea {
+    gap: 16px;
+  }
+
+  .servicesToolbar {
+    flex-wrap: wrap;
+    gap: 10px 6px;
+  }
+
+  .toolbarTitle {
+    margin-right: auto;
+    gap: 6px;
+  }
+
+  .servicesToolbar h1 {
+    font-size: 18px;
+  }
+
+  .toolbarActions {
+    display: contents;
+  }
+
+  .searchField {
+    order: 1;
+    flex: 0 0 100%;
+  }
+
+  .searchField input {
+    font-size: 16px;
+  }
+
+  .searchField kbd,
+  .toolbarBtn span,
+  .controlTrigger span {
+    display: none;
+  }
+
+  .toolbarBtn,
+  .controlTrigger {
+    min-width: 34px;
+    width: 34px;
+    padding: 0;
+  }
+
+  .controlDialog {
+    inset: auto 0 0;
+    width: 100%;
+    height: min(84dvh, 720px);
+  }
+
+  .controlPanel {
+    border-top: 1px solid var(--line-bright);
+    border-left: 0;
+    box-shadow: 0 -18px 55px rgba(0, 0, 0, 0.45);
+  }
+
+  html[data-theme='light'] .controlPanel {
+    box-shadow: 0 -18px 55px rgba(26, 35, 50, 0.16);
+  }
+
+  .controlDialog[open] .controlPanel {
+    animation-name: controlSheetIn;
+  }
+
+  .controlPanelBody {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .layoutRow,
+  .groupManagerRow {
+    flex-wrap: wrap;
+  }
+
+  .layoutRowControls {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 6px;
+    border-top: 1px solid var(--line-soft);
+  }
+}
+
+@media (max-width: 460px) {
+  .serviceGrid > .serviceCard,
+  .serviceGridWidgets > .serviceCard {
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .serviceCard,
+  .externalIcon,
+  .opsLink,
+  .networkCard,
+  .networkPlaceholder {
+    transition: none;
+  }
+
+  .serviceCard:hover,
+  .serviceCard:focus-visible {
+    transform: none;
+  }
+
+  .widgetLoading i {
+    animation: none;
+  }
+
+  .controlDialog[open] .controlPanel {
+    animation: none;
+  }
+}

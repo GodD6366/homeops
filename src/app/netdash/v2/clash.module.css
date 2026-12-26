@@ -1,0 +1,943 @@
+/* HomeLab OS V5 — Clash / Mihomo 管控模块样式 */
+
+.root {
+  width: 100%;
+  padding: 0;
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-base);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ==================== 顶部紧凑运行摘要与操作栏 ==================== */
+.summaryBar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.summaryLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.summaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.summaryMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--u5-hairline);
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+}
+
+.metaCluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.metaDot {
+  color: var(--u5-ink-3);
+}
+
+/* ==================== 语义徽标（统一对齐 .u5-badge） ==================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: var(--u5-r-xs);
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  background: var(--u5-subtle);
+  color: var(--u5-ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badgeOk {
+  background: var(--u5-ok-soft);
+  color: var(--u5-ok);
+}
+
+.badgeWarn {
+  background: var(--u5-warn-soft);
+  color: var(--u5-warn);
+}
+
+.badgeDanger {
+  background: var(--u5-bad-soft);
+  color: var(--u5-bad);
+}
+
+.badgeAccent {
+  background: var(--u5-selected);
+  color: var(--u5-blue);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.inlineCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.inlineCheck input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--u5-blue);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==================== 告警、回执与配置预检 ==================== */
+.bannerStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bannerText {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.validationBox {
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  padding: 12px 16px;
+}
+
+.validationHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.validationTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--u5-fs-base);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.validationList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ==================== 页内分段胶囊导航 ==================== */
+.tabBarWrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.segScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.segScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tabCount {
+  margin-left: 4px;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  font-weight: 500;
+}
+
+.tabpanel {
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ==================== KPI 概览条 ==================== */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpiCard {
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  padding: 12px 14px;
+  min-width: 0;
+}
+
+.kpiCard small {
+  display: block;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  margin-bottom: 4px;
+}
+
+.kpiCard strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--u5-ink);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.kpiCard span {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==================== 紧凑工具栏 ==================== */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbarLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+}
+
+.searchWrap {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 340px;
+}
+
+.customUrlInput {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 320px;
+}
+
+/* ==================== 策略组与节点双栏布局 ==================== */
+.groupsLayout {
+  display: grid;
+  grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.groupRail {
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 74vh;
+}
+
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.groupCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--u5-r-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--u5-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.groupCard:hover {
+  background: var(--u5-hover);
+}
+
+.groupCardActive {
+  border-color: var(--u5-blue);
+  background: var(--u5-selected);
+}
+
+.groupCardActive:hover {
+  background: var(--u5-selected);
+}
+
+.groupCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.groupCardTop strong {
+  font-size: var(--u5-fs-base);
+  font-weight: 600;
+  color: var(--u5-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.groupCardActive .groupCardTop strong {
+  color: var(--u5-blue);
+}
+
+.groupCardNow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-2);
+}
+
+.groupCardNow span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.groupDetail {
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  padding: 16px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.groupDetailHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+.groupDetailTitle {
+  margin: 0;
+  font-size: var(--u5-fs-md);
+  font-weight: 600;
+  color: var(--u5-ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.groupMetaLine {
+  margin-top: 4px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.groupMetaLine strong {
+  color: var(--u5-ink);
+  font-weight: 500;
+}
+
+.nodeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 8px;
+}
+
+.nodeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: var(--u5-r-sm);
+  border: 1px solid var(--u5-border);
+  background: var(--u5-surface);
+  min-width: 0;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.nodeCard:hover {
+  border-color: var(--u5-border-strong);
+  background: var(--u5-hover);
+}
+
+.nodeCardSelected {
+  border-color: var(--u5-blue);
+  background: var(--u5-selected);
+}
+
+.nodeCardSelected:hover {
+  border-color: var(--u5-blue);
+  background: var(--u5-selected);
+}
+
+.nodeMainBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nodeMainBtn:disabled {
+  cursor: default;
+}
+
+.nodeTitle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  font-size: var(--u5-fs-sm);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.nodeCardSelected .nodeTitle {
+  color: var(--u5-blue);
+}
+
+.nodeTitle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.nodeFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-2);
+}
+
+.nodeTags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.delayGood {
+  color: var(--u5-ok);
+  font-weight: 600;
+}
+
+.delayMid {
+  color: var(--u5-warn);
+  font-weight: 600;
+}
+
+.delayBad {
+  color: var(--u5-bad);
+  font-weight: 600;
+}
+
+.delayMute {
+  color: var(--u5-ink-3);
+}
+
+/* ==================== 面板分区（订阅、本地配置、提供者、规则、测速） ==================== */
+.section {
+  background: var(--u5-surface);
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: var(--u5-fs-base);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.sectionTitle svg {
+  color: var(--u5-blue);
+  flex-shrink: 0;
+}
+
+.sectionDesc {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.subCard {
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-sm);
+  background: var(--u5-subtle);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.subCardActive {
+  border-color: color-mix(in srgb, var(--u5-ok) 36%, transparent);
+  background: var(--u5-ok-soft);
+}
+
+.subCardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.subCardHead strong {
+  font-size: var(--u5-fs-base);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-2);
+  word-break: break-all;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--u5-r-pill);
+  background: var(--u5-border);
+  overflow: hidden;
+}
+
+.progressBar {
+  height: 100%;
+  border-radius: var(--u5-r-pill);
+  background: var(--u5-blue);
+}
+
+.progressBarWarn {
+  background: var(--u5-warn);
+}
+
+.progressBarDanger {
+  background: var(--u5-bad);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-2);
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* ==================== 紧凑数据表（对齐 .u5-table） ==================== */
+.tableRegion {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(580px, 66vh);
+  border-top: 1px solid var(--u5-hairline);
+  container-type: inline-size;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--u5-fs-sm);
+  text-align: left;
+}
+
+.table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--u5-surface);
+}
+
+.table th {
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+  color: var(--u5-ink-3);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--u5-hairline);
+  white-space: nowrap;
+}
+
+.table td,
+.table tbody th {
+  padding: 9px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--u5-hairline) 75%, transparent);
+  vertical-align: middle;
+  font-size: var(--u5-fs-sm);
+}
+
+.table tbody th {
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.table tbody tr:hover td,
+.table tbody tr:hover th {
+  background: var(--u5-hover);
+}
+
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+@container (width < 640px) {
+  .table,
+  .table thead,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    padding: 10px 4px;
+    border-bottom: 1px solid var(--u5-hairline);
+  }
+
+  .table td,
+  .table tbody th {
+    padding: 3px 0;
+    border-bottom: 0;
+  }
+
+  .table td[data-label]::before,
+  .table tbody th[data-label]::before {
+    content: attr(data-label) '：';
+    font-weight: 500;
+    color: var(--u5-ink-3);
+    font-size: var(--u5-fs-xs);
+  }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+}
+
+.pagerBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==================== 运行参数网格 ==================== */
+.factsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.factCard {
+  background: var(--u5-subtle);
+  border-radius: var(--u5-r-sm);
+  padding: 10px 12px;
+}
+
+.factCard dt {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  margin-bottom: 3px;
+}
+
+.factCard dd {
+  margin: 0;
+  font-size: var(--u5-fs-base);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.emptyState {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-sm);
+}
+
+/* ==================== 原生 <dialog> 弹窗 ==================== */
+.dialog {
+  width: min(500px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-modal);
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  box-shadow: var(--u5-shadow-modal);
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: var(--u5-backdrop);
+  backdrop-filter: blur(var(--u5-backdrop-blur));
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+.dialogHead h1 {
+  margin: 0;
+  font-size: var(--u5-fs-md);
+  font-weight: 600;
+  color: var(--u5-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dialogBody {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: var(--u5-fs-sm);
+}
+
+.dialogBody p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--u5-ink-2);
+}
+
+.diffBox {
+  background: var(--u5-subtle);
+  border-radius: var(--u5-r-sm);
+  padding: 10px 12px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.field strong {
+  color: var(--u5-ink);
+  font-weight: 500;
+  font-size: var(--u5-fs-sm);
+}
+
+.dialogFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--u5-hairline);
+}
+
+.spin {
+  animation: clashSpin 0.9s linear infinite;
+}
+
+@keyframes clashSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .groupsLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .groupRail {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cardGrid,
+  .nodeGrid,
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .searchWrap,
+  .customUrlInput {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

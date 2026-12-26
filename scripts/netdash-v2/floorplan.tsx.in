@@ -1,0 +1,602 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+
+import { disposeScene, xiaomiModel, XiaomiPreview } from './XiaomiModel';
+import { pointInPolygon } from './engine/rfCalibration';
+import { rssiToRgba } from './features/topology/floorplan/floorplanCalc';
+import { FloorplanSvgCanvas } from './features/topology/floorplan/FloorplanSvgCanvas';
+
+import type { ComponentProps, PointerEvent } from 'react';
+import type { MeshSnapshot } from './telemetry';
+
+type StageProps = ComponentProps<typeof FloorplanSvgCanvas>;
+type Plan = StageProps['layout'];
+type Field = StageProps['field5g'];
+type Pin = { x: number; y: number };
+import { HardwareGlyph } from './components/HardwareGlyph';
+import { inferDeviceKind } from './engine/normalize/clientsAndPorts';
+import { fmtMbps } from './lib/format';
+import type { ClientDevice } from './types/network';
+
+type MeshProps = { mesh?: MeshSnapshot | null; layout: Plan; selected: string; select: (id: string) => void; clients: ClientDevice[] };
+type PanelProps = MeshProps & { onSelectClient: (id:string) => void };
+const LINK_NAMES = {root: '主节点', wired: '有线回程', wireless: '无线回程', unknown: '—'};
+const keyMac = (mac: string) => mac.replace(/[:-]/g,'').toUpperCase();
+const mbps = (n?:number) => n == null ? undefined : n * 8 / 1e6;
+
+// 归属只看控制器的 parent，主路由提供终端别名与实时上下行。
+function useNodes({mesh,layout,clients}: Pick<MeshProps,'mesh'|'layout'|'clients'>) {
+  return useMemo(() => {
+    const byMac = new Map(clients.filter(c=>c.mac).map(c=>[keyMac(c.mac),c]));
+    return Object.entries(layout.apAddresses ?? {}).map(([id,ip])=>{
+      const node=mesh?.nodes.find(n=>n.ip===ip);
+      const devices=node?.devices?.map(d=>{
+        const client=byMac.get(keyMac(d.mac));
+        const name = client?.alias || [client?.name, d.name].find(value =>
+          value && keyMac(value) !== keyMac(d.mac) && value !== d.ip && value !== '未命名设备'
+        ) || '未命名设备';
+        const kind=client?.kind ?? inferDeviceKind(name,'',d.mac,d.ip);
+        return {name,kind,ip:d.ip,mac:d.mac,id:client?.id,band:d.band,
+          up:client?.txMbps ?? mbps(d.up),down:client?.rxMbps ?? mbps(d.down)};
+      });
+      const sum = (key:'up'|'down') => devices?.some(d=>d[key]!=null)
+        ? devices.reduce((total,d)=>total+(d[key]??0),0) : undefined;
+      return {id, ip, isAc:id===layout.controllerId, node, devices, up:sum('up'),down:sum('down')};
+    });
+  },[mesh,layout,clients]);
+}
+type NodeSummary = ReturnType<typeof useNodes>[number];
+
+function Rates({up,down}:{up?:number;down?:number}) {
+  return <span className="inline-flex shrink-0 gap-2 whitespace-nowrap text-[11px] font-medium tabular-nums">
+    <span style={{color:'var(--rate-up)'}}>↑ {fmtMbps(up)}</span>
+    <span style={{color:'var(--rate-down)'}}>↓ {fmtMbps(down)}</span>
+  </span>;
+}
+
+function DevicePanel({row, close, onSelectClient}: {row:NodeSummary; close:()=>void; onSelectClient:PanelProps['onSelectClient']}) {
+  const [query,setQuery]=useState('');
+  const filter=query.trim().toLowerCase();
+  const {id,devices,node}=row;
+  const entries=devices?.filter(d=>(d.name+' '+d.ip+' '+d.mac).toLowerCase().includes(filter));
+  return <section className="ui-panel overflow-hidden" aria-label={id+' 设备列表'} onKeyDown={e=>{if(e.key==='Escape') close()}}>
+    <div className="flex items-center gap-3 px-4 py-3">
+      <div className="min-w-0 flex-1">
+        <h3 className="text-[14px] font-semibold">{id} · 设备列表</h3>
+        <span className="text-[11px] text-[var(--u5-ink-3)]">{node?.model}　{row.ip}</span>
+      </div>
+      <button type="button" onClick={close} aria-label="返回全部节点" className="u5-btn u5-btn-secondary">全部节点</button>
+    </div>
+    <XiaomiPreview isAc={row.isAc}/>
+    <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 text-[12px]">
+      <span className="text-[var(--u5-ink-2)]" role="status">
+        {devices ? (filter ? '匹配 '+entries?.length+' / '+devices.length+' 台' : '在线明细 '+devices.length+' 台') : '明细暂不可用'}
+        {node?.clients!=null && node.clients!==devices?.length ? ' · 拓扑 '+node.clients+' 台' : ''}
+      </span>
+      <Rates {...row}/>
+    </div>
+    <div className="px-4 pb-3">
+      <input type="search" value={query} aria-label="搜索设备" placeholder="搜索设备名称、IP 或 MAC"
+        className="w-full rounded-lg bg-[var(--u5-subtle)] px-3 py-2 text-[13px] outline-[var(--u5-blue)]"
+        onChange={e=>setQuery(e.target.value)}/>
+    </div>
+    <div key={filter} className="max-h-[min(52vh,540px)] overflow-y-auto border-t border-[var(--u5-hairline)]" role="list">
+      {entries?.map(d=><div role="listitem" key={d.mac} className="border-b border-[var(--u5-hairline)] last:border-0">
+        <button type="button" disabled={!d.id} onClick={()=>d.id && onSelectClient(d.id)}
+          className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left enabled:hover:bg-[var(--u5-hover)] sm:px-4"
+          title={d.name+' · '+d.mac}>
+          <HardwareGlyph kind={d.kind} size="sm"/>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-semibold">{d.name}</span>
+            <span className="block truncate text-[11px] tabular-nums text-[var(--u5-ink-3)]">
+              {d.ip || d.mac} · <span className={d.band==='5g'?'text-[var(--u5-blue)]':undefined}
+                title={d.band?'按小米 AC 上报的接入类型推断':'小米 AC 未明确上报此终端的频段'}>
+                {d.band==='5g'?'5 GHz':d.band==='2.4g'?'2.4 GHz':d.band==='wired'?'有线':'频段未知'}
+              </span>
+            </span>
+          </span>
+          <span className="[&>span]:max-sm:flex-col [&>span]:max-sm:gap-0"><Rates {...d}/></span>
+        </button>
+      </div>)}
+      {!entries?.length && <div className="py-8 text-center text-[13px] text-[var(--u5-ink-3)]">
+        {!devices?'未能读取小米终端明细':filter?'没有匹配的设备':'暂无在线终端'}
+      </div>}
+    </div>
+  </section>;
+}
+
+export function MeshPanel(props:PanelProps) {
+  const {mesh,layout,selected,select,onSelectClient}=props;
+  const rows=useNodes(props);
+  const current=rows.find(row=>row.id===selected);
+  if (!rows.length) return null;
+  if (current) return <DevicePanel key={current.id} row={current} close={()=>select('')} onSelectClient={onSelectClient}/>;
+  return <section className="ui-panel overflow-hidden">
+    <div className="ui-hairline-b flex items-center justify-between gap-2 px-4 py-3">
+      <h3 className="text-[length:var(--u5-fs-md)] font-semibold">Mesh 节点</h3>
+      <span className="text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-3)]">
+        {mesh ? '小米拓扑 · ' + new Date(mesh.sampledAt).toLocaleTimeString('zh-CN', {hour12:false}) :
+          mesh === null ? '拓扑暂不可用' : '等待采样'}
+      </span>
+    </div>
+    <div className="divide-y divide-[var(--u5-hairline)] text-[length:var(--u5-fs-sm)]">
+      {rows.map(row=>{
+        const {id,ip,node}=row;
+        const ac=id===layout.controllerId;
+        return <button type="button" key={id} aria-label={'查看'+id+'设备列表'}
+          onClick={()=>select(id)} className="flex w-full items-center gap-2.5 px-3 py-3 text-left hover:bg-[var(--u5-hover)] sm:px-4">
+          <svg viewBox="0 0 40 40" className="size-10 shrink-0 drop-shadow-sm" aria-hidden>
+            {ac ? <>
+              <path d="M2 20L7 9H33L38 20V29H2Z" fill="#f5f7fa" stroke="#c5cedb"/>
+              <path d="M2 20H38V29H2Z" fill="#d7dee7"/>
+              <path d="M5 22V27" stroke="#00bbfa"/>
+              {[0,1,2,3,4].map(i=><rect key={i} x={8+i*4} y="23" width="3.4" height="3" fill="#324259"/>)}
+              <circle cx="34" cy="24" r="1" fill="#667888"/>
+              <text x="20" y="16" textAnchor="middle" fontSize="3" fill="#85919e">xiaomi</text>
+            </> : <>
+              <path d="M4 9L10 5H35L37 7V31L31 35H5Z" fill="#dee4eb" stroke="#c6cfd9"/>
+              <path d="M31 9L37 6V31L31 35Z" fill="#b9c4d2"/>
+              <rect x="4" y="9" width="27" height="26" rx="2" fill="#f8fafc" stroke="#d1dae5"/>
+              <ellipse cx="20" cy="7" rx="3" ry="1" stroke="#00bdfa" fill="white"/>
+              <text x="17" y="23" textAnchor="middle" fontSize="3.5" fill="#85919e">xiaomi</text>
+            </>}
+          </svg>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex items-center gap-1.5 font-semibold">{id}
+              <span className="size-1.5 rounded-full" style={{background:node?'var(--u5-ok)':'var(--u5-ink-3)'}}/>
+              <span className="text-[11px] font-normal text-[var(--u5-ink-3)]">{!node ? (mesh ? '未发现' : '—') : ac ? 'AC 无射频' : LINK_NAMES[node.uplink]}</span>
+            </span>
+            <span className="text-[11px] text-[var(--u5-ink-3)]">{node?.model ?? '—'} · {ip}</span>
+          </span>
+          <span className="flex flex-col items-end gap-0.5"><strong>{node?.clients==null?'—':node.clients+' 台'}</strong>
+            <span className="hidden sm:inline"><Rates {...row}/></span>
+          </span>
+          <span className="pl-1 text-[18px] text-[var(--u5-ink-3)]">›</span>
+        </button>;
+      })}
+    </div>
+  </section>;
+}
+
+/** 按原版射频模型生成地板热力纹理，模型单位为米。 */
+function floorTexture(plan: Plan, field?: Field) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 168;
+  canvas.height = Math.max(40, Math.min(256, Math.round(canvas.width * plan.heightMm / plan.widthMm)));
+  const ctx = canvas.getContext('2d')!;
+  const pixels = ctx.createImageData(canvas.width, canvas.height);
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const sample = field?.evalPoint(x * plan.widthMm / canvas.width, y * plan.heightMm / canvas.height, true);
+      const [r,g,b] = sample?.bestAp ? rssiToRgba(sample.rssiDbm) : [219,228,239];
+      pixels.data.set([r * .59 + 95, g * .62 + 92, b * .58 + 110, 255], (y*canvas.width+x)*4);
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  const smooth = document.createElement('canvas');
+  smooth.width = canvas.width;
+  smooth.height = canvas.height;
+  const brush = smooth.getContext('2d')!;
+  brush.drawImage(canvas,0,0);
+  brush.filter = 'blur(1.8px)';
+  brush.drawImage(canvas,0,0);
+  if (!field) {
+    const wash=brush.createLinearGradient(0,0,canvas.width,canvas.height);
+    wash.addColorStop(0,'#f8fbff');wash.addColorStop(1,'#dfeaf8');
+    brush.fillStyle=wash;brush.fillRect(0,0,canvas.width,canvas.height);
+    for (const room of plan.rooms) {
+      brush.beginPath();
+      for (const [x,y] of room.poly) brush.lineTo(x*canvas.width/plan.widthMm,y*canvas.height/plan.heightMm);
+      brush.closePath();
+      brush.fillStyle=room.tint==='wet'?'#d3eaf9':room.tint==='bedroom'?'#e5edfa':'#ffffff35';
+      brush.fill();
+    }
+  }
+  const texture = new THREE.CanvasTexture(smooth);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+const MODEL_SCALE=.011;
+const MOUNT_HEIGHT=.50;
+type Mount=Pin & {yaw:number; pin:Pin};
+type Mounts=Record<string,Mount>;
+const wallHalf=(kind:string)=>kind==='exterior'?100:kind==='glass'?35:70;
+
+/** 沿连续实墙投影，点位按真实机身厚度取值，放大的展示模型另算中心。 */
+function wallMount(layout:Plan, point:Pin, isAc:boolean):Mount {
+  const halfWidth=(isAc?70:43)*MODEL_SCALE*1000;
+  const depth=isAc?36.5:35;
+  let distance=Infinity;
+  let best:Mount={...point,yaw:0,pin:point};
+  for(const w of layout.walls){
+    const dx=w.x2-w.x1, dy=w.y2-w.y1, length=Math.hypot(dx,dy);
+    if(!length || w.kind==='glass') continue;
+    const tx=dx/length,ty=dy/length;
+    // 同一直线上的内外墙交界也可以安装，但不跨门洞和转角。
+    let start=0,end=length;
+    const along=(x:number,y:number)=>(x-w.x1)*tx+(y-w.y1)*ty;
+    const across=(x:number,y:number)=>(y-w.y1)*tx-(x-w.x1)*ty;
+    const contiguous=layout.walls.filter(v=>{
+      if(v.kind==='glass'||Math.abs(across(v.x1,v.y1))>.5||Math.abs(across(v.x2,v.y2))>.5) return false;
+      const a=along(v.x1,v.y1),b=along(v.x2,v.y2);
+      if(Math.min(a,b)>length+.5 || Math.max(a,b)<-.5) return false;
+      start=Math.min(start,a,b);end=Math.max(end,a,b);
+      return true;
+    });
+    const margin=halfWidth+105;
+    if(end-start<2*margin) continue;
+    const t=THREE.MathUtils.clamp(along(point.x,point.y),start+margin,end-margin);
+    const x=w.x1+t*tx,y=w.y1+t*ty;
+    const half=Math.max(...contiguous.map(v=>{
+      const a=along(v.x1,v.y1),b=along(v.x2,v.y2);
+      return t+halfWidth>=Math.min(a,b)&&t-halfWidth<=Math.max(a,b)?wallHalf(v.kind):0;
+    }));
+    for(const sign of [1,-1]){
+      const nx=-ty*sign,ny=tx*sign;
+      const offset=(mm:number)=>({x:x+nx*(half+mm),y:y+ny*(half+mm)});
+      const center=offset(depth*MODEL_SCALE*500);
+      const pin=offset(depth/2);
+      const d=Math.hypot(pin.x-point.x,pin.y-point.y);
+      if(d>=distance || !pointInPolygon(center.x,center.y,layout.outline)) continue;
+      // 凹角处不能仅检查中心，否则面板的一端可能伸到户外。
+      if([-halfWidth,halfWidth].some(side=>!pointInPolygon(center.x+tx*side,center.y+ty*side,layout.outline))) continue;
+      distance=d;
+      best={...center,yaw:Math.atan2(nx,ny),pin:{x:Math.round(pin.x),y:Math.round(pin.y)}};
+    }
+  }
+  return best;
+}
+
+export function wallPins(layout:Plan,pins:StageProps['pins']) {
+  if(!layout.controllerId) return pins;
+  return Object.fromEntries(Object.entries(pins).map(([id,p])=>
+    [id,wallMount(layout,p,id===layout.controllerId).pin]));
+}
+
+function placeModel(model:THREE.Group,mount:Mount,isAc:boolean){
+  model.position.set(mount.x/1000,MOUNT_HEIGHT,mount.y/1000);
+  model.rotation.set(isAc?Math.PI/2:0,mount.yaw,0,'YXZ');
+}
+
+function buildScene(plan: Plan, pins: Mounts, primary: string | undefined, field: Field | undefined) {
+  const scene = new THREE.Scene();
+  const width = plan.widthMm / 1000, depth = plan.heightMm / 1000;
+  const shape = new THREE.Shape(plan.outline.map(([x,y]) => new THREE.Vector2(x/1000, -y/1000)));
+  const floor = new THREE.ShapeGeometry(shape);
+  const pos = floor.attributes.position;
+  for (let i=0; i<pos.count; i++) floor.attributes.uv.setXY(i, pos.getX(i)/width, 1+pos.getY(i)/depth);
+  floor.rotateX(-Math.PI/2);
+  const texture = floorTexture(plan, field);
+  const surface = new THREE.Mesh(floor, new THREE.MeshStandardMaterial({map:texture}));
+  surface.receiveShadow = true;
+  scene.add(surface);
+  const slab = new THREE.ExtrudeGeometry(shape, {depth:.16, bevelEnabled:false});
+  slab.rotateX(-Math.PI/2);
+  const base = new THREE.Mesh(slab, new THREE.MeshStandardMaterial({color:0x8da6c5}));
+  base.position.y = -.17;
+  scene.add(base);
+  const light = new THREE.DirectionalLight(0xfffcf4, 2);
+  light.position.set(width/2-4, 10, depth/2-5);
+  light.target.position.set(width/2,0,depth/2);
+  light.castShadow = true;
+  const extent = Math.max(width,depth);
+  Object.assign(light.shadow.camera, {left:-extent, right:extent, top:extent, bottom:-extent, near:.2, far:50});
+  light.shadow.camera.updateProjectionMatrix();
+  light.shadow.mapSize.set(1024,1024);
+  light.shadow.normalBias = .012;
+  scene.add(light, light.target, new THREE.HemisphereLight(0xf8fbff,0xb1c7e7,1.9));
+  function box(x: number, y: number, z: number, w: number, h: number, d: number, color: number, radius=0) {
+    const geo = radius ? new RoundedBoxGeometry(w,h,d,2,radius) : new THREE.BoxGeometry(w,h,d);
+    const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color,roughness:.73}));
+    obj.position.set(x,y,z);
+    obj.castShadow = obj.receiveShadow = true;
+    scene.add(obj);
+    return obj;
+  }
+  for (const wall of plan.walls) {
+    const dx = wall.x2-wall.x1, dy = wall.y2-wall.y1;
+    const glass = wall.kind === 'glass', outer = wall.kind === 'exterior';
+    const h = glass ? .26 : outer ? .51 : .38;
+    const thickness = wallHalf(wall.kind)/500;
+    const body = box((wall.x1+wall.x2)/2000, h/2, (wall.y1+wall.y2)/2000,
+      Math.hypot(dx,dy)/1000+thickness, h, thickness, glass ? 0x88c7ea : 0xd0dff1, .02);
+    body.rotation.y = -Math.atan2(dy,dx);
+  }
+  // 门洞已从墙段中切除。门槛和开启弧只用于标识入口。
+  for (const {x1,y1,x2,y2} of plan.doors ?? []) {
+    const x=x1/1000, z=y1/1000;
+    const dx=(x2-x1)/1000, dz=(y2-y1)/1000;
+    const angle=Math.atan2(dz,dx), size=Math.hypot(dx,dz);
+    const sill=box(x+dx/2,.018,z+dz/2,size,.036,.13,0xd8b583);
+    sill.rotation.y=-angle;
+    const arc=Array.from({length:25},(_,i)=>{
+      const a=angle-i*Math.PI/48;
+      return new THREE.Vector3(x+size*Math.cos(a),.044,z+size*Math.sin(a));
+    });
+    arc.push(new THREE.Vector3(x,.044,z));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(arc),
+      new THREE.LineBasicMaterial({color:0x596e71,opacity:.8,transparent:true})));
+  }
+  const hardware=new Map<string,THREE.Group>();
+  for (const id of Object.keys(pins)) {
+    const isAc=id===primary;
+    const model=xiaomiModel(isAc,true);
+    model.scale.setScalar(MODEL_SCALE);
+    hardware.set(id,model);
+    scene.add(model);
+  }
+  return {scene, hardware, dispose() {
+    disposeScene(scene);
+    light.shadow.dispose();
+  }};
+}
+
+function cameraFor(plan: Plan, angle: number, tilt: number) {
+  const w=plan.widthMm/1000, d=plan.heightMm/1000;
+  const span = Math.max(Math.abs(w*Math.cos(angle))+Math.abs(d*Math.sin(angle))+1.25,
+    (Math.abs(w*Math.sin(angle))+Math.abs(d*Math.cos(angle))+1.9)*1.52);
+  const cam = new THREE.OrthographicCamera(-span/2,span/2,span/3.04,-span/3.04,.01,span*5);
+  const center = new THREE.Vector3(w/2,.33,d/2);
+  cam.position.copy(center).add(new THREE.Vector3().setFromSphericalCoords(span*2,tilt,angle));
+  cam.lookAt(center);
+  cam.updateMatrixWorld();
+  return cam;
+}
+
+// 投影沿用 Three.js 相机，粒子层独立绘制，静态墙体和阴影无需逐帧重渲染。
+function FlowLayer({layout,pins,camera,rows,selected,heat}:{
+  layout:Plan; pins:Mounts; camera:THREE.OrthographicCamera; rows:NodeSummary[]; selected:string; heat:boolean;
+}) {
+  const ref=useRef<HTMLCanvasElement>(null);
+  useEffect(()=>{
+    const canvas=ref.current;
+    const ctx=canvas?.getContext('2d');
+    if(!canvas || !ctx) return;
+    let frame=0, visible=false, last=0;
+    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const project=(pin:Pin)=>{
+      const v=new THREE.Vector3(pin.x/1000,MOUNT_HEIGHT,pin.y/1000).project(camera);
+      return [(v.x+1)*.5, (1-v.y)*.5];
+    };
+    // 以相机投影计算遮罩，侧向安装的面板也能接上流量线。
+    const cutouts=Object.entries(pins).map(([id,pin])=>{
+      const ac=id===layout.controllerId;
+      const bounds=new THREE.Box3();
+      for(const x of [-1,1]) for(const y of [-1,1]) for(const z of [-1,1]){
+        const p=new THREE.Vector3(x*(ac?70:43),y*43,z*(ac?18.25:17.5))
+          .multiplyScalar(MODEL_SCALE).applyAxisAngle(new THREE.Vector3(0,1,0),pin.yaw);
+        p.add(new THREE.Vector3(pin.x/1000,MOUNT_HEIGHT,pin.y/1000));
+        bounds.expandByPoint(p.project(camera));
+      }
+      return bounds;
+    });
+    const links=(layout.links??[]).flatMap(link=>{
+      const a=pins[link.source], b=pins[link.target];
+      if(!a||!b) return [];
+      const row=rows.find(item=>item.id===link.target);
+      return [{a:project(a),b:project(b),dim:!!selected && selected!==link.target && selected!==link.source,
+        up:row?.up??0,down:row?.down??0,active:selected===link.target}];
+    });
+    const draw=(time:number)=>{
+      if(!visible || document.hidden) return;
+      if(!reduce.matches) frame=requestAnimationFrame(draw);
+      if(time && time-last<32) return;
+      last=time;
+      const w=canvas.clientWidth,h=canvas.clientHeight;
+      const ratio=Math.min(2,devicePixelRatio);
+      if(canvas.width!==Math.round(w*ratio) || canvas.height!==Math.round(h*ratio)){
+        canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+      }
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      ctx.clearRect(0,0,w,h);
+      ctx.lineCap='round';
+      // 让粒子止于设备轮廓，旋转时仍能看清节点。
+      for (const link of links) {
+        const x=link.a[0]*w,y=link.a[1]*h,dx=link.b[0]*w-x,dy=link.b[1]*h-y;
+        const size=Math.min(1,w/640);
+        const width=(link.active?17:12)*size;
+        ctx.globalAlpha=link.dim ? .19 : heat ? .68 : 1;
+        ctx.beginPath();ctx.moveTo(x,y);
+        ctx.bezierCurveTo(x+dx*.52,y,x+dx*.48,y+dy,x+dx,y+dy);
+        ctx.lineWidth=width+2;ctx.strokeStyle='rgba(54,130,255,.24)';ctx.stroke();
+        ctx.lineWidth=width;ctx.strokeStyle=link.active?'#d5e7ff':'rgba(237,246,255,.93)';ctx.stroke();
+        for(const dir of [-1,1]){
+          const rate=dir===1?link.down:link.up;
+          const weight=Math.min(1,Math.log1p(rate*50)/6);
+          if (!rate) continue;
+          const count=Math.max(5,Math.round(Math.hypot(dx,dy)*(.12+weight*.55)));
+          ctx.fillStyle=dir===1?'#0ab377':'#1174ff';
+          ctx.beginPath();
+          for(let i=0;i<count;i++){
+            const t=((i*.618034+dir*time*(.000095+weight*.00017))%1+1)%1;
+            const px=x+dx*(1.56*t-1.68*t*t+1.12*t*t*t);
+            const py=y+dy*t*t*(3-2*t)+(Math.sin(i*417.1+dir)*.22+dir*.145)*width;
+            const radius=(i%4===0?1.48:1.05)*Math.max(.68,size);
+            ctx.moveTo(px+radius,py);ctx.arc(px,py,radius,0,Math.PI*2);
+          }
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha=1;
+      for(const {min,max} of cutouts) {
+        ctx.clearRect((1+min.x)*w/2,(1-max.y)*h/2,(max.x-min.x)*w/2,(max.y-min.y)*h/2);
+      }
+    };
+    const restart=()=>{cancelAnimationFrame(frame);draw(0)};
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;restart()});
+    observer.observe(canvas);
+    const resize=new ResizeObserver(restart);
+    resize.observe(canvas);
+    document.addEventListener('visibilitychange',restart);
+    reduce.addEventListener('change',restart);
+    return ()=>{cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();
+      document.removeEventListener('visibilitychange',restart);reduce.removeEventListener('change',restart)};
+  },[layout,pins,camera,rows,selected,heat]);
+  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full"/>;
+}
+
+const HOME = { angle: -.065, tilt: .62 };
+
+export function ThreeFloorplan({mesh, selected, select, clients, ...props}: StageProps & MeshProps) {
+  const {layout, pins, primaryApId, heatBand, field5g, field24g} = props;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const rows=useNodes({layout,mesh,clients});
+  const wasDragged=useRef(false);
+  const renderer = useRef<THREE.WebGLRenderer | null>(null);
+  const [fallback, setFallback] = useState(false);
+  const [view, setView] = useState(HOME);
+  const [probe, setProbe] = useState('');
+  const mounts=useMemo(()=>Object.fromEntries(Object.entries(pins).map(([id,p])=>
+    [id,layout.controllerId ? wallMount(layout,p,id===primaryApId) : {...p,pin:p,yaw:0}])),[layout,pins,primaryApId]);
+  const [draft, setDraft] = useState<{id:string; at:Mount}>();
+  const positions=useMemo(()=>draft?{...mounts,[draft.id]:draft.at}:mounts,[mounts,draft]);
+  const drag = useRef<{id?: string; x:number; y:number; initial:typeof HOME; at?:Pin; pointer:number} | null>(null);
+  const camera = useMemo(() => cameraFor(layout,view.angle,view.tilt), [layout,view]);
+  const field = heatBand === '5g' ? field5g : heatBand === '2.4g' ? field24g : undefined;
+  const stage = useRef<ReturnType<typeof buildScene> | null>(null);
+  useEffect(() => {
+    if (!canvas.current || fallback) return;
+    const node = canvas.current;
+    const lost = () => setFallback(true);
+    node.addEventListener('webglcontextlost',lost);
+    let engine: THREE.WebGLRenderer;
+    try {
+      engine = new THREE.WebGLRenderer({canvas:node, alpha:true, antialias:true});
+    } catch {
+      setFallback(true);
+      return;
+    }
+    engine.shadowMap.enabled = true;
+    engine.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.current = engine;
+    return () => {
+      node.removeEventListener('webglcontextlost',lost);
+      engine.dispose();
+      renderer.current = null;
+    };
+  }, [fallback]);
+  useEffect(() => {
+    if (!renderer.current) return;
+    const model = buildScene(layout,mounts,primaryApId,field);
+    stage.current = model;
+    return () => { model.dispose(); stage.current = null; };
+  }, [layout,mounts,primaryApId,field,fallback]);
+  useEffect(() => {
+    const engine = renderer.current, model = stage.current;
+    if (!engine || !model) return;
+    model.hardware.forEach((item,id)=>placeModel(item,positions[id],id===primaryApId));
+    const draw = () => {
+      const width = Math.min(2000,Math.ceil(engine.domElement.clientWidth*Math.min(2,devicePixelRatio)));
+      if (engine.domElement.width !== width) engine.setSize(width,Math.round(width/1.52),false);
+      engine.render(model.scene,camera);
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    observer.observe(engine.domElement);
+    return () => observer.disconnect();
+  }, [camera,layout,positions,primaryApId,field,fallback]);
+
+  if (fallback) return <FloorplanSvgCanvas {...props} onSelectAp={id=>select(selected===id?'':id)}/>;
+  function project(pin: Pin, height: number) {
+    const v = new THREE.Vector3(pin.x/1000,height,pin.y/1000).project(camera);
+    return {left:((v.x+1)*50)+'%',top:((1-v.y)*50)+'%'};
+  }
+  function begin(e: PointerEvent<HTMLElement>,id?:string) {
+    if (drag.current || e.button !== 0) return;
+    wasDragged.current=false;
+    setProbe('');
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = {id,x:e.clientX,y:e.clientY,initial:view,pointer:e.pointerId};
+  }
+  function move(e: PointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    if (!canvas.current) return;
+    if (!d) {
+      if (e.pointerType !== 'mouse' || !field) return;
+      const r = canvas.current.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camera);
+      const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());
+      if (!p || !pointInPolygon(p.x*1000,p.z*1000,layout.outline)) return setProbe('');
+      const at = (f:Field) => f.evalPoint(p.x*1000,p.z*1000,true).rssiDbm;
+      setProbe('估算 · 5G ' + at(field5g) + ' / 2.4G ' + at(field24g) + ' dBm');
+      return;
+    }
+    if (d.pointer !== e.pointerId) return;
+    const dx = e.clientX-d.x, dy=e.clientY-d.y;
+    if (Math.hypot(dx,dy)<6) return;
+    wasDragged.current=true;
+    if (!d.id) {
+      setView({angle:d.initial.angle-dx*.008,tilt:THREE.MathUtils.clamp(d.initial.tilt+dy*.006,.03,1.04)});
+      return;
+    }
+    const rect = canvas.current.getBoundingClientRect();
+    const anchor = new THREE.Vector3(pins[d.id].x/1000,0,pins[d.id].y/1000).project(camera);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(anchor.x+2*dx/rect.width,anchor.y-2*dy/rect.height),camera);
+    const pos = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());
+    if (!pos) return;
+    const x = Math.round(pos.x*1000), y = Math.round(pos.z*1000);
+    if (pointInPolygon(x,y,layout.outline)) {
+      const at=layout.controllerId ? wallMount(layout,{x,y},d.id===primaryApId) : {x,y,pin:{x,y},yaw:0};
+      d.at=at.pin;
+      setDraft({id:d.id,at});
+    }
+  }
+  function end(e:PointerEvent<HTMLDivElement>) {
+    const d=drag.current;
+    if (!d || d.pointer !== e.pointerId) return;
+    if (d.id && d.at) {
+      const next = {...pins,[d.id]:d.at};
+      props.onPinsChange(next);
+      props.onPinsCommit(next);
+    }
+    drag.current=null;
+    setDraft(undefined);
+  }
+  return <section className="ui-panel overflow-hidden lg:col-span-7 lg:self-start">
+    <div className="flex items-center justify-between gap-2 px-3 pt-3 text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-3)]">
+      <span>{props.savedNotice || (field && probe) || '点击 AP 查看设备 · 拖动旋转视角'}</span>
+      <button type="button" className="font-medium text-[var(--u5-blue)]" onClick={() => setView(HOME)}>复位视角</button>
+    </div>
+    <div className="relative isolate w-full cursor-grab touch-none select-none active:cursor-grabbing"
+      style={{aspectRatio:'1.52',backgroundImage:'radial-gradient(var(--u5-hairline) .7px,transparent .8px)',backgroundSize:'18px 18px'}} onPointerDown={e=>begin(e)} onPointerMove={move} onPointerUp={end}
+      onPointerLeave={() => setProbe('')} onPointerCancel={() => {drag.current=null;setDraft(undefined);}}>
+      <canvas ref={canvas} aria-label="可旋转的三维户型和无线覆盖" className="absolute inset-0 h-full w-full"/>
+      <FlowLayer layout={layout} pins={positions} camera={camera} rows={rows} selected={selected} heat={!!field}/>
+      {layout.rooms.map(r=><span key={r.id}
+        style={{...project({x:r.labelPos[0],y:r.labelPos[1]},.12),color:'#304964',textShadow:'0 0 5px white,0 1px 3px white'}}
+        className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[10px] font-semibold sm:text-sm">
+        {r.name}
+      </span>)}
+      {Object.entries(positions).map(([id,pin])=>{
+        const row=rows.find(n=>n.id===id);
+        const node=row?.node;
+        const active=selected===id || draft?.id===id;
+        const position=project(pin,MOUNT_HEIGHT);
+        const side=Number.parseFloat(position.left);
+        return <button type="button" key={id} aria-pressed={active} aria-label={id}
+          className="absolute flex aspect-square min-w-9 -translate-x-1/2 -translate-y-1/2 touch-none cursor-grab items-center justify-center"
+          style={{...position,width:(id===layout.controllerId?174:115)/(camera.right-camera.left)+'%',zIndex:active?4:2}} onPointerDown={e=>begin(e,id)}
+          onClick={e=>{if(!e.detail || !wasDragged.current) select(selected===id?'':id)}} title={id+(node ? ' · '+node.model+' · '+node.ip : '')}>
+          <span aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 size-full -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{height:id===layout.controllerId?'60%':'86%',borderRadius:'20%',boxShadow:active?'0 0 9px 4px #1979ff43,0 0 24px #1979ff35':undefined}}/>
+          <span className="absolute inline-flex items-center gap-1 whitespace-nowrap rounded-full border py-0.5 pl-1.5 pr-0.5 text-[10px] font-semibold shadow-sm sm:gap-2 sm:py-1 sm:pl-2.5 sm:pr-1 sm:text-xs"
+            style={{top:id===layout.controllerId?'78%':'96%',transform:side>85?'translateX(-28%)':side<15?'translateX(18%)':undefined,borderColor:active?'var(--u5-blue)':'#9bc8ff',background:active?'var(--u5-blue)':'var(--u5-surface)',color:active?'white':'var(--u5-ink)'}}>
+            <span className="hidden sm:inline">{id}</span>
+            <span className="rounded-full px-1 tabular-nums" style={{background:active?'#ffffff26':'var(--u5-subtle)'}}>{id===layout.controllerId?'AC':node?.clients??'—'}</span>
+            <span className="flex size-4 items-center justify-center rounded-full text-[14px] leading-none sm:size-5 sm:text-base"
+              style={{background:active?'white':'var(--u5-blue)',color:active?'var(--u5-blue)':'white'}}>{active?'−':'+'}</span>
+          </span>
+        </button>;
+      })}
+    </div>
+    {field ? props.footer : <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--u5-hairline)] px-4 py-3 text-[11px] text-[var(--u5-ink-3)]">
+      <span>{layout.controllerId?'拖动节点沿墙定位':'拖动节点调整位置'}</span>
+      <span className="flex gap-3"><span style={{color:'var(--rate-up)'}}>● 上传</span><span style={{color:'var(--rate-down)'}}>● 下载</span></span>
+    </div>}
+  </section>;
+}

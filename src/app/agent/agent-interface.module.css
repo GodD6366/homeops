@@ -1,0 +1,681 @@
+.page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color: var(--u5-ink);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* ---------- 协议概览 ---------- */
+
+.overview {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.overviewTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.badgeBlue {
+  background: var(--u5-selected);
+  color: var(--u5-blue);
+}
+
+.badgeMuted {
+  background: var(--u5-subtle);
+  color: var(--u5-ink-2);
+}
+
+.badgeWarn {
+  background: var(--u5-warn-soft);
+  color: var(--u5-warn);
+}
+
+.badgeOk {
+  background: var(--u5-ok-soft);
+  color: var(--u5-ok);
+}
+
+.lede {
+  margin: 0;
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-sm);
+  line-height: 1.6;
+}
+
+.lede code,
+.stepDesc code {
+  color: var(--u5-blue);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.94em;
+}
+
+.endpointBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+}
+
+.endpointLabel {
+  color: var(--u5-ink-3);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.endpointBar code {
+  min-width: 0;
+  flex: 1 1 220px;
+  color: var(--u5-ink);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.factsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.factTile {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.factTile span {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+}
+
+.factTile strong {
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-md);
+  font-weight: 600;
+}
+
+/* ---------- 主体两列布局 ---------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.stepPanel {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepDesc {
+  margin: 0;
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-sm);
+  line-height: 1.55;
+}
+
+/* ---------- Token 签发表单 ---------- */
+
+.tokenForm {
+  display: grid;
+  gap: 14px;
+}
+
+.fieldRow {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+}
+
+.fieldLabel,
+.legend {
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+}
+
+.fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fieldHint {
+  margin: 0;
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+  line-height: 1.5;
+}
+
+.presetBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.presetSeg {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.presetSeg > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.presetSummary {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+}
+
+.bannerInner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.5;
+}
+
+.bannerInner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.bannerInner strong {
+  display: block;
+  font-weight: 600;
+}
+
+.bannerInner p {
+  margin: 2px 0 0;
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-xs);
+}
+
+.scopeGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scopeGroup {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+
+.scopeGroupHead {
+  display: grid;
+  gap: 2px;
+}
+
+.scopeGroupHead strong {
+  font-size: var(--u5-fs-sm);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.scopeGroupHead span {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  line-height: 1.4;
+}
+
+.scopeList {
+  display: grid;
+  gap: 6px;
+}
+
+.scopeCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.scopeCheck[data-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.scopeCheck input {
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--u5-blue);
+}
+
+.scopeText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.scopeText code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink);
+  overflow-wrap: anywhere;
+}
+
+.scopeText small {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+.submitRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.submitHint {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+}
+
+.issuedBox {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--u5-r-sm);
+  border: 1px solid color-mix(in srgb, var(--u5-warn) 32%, transparent);
+  background: var(--u5-warn-soft);
+}
+
+.issuedHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink);
+}
+
+.secretRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-surface);
+}
+
+.secretRow code {
+  min-width: 0;
+  flex: 1 1 200px;
+  color: var(--u5-ink);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.tokenNote {
+  margin: 0;
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-xs);
+  line-height: 1.5;
+}
+
+/* ---------- 活跃 Token 表格 ---------- */
+
+.tokenListSection {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--u5-hairline);
+}
+
+.tokenListHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tokenListHead span {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+}
+
+.emptyTokens {
+  margin: 0;
+  padding: 16px;
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-sm);
+  text-align: center;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.tokenCellName {
+  display: grid;
+  gap: 2px;
+}
+
+.tokenCellName strong {
+  color: var(--u5-ink);
+  font-weight: 600;
+}
+
+.tokenPrefix {
+  color: var(--u5-ink-3);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-xs);
+}
+
+.tokenScopesCell {
+  max-width: 280px;
+  color: var(--u5-ink-2);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.tokenTimeCell {
+  white-space: nowrap;
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+}
+
+.actionsCol {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- 客户端配置 Tabs 与代码块 ---------- */
+
+.tabBar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.tabPanel {
+  min-width: 0;
+}
+
+.codeCard {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-sm);
+  background: var(--u5-surface);
+}
+
+.codeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--u5-hairline);
+  background: var(--u5-subtle);
+}
+
+.codeTitle {
+  margin-right: auto;
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-xs);
+  font-weight: 600;
+}
+
+.codeMeta {
+  color: var(--u5-ink-3);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-xs);
+  text-transform: uppercase;
+}
+
+.copyWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.copyCopied {
+  color: var(--u5-ok);
+  border-color: color-mix(in srgb, var(--u5-ok) 32%, transparent);
+}
+
+.copyFailed {
+  color: var(--u5-bad);
+  border-color: color-mix(in srgb, var(--u5-bad) 32%, transparent);
+}
+
+.codeCard pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  color: var(--u5-ink);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-xs);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.codeNote {
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--u5-hairline);
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+  line-height: 1.5;
+}
+
+/* ---------- 侧栏说明卡片 ---------- */
+
+.side {
+  display: grid;
+  gap: 12px;
+}
+
+.sideCard {
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.sideCard p {
+  margin: 0;
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-sm);
+  line-height: 1.55;
+}
+
+.sideCard code {
+  color: var(--u5-blue);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.92em;
+}
+
+.schemaLinks {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.schemaLinks li {
+  display: grid;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--u5-hairline);
+}
+
+.schemaLinks code {
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-xs);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.schemaLinks span {
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+  line-height: 1.45;
+}
+
+.schemaLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--u5-blue);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: var(--u5-fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.schemaLinks a:hover {
+  text-decoration: underline;
+}
+
+.sideMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--u5-hairline);
+  color: var(--u5-ink-2);
+  font-size: var(--u5-fs-xs);
+}
+
+.sideMeta svg {
+  color: var(--u5-blue);
+}
+
+.sideMetaBadge {
+  margin-left: auto;
+}
+
+.sideNoteTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--u5-ok);
+}
+
+.sideLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--u5-blue);
+  font-size: var(--u5-fs-sm);
+  text-decoration: none;
+}
+
+.sideLink:hover {
+  text-decoration: underline;
+}
+
+/* ---------- 页脚 ---------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-xs);
+  line-height: 1.5;
+}
+
+.footer p {
+  margin: 0;
+  flex: 1;
+}
+
+.footer code {
+  color: var(--u5-blue);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.footer svg {
+  flex-shrink: 0;
+  color: var(--u5-ink-3);
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 980px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .factsGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .scopeGroups,
+  .side {
+    grid-template-columns: 1fr;
+  }
+}

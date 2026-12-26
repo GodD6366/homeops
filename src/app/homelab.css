@@ -1,0 +1,733 @@
+/* HomeLab OS · MIT · 由 scripts/netdash-v2/sync-styles.mjs 生成，勿手改 */
+
+/* ==========================================================================
+   HomeLab Console — Single Source of Truth Design Tokens
+   Default: Porcelain Light | Optional: Graphite Dark
+   Directional rates: Upload Blue (--rate-up), Download Green (--rate-down)
+   ========================================================================== */
+
+/* [data-theme="light"] re-declares the defaults for a light subtree inside a dark page. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --u5-canvas: #ffffff;
+  --u5-m-bg: #f4f5f7;
+  --u5-surface: #ffffff;
+  --u5-subtle: #f2f4f7;
+  --u5-pill-track: #eef0f5;
+  --u5-hover: #f4f6fa;
+  --u5-selected: #edf5ff;
+
+  /* Borders & Hairlines */
+  --u5-hairline: rgba(15, 23, 42, 0.068);
+  --u5-ctrl-line: var(--u5-hairline);
+  --u5-border: #e3e7ef;
+  --u5-border-strong: #d4d9e2;
+
+  /* Typography Ink (WCAG AA compliant contrast on both #ffffff and #f4f5f7) */
+  --u5-ink: #14161a;
+  --u5-ink-2: #4e5665;
+  --u5-ink-3: #6b7382;
+  --u5-offline: #8c94a3;
+
+  /* Brand & Semantic Status */
+  --u5-blue: #006fff;
+  --u5-blue-hover: #005de0;
+  --u5-blue-soft: rgba(0, 111, 255, 0.09);
+  --u5-ok: #16a34a;
+  --u5-ok-soft: rgba(22, 163, 74, 0.11);
+  --u5-warn: #d97706;
+  --u5-warn-soft: rgba(217, 119, 6, 0.11);
+  --u5-bad: #dc2626;
+  --u5-bad-hover: #c81e1e;
+  --u5-bad-soft: rgba(220, 38, 38, 0.1);
+
+  /* Network Rate & Port Semantics (AGENTS.md: Upload Blue / Download Green) */
+  --rate-up: #006fff;
+  --rate-down: #16a34a;
+  --u5-port-25g: #006fff;
+  --u5-port-1g: #16a34a;
+
+  /* Segmented Control Surfaces */
+  --u5-seg-card-bg: #ffffff;
+  --u5-seg-card-active: #f2f4f7;
+  --u5-seg-inset-track: #eef0f5;
+  --u5-seg-inset-active: #ffffff;
+
+  /* Overlays & Elevation */
+  --u5-backdrop: rgba(15, 23, 42, 0.34);
+  --u5-backdrop-blur: 4px;
+  --u5-shadow-seg: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --u5-shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.18), 0 2px 10px rgba(15, 23, 42, 0.06);
+
+  /* 5-Step Radius Scale */
+  --u5-r-xs: 6px;
+  --u5-r-sm: 8px;
+  --u5-r-md: 12px;
+  --u5-r-lg: 16px;
+  --u5-r-pill: 9999px;
+
+  /* Responsive Geometry Tokens (Mobile First) */
+  --u5-r-panel: var(--u5-r-lg);
+  --u5-r-modal: var(--u5-r-lg);
+  --u5-r-ctrl: 10px;
+  --u5-r-seg-thumb: 7px;
+  --u5-ctrl-h: 36px;
+  --u5-gutter: 16px;
+
+  /* Typography Scale (11 / 12 / 13 / 14 / 16px + Hero 38 / 42px) */
+  --u5-fs-xs: 11px;
+  --u5-fs-sm: 12px;
+  --u5-fs-base: 13px;
+  --u5-fs-md: 14px;
+  --u5-fs-lg: 16px;
+  --u5-fs-hero: 38px;
+  --u5-fs-hero-lg: 42px;
+
+  /* Layering & Motion */
+  --u5-z-dock: 45;
+  --u5-z-modal: 60;
+  --u5-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --u5-canvas: #0d0e11;
+  --u5-m-bg: #0d0e11;
+  --u5-surface: #1b1c20;
+  --u5-subtle: #23252b;
+  --u5-pill-track: #181a1f;
+  --u5-hover: #262830;
+  --u5-selected: rgba(59, 139, 255, 0.16);
+
+  --u5-hairline: rgba(255, 255, 255, 0.068);
+  --u5-ctrl-line: var(--u5-hairline);
+  --u5-border: #2c2f38;
+  --u5-border-strong: #3a3f4b;
+
+  --u5-ink: #f2f3f5;
+  --u5-ink-2: #989ea8;
+  --u5-ink-3: #767c87;
+  --u5-offline: #5a6170;
+
+  --u5-blue: #3b8bff;
+  --u5-blue-hover: #4f99ff;
+  --u5-blue-soft: rgba(59, 139, 255, 0.16);
+  --u5-ok: #22c55e;
+  --u5-ok-soft: rgba(34, 197, 94, 0.14);
+  --u5-warn: #f59e0b;
+  --u5-warn-soft: rgba(245, 158, 11, 0.15);
+  --u5-bad: #f43f5e;
+  --u5-bad-hover: #fb5673;
+  --u5-bad-soft: rgba(244, 63, 94, 0.15);
+
+  --rate-up: #3b8bff;
+  --rate-down: #22c55e;
+  --u5-port-25g: #3b8bff;
+  --u5-port-1g: #22c55e;
+
+  --u5-seg-card-bg: #1b1c20;
+  --u5-seg-card-active: #0f1013;
+  --u5-seg-inset-track: #101114;
+  --u5-seg-inset-active: #25272e;
+
+  --u5-backdrop: rgba(0, 0, 0, 0.56);
+  --u5-shadow-seg: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --u5-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+@media (width >= 48rem) {
+  :root {
+    --u5-r-panel: var(--u5-r-md);
+    --u5-r-ctrl: var(--u5-r-sm);
+    --u5-r-seg-thumb: var(--u5-r-xs);
+    --u5-ctrl-h: 28px;
+    --u5-gutter: 20px;
+  }
+}
+
+/* On the white desktop canvas a soft fill is enough: filters, searches and
+   buttons drop the outline together. Dark and phone keep it for contrast. */
+@media (width >= 48rem) {
+  :root:not([data-theme="dark"]) {
+    --u5-pill-track: var(--u5-subtle);
+    --u5-ctrl-line: transparent;
+  }
+}
+
+@media (width >= 48rem) and (pointer: coarse) {
+  :root {
+    --u5-ctrl-h: 36px;
+  }
+}
+
+
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme]) {
+  color-scheme: dark;
+
+  --u5-canvas: #0d0e11;
+  --u5-m-bg: #0d0e11;
+  --u5-surface: #1b1c20;
+  --u5-subtle: #23252b;
+  --u5-pill-track: #181a1f;
+  --u5-hover: #262830;
+  --u5-selected: rgba(59, 139, 255, 0.16);
+
+  --u5-hairline: rgba(255, 255, 255, 0.068);
+  --u5-ctrl-line: var(--u5-hairline);
+  --u5-border: #2c2f38;
+  --u5-border-strong: #3a3f4b;
+
+  --u5-ink: #f2f3f5;
+  --u5-ink-2: #989ea8;
+  --u5-ink-3: #767c87;
+  --u5-offline: #5a6170;
+
+  --u5-blue: #3b8bff;
+  --u5-blue-hover: #4f99ff;
+  --u5-blue-soft: rgba(59, 139, 255, 0.16);
+  --u5-ok: #22c55e;
+  --u5-ok-soft: rgba(34, 197, 94, 0.14);
+  --u5-warn: #f59e0b;
+  --u5-warn-soft: rgba(245, 158, 11, 0.15);
+  --u5-bad: #f43f5e;
+  --u5-bad-hover: #fb5673;
+  --u5-bad-soft: rgba(244, 63, 94, 0.15);
+
+  --rate-up: #3b8bff;
+  --rate-down: #22c55e;
+  --u5-port-25g: #3b8bff;
+  --u5-port-1g: #22c55e;
+
+  --u5-seg-card-bg: #1b1c20;
+  --u5-seg-card-active: #0f1013;
+  --u5-seg-inset-track: #101114;
+  --u5-seg-inset-active: #25272e;
+
+  --u5-backdrop: rgba(0, 0, 0, 0.56);
+  --u5-shadow-seg: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --u5-shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.45), 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums; /* live numbers keep their width */
+  font-size: var(--u5-fs-base);
+  line-height: 1.42;
+  letter-spacing: -0.008em;
+}
+
+.u5-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.u5-topbar {
+  position: relative;
+  z-index: 40;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--u5-surface);
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+.u5-brand-cell {
+  width: 50px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.u5-brand-cell:hover {
+  background: var(--u5-hover);
+}
+
+.u5-brand-cell:active {
+  transform: scale(0.92);
+}
+
+.u5-top-tab {
+  position: relative;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--u5-ink-2);
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.u5-top-tab:hover {
+  color: var(--u5-ink);
+}
+
+.u5-top-tab.on {
+  color: var(--u5-blue);
+}
+
+.u5-top-tab.on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--u5-blue);
+}
+
+/* Independent vertical scroll containers for locked desktop/iPad app-shell panes */
+.u5-sticky-rail,
+.u5-pane-scroll,
+.u5-main-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.u5-sticky-rail,
+.u5-pane-scroll {
+  height: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.u5-sticky-rail:hover,
+.u5-pane-scroll:hover {
+  scrollbar-color: color-mix(in srgb, var(--u5-ink-3) 35%, transparent) transparent;
+}
+
+.u5-sticky-rail::-webkit-scrollbar,
+.u5-pane-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.u5-sticky-rail::-webkit-scrollbar-thumb,
+.u5-pane-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+
+.u5-sticky-rail:hover::-webkit-scrollbar-thumb,
+.u5-pane-scroll:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--u5-ink-3) 35%, transparent);
+}
+
+/* Open Editorial Pure-White Page Workspace (Strict 4px spacing scale: 16px mobile / 24px 32px desktop) */
+.u5-page {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  min-height: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--u5-m-bg);
+}
+
+@media (min-width: 768px) {
+  .u5-page {
+    background: var(--u5-canvas);
+  }
+}
+
+@media (min-width: 1024px) {
+  .u5-page {
+    padding: 24px 32px;
+    gap: 24px;
+  }
+}
+
+.u5-sec-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--u5-ink);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Whisper Pure-White Tables (ZERO outer border!) */
+.u5-tbl,
+.u5-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.u5-tbl th,
+.u5-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--u5-ink-3);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--u5-hairline);
+  white-space: nowrap;
+}
+
+.u5-tbl th:first-child,
+.u5-tbl td:first-child,
+.u5-table th:first-child,
+.u5-table td:first-child {
+  padding-left: 12px;
+}
+
+.u5-tbl th:last-child,
+.u5-tbl td:last-child,
+.u5-table th:last-child,
+.u5-table td:last-child {
+  padding-right: 12px;
+}
+
+.u5-tbl td,
+.u5-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--u5-hairline) 75%, transparent);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.u5-port-links th.text-right {
+  text-align: right;
+}
+
+.u5-port-links.u5-table :is(th, td) {
+  padding-inline: clamp(3px, 5cqi - 19px, 10px);
+}
+
+.u5-tbl tr:last-child td,
+.u5-table tr:last-child td {
+  border-bottom: none;
+}
+
+.u5-tbl tbody tr.clickable,
+.u5-table tbody tr.cursor-pointer {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.u5-tbl tbody tr.clickable:hover td,
+.u5-table tbody tr.cursor-pointer:hover td {
+  background: var(--u5-hover);
+}
+
+.u5-tbl tbody tr.clickable:hover td:first-child,
+.u5-table tbody tr.cursor-pointer:hover td:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.u5-tbl tbody tr.clickable:hover td:last-child,
+.u5-table tbody tr.cursor-pointer:hover td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.u5-side-item {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--u5-r-sm);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--u5-fs-sm);
+  line-height: 1.35;
+  color: var(--u5-ink);
+  transition: background-color 130ms ease, color 130ms ease;
+  text-align: left;
+}
+
+.u5-side-item > svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.u5-side-item:hover {
+  background: var(--u5-hover);
+}
+
+.u5-side-item.active {
+  background: var(--u5-selected);
+  color: var(--u5-blue);
+}
+
+/* Soft Modal-Internal Tile */
+.u5-tile-soft {
+  background: var(--u5-subtle);
+  border-radius: var(--u5-r-sm);
+  border: none;
+}
+
+/* Unified Segmented Control — exact 28px desktop / 36px mobile height */
+.u5-capsule-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--u5-ctrl-h);
+  padding: 2px;
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-pill-track);
+  border: 1px solid var(--u5-ctrl-line);
+  box-sizing: border-box;
+}
+
+.u5-capsule-seg > button {
+  height: 100%;
+  padding: 0 10px;
+  border-radius: var(--u5-r-seg-thumb);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--u5-fs-sm);
+  font-weight: 500;
+  color: var(--u5-ink-2);
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.u5-capsule-seg > button:hover {
+  color: var(--u5-ink);
+}
+
+.u5-capsule-seg > button.on {
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  box-shadow: var(--u5-shadow-seg);
+}
+
+/* Search Input: same track, line and height as the segmented filter next to it */
+.u5-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--u5-ctrl-h);
+  height: var(--u5-ctrl-h);
+  padding: 0 10px;
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-pill-track);
+  color: var(--u5-ink-3);
+  font-size: var(--u5-fs-sm);
+  border: 1px solid var(--u5-ctrl-line);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.u5-search:focus-within {
+  background: var(--u5-surface);
+  border-color: color-mix(in srgb, var(--u5-blue) 45%, transparent);
+}
+
+.u5-search > svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.u5-search input {
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: var(--u5-fs-sm);
+  line-height: 1;
+  color: var(--u5-ink);
+}
+
+.u5-search input::placeholder {
+  color: var(--u5-ink-3);
+}
+
+/* On the grey phone canvas the box is white like the cards around it. */
+.u5-search-raised {
+  background: var(--u5-surface);
+  border-color: var(--u5-border);
+}
+
+/* Text field of forms and dialogs */
+.u5-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--u5-ctrl-h);
+  padding: 0 10px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-sm);
+  outline: none;
+  transition: border-color 140ms ease;
+}
+
+.u5-input::placeholder {
+  color: var(--u5-ink-3);
+}
+
+.u5-input:focus {
+  border-color: var(--u5-blue);
+}
+
+.u5-input:disabled {
+  opacity: 0.5;
+}
+
+/* Small status label; the colour pair comes from the place that uses it. */
+.u5-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: var(--u5-r-xs);
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Primary & Secondary Compact Buttons (Matches --u5-ctrl-h / --u5-r-ctrl) */
+.u5-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--u5-ctrl-h);
+  padding: 0 12px;
+  border-radius: var(--u5-r-ctrl);
+  font-size: var(--u5-fs-sm);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 140ms ease;
+}
+
+.u5-btn > svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.u5-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Square button holding one icon */
+.u5-btn-icon {
+  width: var(--u5-ctrl-h);
+  padding: 0;
+}
+
+.u5-btn-primary {
+  background: var(--u5-blue);
+  color: #ffffff;
+}
+
+.u5-btn-primary:hover:not(:disabled) {
+  background: var(--u5-blue-hover);
+}
+
+.u5-btn-secondary {
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  border: 1px solid var(--u5-border);
+}
+
+.u5-btn-secondary:hover:not(:disabled) {
+  background: var(--u5-hover);
+}
+
+.u5-btn-danger {
+  background: var(--u5-surface);
+  color: var(--u5-bad);
+  border: 1px solid color-mix(in srgb, var(--u5-bad) 32%, transparent);
+}
+
+.u5-btn-danger:hover:not(:disabled) {
+  background: var(--u5-bad-soft);
+}
+
+/* The press that carries a destructive action out */
+.u5-btn-danger-solid {
+  background: var(--u5-bad);
+  color: #ffffff;
+}
+
+.u5-btn-danger-solid:hover:not(:disabled) {
+  background: var(--u5-bad-hover);
+}
+
+.u5-btn-ghost {
+  background: transparent;
+  color: var(--u5-ink-2);
+}
+
+.u5-btn-ghost:hover:not(:disabled) {
+  background: var(--u5-hover);
+  color: var(--u5-ink);
+}
+
+.u5-btn-secondary[aria-pressed="true"],
+.u5-btn-ghost[aria-pressed="true"] {
+  background: var(--u5-selected);
+  color: var(--u5-blue);
+}
+
+/* Close button of dialogs, sheets and detail cards */
+.u5-close {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--u5-ctrl-h);
+  height: var(--u5-ctrl-h);
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-subtle);
+  color: var(--u5-ink-2);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.u5-close:hover:not(:disabled) {
+  background: var(--u5-hover);
+  color: var(--u5-ink);
+}
+
+.u5-close:disabled {
+  opacity: 0.5;
+}
+
+/* Touch screens: buttons keep their look, the tappable area grows to 44px tall. */
+@media (pointer: coarse) {
+  .u5-btn:not(.absolute, .fixed, .sticky) { position: relative; }
+  .u5-btn::after,
+  .u5-close::after { content: ""; position: absolute; inset: calc((var(--u5-ctrl-h) - 44px) / 2) 0; }
+}
+
+
+
+.u5-search:focus-within {
+  border-color: var(--u5-blue);
+  box-shadow: 0 0 0 2px var(--u5-blue-soft);
+}
+
+.u5-search input:focus {
+  outline: none;
+  box-shadow: none;
+}

@@ -1,0 +1,82 @@
+.loading {
+  --bone: color-mix(in srgb, var(--u5-ink) 7%, var(--u5-surface));
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+  color: var(--u5-ink-2);
+  container-type: inline-size;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: var(--u5-fs-sm, 13px);
+  line-height: 1.5;
+  min-height: 34px;
+  font-weight: 500;
+}
+
+.spinner {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--u5-blue-soft);
+  border-top-color: var(--u5-blue);
+  border-right-color: var(--u5-blue);
+  border-radius: 50%;
+  animation: turn .85s linear infinite;
+}
+
+.preview, .grid {
+  display: grid;
+  gap: 16px;
+}
+
+.preview { margin-top: 14px; }
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.panel {
+  overflow: hidden;
+  border-radius: var(--u5-r-panel, 12px);
+  border: 1px solid var(--u5-hairline);
+  background: var(--u5-surface);
+}
+
+.line, .tabs, .fields {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  min-height: 56px;
+}
+
+.line + .line, .tabs + .line { border-top: 1px solid var(--u5-hairline); }
+.loading i {
+  display: block;
+  height: 10px;
+  border-radius: 6px;
+  background-color: var(--bone);
+  animation: breathe 1.65s ease-in-out infinite alternate;
+}
+.line:nth-child(even) i { animation-delay: -.5s; }
+.line i:first-child { width: 26px; height: 26px; flex: none; border-radius: 8px; }
+.line i:nth-child(2) { max-width: 240px; width: 30%; }
+.line i:last-child { width: 12%; max-width: 94px; margin-left: auto; height: 18px; border-radius: 9px; }
+.fields { padding-bottom: 18px; gap: 10px; }
+.fields i { flex: 1; height: 58px; border-radius: 9px; }
+.tabs i { width: min(17%, 84px); }
+.tabs i:first-child { background: color-mix(in srgb, var(--u5-blue) 14%, var(--u5-surface)); }
+.settings .line i:first-child { display: none; }
+.settings .line i:last-child { width: 33%; max-width: 220px; height: 30px; border-radius: 7px; }
+.inline .caption { justify-content: center; padding: 12px; }
+@container (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; }
+  .preview, .grid { gap: 10px; }
+  .overview .grid > :nth-child(2) { display: none; }
+  .line, .tabs, .fields { padding-inline: 12px; gap: 10px; }
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes breathe { from { opacity: .56; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .loading i, .spinner { animation: none; }
+}

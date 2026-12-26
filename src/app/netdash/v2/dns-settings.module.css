@@ -1,0 +1,712 @@
+.root {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--u5-ink);
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 顶部单行紧凑状态与操作栏 ---------- */
+
+.statusStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 10px 14px;
+}
+
+.statusStripMain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.statusMeta {
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+  min-width: 0;
+}
+
+.buttonRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- 语义徽标色系（配合 .u5-badge） ---------- */
+
+.badgeOk {
+  background: var(--u5-ok-soft);
+  color: var(--u5-ok);
+}
+
+.badgeWarn {
+  background: var(--u5-warn-soft);
+  color: var(--u5-warn);
+}
+
+.badgeBad {
+  background: var(--u5-bad-soft);
+  color: var(--u5-bad);
+}
+
+.badgeBlue {
+  background: var(--u5-blue-soft);
+  color: var(--u5-blue);
+}
+
+.badgeNeutral {
+  background: var(--u5-subtle);
+  color: var(--u5-ink-2);
+}
+
+/* ---------- 4 格核心指标条（AdGuard Home） ---------- */
+
+.kpiStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpiCell {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.kpiLabel {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  font-weight: 500;
+}
+
+.kpiValue {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--u5-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiBlue {
+  color: var(--u5-blue);
+}
+
+.kpiBad {
+  color: var(--u5-bad);
+}
+
+/* ---------- ChinaDNS-NG 运行参数摘要 ---------- */
+
+.factGrid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: 8px;
+}
+
+.factTile {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.factTile dt {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  font-weight: 500;
+}
+
+.factTile dd {
+  margin: 0;
+  font-size: var(--u5-fs-sm);
+  font-weight: 500;
+  color: var(--u5-ink);
+  word-break: break-word;
+}
+
+.factSub {
+  margin-left: 6px;
+  font-size: var(--u5-fs-xs);
+  font-weight: 400;
+  color: var(--u5-ink-3);
+}
+
+/* ---------- 页内分段切换（配合 .u5-capsule-seg） ---------- */
+
+.segBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.segScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.segScroll::-webkit-scrollbar {
+  display: none;
+}
+
+.segCount {
+  margin-left: 5px;
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+  color: var(--u5-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 面板与内容区块 ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.sectionPanel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.nestedPanel {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.sectionHeadText {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.sectionSub {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+/* ---------- AdGuard 统计排行与查询趋势 ---------- */
+
+.bars {
+  display: flex;
+  position: relative;
+  height: 112px;
+  border-bottom: 1px solid var(--u5-hairline);
+}
+
+.bars > div {
+  flex: 1;
+  position: relative;
+}
+
+.bars > div[data-selected='true'] {
+  background: var(--u5-selected);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--u5-blue) 40%, transparent);
+}
+
+.bars input {
+  opacity: 0;
+  position: absolute;
+  margin: 0;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  cursor: crosshair;
+}
+
+.bars:focus-within {
+  outline: 1px solid var(--u5-blue);
+  outline-offset: 2px;
+  border-radius: var(--u5-r-xs);
+}
+
+.bars i,
+.bars b {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+}
+
+.bars i {
+  background: var(--u5-blue);
+}
+
+.bars b {
+  background: var(--u5-bad);
+}
+
+.historyFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+.historyReadout {
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink);
+  font-weight: 500;
+}
+
+.qualityStrip {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+}
+
+.qualityLead {
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.qualityItems {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.rankingsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.rankCard {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rankList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rankRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  padding: 6px 10px;
+  border-radius: var(--u5-r-xs);
+  text-decoration: none;
+  color: var(--u5-ink);
+  font-size: var(--u5-fs-sm);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+a.rankRow:hover {
+  background: var(--u5-hover);
+  color: var(--u5-blue);
+}
+
+.rankBar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--u5-blue-soft);
+  border-radius: var(--u5-r-xs);
+  pointer-events: none;
+}
+
+.rankBarBad {
+  background: var(--u5-bad-soft);
+}
+
+.rankName {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rankCount {
+  position: relative;
+  font-weight: 500;
+  color: var(--u5-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.rankArrow {
+  position: relative;
+  color: var(--u5-ink-3);
+  flex-shrink: 0;
+}
+
+a.rankRow:hover .rankArrow {
+  color: var(--u5-blue);
+}
+
+/* ---------- 表单排版 ---------- */
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fieldset legend {
+  margin-bottom: 2px;
+  font-size: var(--u5-fs-sm);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: var(--u5-fs-xs);
+  font-weight: 500;
+  color: var(--u5-ink-2);
+}
+
+.checkboxRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--u5-ctrl-h);
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink);
+  cursor: pointer;
+}
+
+.checkboxLabel input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--u5-blue);
+  cursor: pointer;
+}
+
+.inlineFormBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inlineSearch {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.inlineInput {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 结果行、测试列表、客户端卡片 ---------- */
+
+.testList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.testItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  font-size: var(--u5-fs-sm);
+}
+
+.itemList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.softRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 12px;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.rowTitle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: var(--u5-fs-sm);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.rowMeta {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  word-break: break-all;
+}
+
+/* ---------- 表格容器（配合 .u5-table） ---------- */
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-block-size: min(540px, 68vh);
+}
+
+.tableCellTitle {
+  font-weight: 500;
+  color: var(--u5-ink);
+}
+
+.tableCellSub {
+  margin-top: 2px;
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+  word-break: break-all;
+}
+
+.tableLink {
+  color: var(--u5-blue);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.tableLink:hover {
+  text-decoration: underline;
+}
+
+.tableActions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.compactAction {
+  padding: 0 8px;
+}
+
+.empty {
+  margin: 0;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-3);
+}
+
+/* ---------- 原生确认弹窗 ---------- */
+
+.confirmDialog {
+  padding: 0;
+  margin: auto;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-modal);
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  width: min(460px, calc(100vw - 24px));
+  max-height: min(85dvh, 620px);
+  box-shadow: var(--u5-shadow-modal);
+}
+
+.confirmDialog:modal {
+  overscroll-behavior: contain;
+}
+
+.confirmDialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--u5-backdrop);
+  backdrop-filter: blur(var(--u5-backdrop-blur));
+}
+
+.confirmBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+}
+
+.confirmTitle {
+  margin: 0;
+  font-size: var(--u5-fs-md);
+  font-weight: 600;
+  color: var(--u5-ink);
+}
+
+.confirmDesc {
+  margin: 0;
+  font-size: var(--u5-fs-sm);
+  color: var(--u5-ink-2);
+  line-height: 1.5;
+}
+
+.confirmDiff {
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--u5-fs-sm);
+}
+
+.confirmDiff div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.confirmDiff dt {
+  font-size: var(--u5-fs-xs);
+  color: var(--u5-ink-3);
+}
+
+.confirmDiff dd {
+  margin: 0;
+  color: var(--u5-ink);
+  word-break: break-word;
+}
+
+.confirmFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* ---------- 响应式断点 ---------- */
+
+@container (width < 680px) {
+  .grid2,
+  .grid3,
+  .rankingsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpiStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .root {
+    gap: 12px;
+  }
+
+  .sectionPanel {
+    padding: 14px;
+  }
+
+  .kpiCell {
+    padding: 10px 12px;
+  }
+
+  .kpiValue {
+    font-size: 18px;
+  }
+
+  .bars {
+    height: 80px;
+  }
+}

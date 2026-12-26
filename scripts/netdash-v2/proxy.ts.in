@@ -1,0 +1,183 @@
+import { selectionPath } from './engine/monitor';
+import { inferCountryCode } from './engine/normalize/baseSnapshot';
+
+import type { LiveTrafficAnalyticsResponse, LiveTrafficRankRow } from './engine/api/telemetryApi';
+import type { ProxySnapshot } from './telemetry';
+import type { NetworkSnapshot, ProxyGroup } from './types/network';
+
+type Connection = ProxySnapshot['rows'][number];
+const proxyRates: NetworkSnapshot['mihomo']['proxyRates'] = [];
+const egress = (row: Connection) => row.path.at(-1) ?? '';
+const isProxy = (row: Connection) => !!egress(row) && !/^(DIRECT|REJECT(-DROP)?|PASS|COMPATIBLE)$/i.test(egress(row));
+
+function region(name: string) {
+  const code = inferCountryCode(name.replace(/[🇦-🇿]{2}/gu, ''));
+  if (code !== 'GL') return code === 'UK' ? 'GB' : code;
+  const flag = name.match(/[🇦-🇿]{2}/u)?.[0];
+  if (flag) return [...flag].map(ch => String.fromCharCode(ch.codePointAt(0)! - 127397)).join('');
+  return '';
+}
+
+function country(row: Connection) {
+  return row.country || (isProxy(row) ? region(egress(row)) : '');
+}
+
+function rank(rows: Connection[], keyOf: (row: Connection) => string) {
+  const groups = new Map<string, LiveTrafficRankRow>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    if (!key) continue;
+    const item: LiveTrafficRankRow = groups.get(key) ?? {
+      key, up: 0, down: 0, total: 0, conns: 0, proxyBytes: 0, isProxy: isProxy(row),
+      country: country(row), rule: row.rule, egress: egress(row),
+    };
+    item.up += row.upload;
+    item.down += row.download;
+    item.total += row.bytes;
+    item.conns++;
+    if (isProxy(row)) item.proxyBytes = (item.proxyBytes ?? 0) + row.bytes;
+    if (item.country !== country(row)) item.country = '';
+    if (item.egress !== egress(row)) item.egress = '';
+    if (item.rule !== row.rule) item.rule = '';
+    item.isProxy = (item.proxyBytes ?? 0) > 0;
+    groups.set(key, item);
+  }
+  return [...groups.values()].sort((a, b) => b.total - a.total);
+}
+
+/** 数字只覆盖本次仍存活的连接，未识别地区的流量计入总量，不标到地图。 */
+function report(sample: ProxySnapshot): LiveTrafficAnalyticsResponse {
+  const rows = sample.rows;
+  const topDomains = rank(rows, row => row.domain || row.address);
+  const topClients = rank(rows, row => row.client);
+  const topProxies = rank(rows, egress);
+  const topRules = rank(rows, row => row.rule);
+  const categories = rank(rows, row => row.path.length > 1 ? row.path[0] : '').map(item => ({
+    ...item, id: item.key, label: item.key, color: '', proxyBytes: item.proxyBytes ?? 0,
+    directBytes: item.total - (item.proxyBytes ?? 0), topDomains: [], topClients: [],
+  }));
+  const summary = {
+    totalDown: 0, totalUp: 0, proxyDown: 0, proxyUp: 0, directDown: 0, directUp: 0,
+    tcpConns: 0, udpConns: 0, activeConns: rows.length, totalConns: rows.length,
+    uniqueDomains: topDomains.length, uniqueClients: topClients.length,
+    uniqueProxies: topProxies.length, uniqueRules: topRules.length,
+    proxyDownBps: 0, proxyUpBps: 0, directDownBps: 0, directUpBps: 0,
+  };
+  const countries: NonNullable<LiveTrafficAnalyticsResponse['countries']> = {};
+  const countryRates: NonNullable<LiveTrafficAnalyticsResponse['countryRates']> = {};
+  for (const row of rows) {
+    const route = isProxy(row) ? 'proxy' : 'direct';
+    summary.totalDown += row.download;
+    summary.totalUp += row.upload;
+    summary[`${route}Down`] += row.download;
+    summary[`${route}Up`] += row.upload;
+    summary[`${route}DownBps`] += row.down ?? 0;
+    summary[`${route}UpBps`] += row.up ?? 0;
+    if (row.network === 'udp') summary.udpConns++;
+    if (row.network === 'tcp') summary.tcpConns++;
+    const code = country(row);
+    if (!code) continue;
+    const group = countries[code] ??= { direct: 0, proxy: 0, conns: 0, down: 0, up: 0 };
+    group[route] += row.bytes;
+    group.conns++;
+    group.up = (group.up ?? 0) + row.upload;
+    group.down = (group.down ?? 0) + row.download;
+    const live = countryRates[code] ??= {downBps: 0, upBps: 0, activeConns: 0};
+    live.downBps += row.down ?? 0;
+    live.upBps += row.up ?? 0;
+    live.activeConns++;
+  }
+  return { ok: true, window: 'current', clientFilter: '', proxyFilter: '', summary,
+    appInsights: { categories, timeline: [] },
+    countries, countryRates, countryRatesAt: sample.sampledAt, timeline: [], liveRates: [],
+    topDomains, topClients, topProxies, topRules, topDstIps: [] };
+}
+
+function groupMode(type: string): ProxyGroup['mode'] {
+  switch (type.toLowerCase()) {
+    case 'urltest': return 'url-test';
+    case 'loadbalance': return 'load-balance';
+    case 'fallback': return 'fallback';
+    default: return 'select';
+  }
+}
+
+export function applyProxy(snap: NetworkSnapshot, sample: ProxySnapshot) {
+  const analytics = report(sample);
+  const { summary } = analytics;
+  snap.homeops!.current = analytics;
+  if (sample.demoHistory) {
+    if (!proxyRates.length || sample.sampledAt - proxyRates[proxyRates.length - 1].at > 20000) {
+      proxyRates.splice(0, proxyRates.length, ...sample.demoHistory.rates);
+    }
+    snap.homeops!.periods = Object.fromEntries(Object.entries(sample.demoHistory.periods).map(([window, totals]) => {
+      const rows = sample.rows.map((row, i) => {
+        const bytes = totals[i];
+        const upload = Math.round(bytes * row.upload / Math.max(row.bytes, 1));
+        return { ...row, bytes, upload, download: bytes - upload };
+      });
+      return [window, { ...report({ ...sample, rows }), window: window as LiveTrafficAnalyticsResponse['window'] }];
+    }));
+  }
+  const { sampledAt: at, rows } = sample;
+  const down = summary.proxyDownBps, up = summary.proxyUpBps;
+  const measured = rows.some(row => row.down != null);
+  if (measured && at !== proxyRates.at(-1)?.at) {
+    if (at - (proxyRates.at(-1)?.at ?? 0) > 20000) proxyRates.length = 0;
+    proxyRates.push({ at, down, up });
+    if (proxyRates.length > 600) proxyRates.shift();
+  }
+  snap.mihomo = {
+    ...snap.mihomo, online: true, activeConnections: rows.length,
+    mode: sample.mode ?? snap.mihomo.mode, memoryMb: sample.memory == null ? undefined : sample.memory / 1048576,
+    proxyRates: [...proxyRates], proxyRateMbps: measured ? (up + down) * 8 / 1e6 : undefined,
+    directRateMbps: measured ? (summary.directDownBps + summary.directUpBps) * 8 / 1e6 : undefined,
+  };
+  const clients = new Map(snap.clients.filter(c => c.ip !== '—').map(c => [c.ip, c]));
+  for (const client of analytics.topClients) client.label = clients.get(client.key)?.name;
+  snap.flowsFreshness = 'live';
+  snap.flows = rows.map(row => {
+    const client = clients.get(row.client);
+    return {
+      id: row.id, source: 'mihomo', controllable: false,
+      clientIp: row.client, clientName: client?.name ?? row.client, clientId: client?.id ?? row.client,
+      destination: row.domain || row.address || '—', port: row.port,
+      protocol: row.port === 53 ? 'DNS/DoH' : row.network === 'udp' ? 'QUIC/UDP' : 'TCP/TLS',
+      time: row.start ? new Date(row.start).toLocaleTimeString('zh-CN', { hour12: false }) : '—',
+      appId: '', ruleMatched: row.rule, egress: egress(row),
+      action: isProxy(row) ? 'proxy' : /^REJECT/i.test(egress(row)) ? 'block' : 'allow',
+      totalMb: row.bytes / 1048576, rateMbps: ((row.up ?? 0) + (row.down ?? 0)) * 8 / 1e6,
+    };
+  });
+  const totals = new Map(analytics.topProxies.map(item => [item.key, item]));
+  const byName = new Map(sample.catalog.map(node => [node.name, node]));
+  const selections = new Map(sample.catalog.filter(node => node.selected).map(node => [node.name, node.selected]));
+  const resolve = (name: string) => byName.get(selectionPath(name, selections).at(-1) ?? name);
+  for (const node of sample.catalog) {
+    if (node.name === 'GLOBAL' || /^Probe-/i.test(node.name)) continue;
+    const {name, selected, type, all, delay, alive} = node;
+    if (all) {
+      const mode = groupMode(type);
+      snap.proxyGroups.push({id: name, name, selected, icon: mode === 'select' ? 'globe' : 'zap', mode, options: all});
+      const best = resolve(selected);
+      snap.regionPools.push({
+        id: name, name, code: region(name), mode, bestNode: selected, totalCount: all.length,
+        availableCount: all.filter(option => resolve(option)?.alive === true).length,
+        latencyMs: best?.delay ?? undefined,
+        status: best?.alive === false ? 'degraded' : best?.delay ? 'healthy' : 'unknown',
+      });
+    } else if (!/^(direct|reject|rejectdrop|pass|compatible)$/i.test(type)) {
+      const stats = totals.get(name);
+      snap.usNodes.push({
+        id: name, name, provider: type, region: region(name), countryCode: region(name), asn: '',
+        latencyMs: delay ?? undefined, status: alive === false ? 'tripped' : delay ? 'healthy' : 'unknown',
+        role: '', probeMode: '', trafficGb: (stats?.total ?? 0) / 1073741824, connections: stats?.conns ?? 0,
+      });
+    }
+  }
+  snap.ruleProviders = sample.rules.map(rule => ({
+    id: rule.name, name: rule.name, ruleCount: rule.ruleCount,
+    behavior: rule.behavior === 'Domain' ? 'domain' : rule.behavior === 'IPCIDR' ? 'ipcidr' : 'classical',
+    target: '', hits: 0, trafficGb: 0, updatedAt: '', enabled: true,
+  }));
+}

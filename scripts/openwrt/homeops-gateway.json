@@ -1,0 +1,25 @@
+{
+  "homeops-gateway": {
+    "description": "HomeOps restricted OpenWrt gateway configuration (WAN/LAN/DHCP/leases/redirects/firewall/redial/reboot)",
+    "read": {
+      "uci": ["network", "dhcp", "firewall"],
+      "ubus": {
+        "uci": ["get", "changes"],
+        "network.interface": ["dump"],
+        "network.interface.wan": ["status"],
+        "network.interface.lan": ["status"],
+        "luci-rpc": ["getDHCPLeases"],
+        "tailscale": ["get_status", "get_settings"],
+        "system": ["board", "info"]
+      }
+    },
+    "write": {
+      "uci": ["network", "dhcp", "firewall"],
+      "ubus": {
+        "uci": ["add", "set", "delete", "revert", "apply", "confirm", "rollback"],
+        "network.interface.wan": ["up", "renew"],
+        "system": ["reboot"]
+      }
+    }
+  }
+}

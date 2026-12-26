@@ -1,0 +1,134 @@
+#!/usr/bin/ucode
+'use strict';
+const fs = require('fs');
+function run(cmd) {
+    let p = fs.popen('(' + cmd + ') 2>/dev/null', 'r');
+    if (!p) return '';
+    let data = p.read('all');
+    return p.close() == 0 ? (data || '') : '';
+}
+
+// Keep the controller secret on a pipe, never in argv or diagnostics.
+function api(path, agh) {
+    let auth = agh ? '' : `printf 'Authorization: Bearer %s\\n' "$(uci -q get nikki.mixin.api_secret)" | `;
+    let cmd = auth + "curl -q --noproxy '*' -fs --max-time 1 --max-filesize 4194304 " +
+        (agh ? 'http://127.0.0.1:8888' : '-H @- http://127.0.0.1:9090') + path;
+    try { return json(run(cmd)); } catch (e) { return {}; }
+}
+
+function valid(d) {
+    if (type(d) != 'string' || length(d) > 253 || match(d, /[^a-zA-Z0-9.-]/) ||
+        !match(d, /\.[a-zA-Z][a-zA-Z0-9-]*$/)) return false;
+    for (let s in split(d, '.'))
+        if (!length(s) || length(s) > 63 || substr(s,0,1)=='-' || substr(s,-1)=='-') return false;
+    return true;
+}
+function add(a, v) {
+    if (type(v)=='string' && length(v) && index(a,v)<0) push(a,v);
+}
+function suffix(d,s) { return d == s || substr(d,-length(s)-1) == '.'+s; }
+
+function dns(r) {
+    let a = api('/control/filtering/check_host?name='+r.domain, true);
+    if (match(a.reason || '', /^[A-Za-z]{1,64}$/)) r.adguard = a.reason;
+    let cfg = fs.readfile('/etc/chinadns-ng/chinadns-ng.conf') || '';
+    let list = fs.readfile('/etc/chinadns-ng/gfwlist.txt');
+    if (list && index(cfg,'gfwlist-file /etc/chinadns-ng/gfwlist.txt')>=0) {
+        let entries = '\n'+list+'\n', labels = split(r.domain,'.');
+        while (length(labels)) {
+            let s = join('.',labels);
+            if (index(entries,'\n'+s+'\n')>=0) { r.dnsRule = 'gfwlist: '+s+' → trust'; break; }
+            shift(labels);
+        }
+        if (r.dnsRule=='未确认' && index(cfg,'default-tag chn')>=0) r.dnsRule='未命中 gfwlist → 默认 chn';
+        push(r.notes,'ChinaDNS 按配置推断，未确认实际上游');
+    }
+    // UID 65534 bypasses Nikki OUTPUT DNS hijacking. Never fall back to root.
+    let chain = run('nft list chain inet nikki router_dns_hijack');
+    if (match(chain,/meta skuid [^\n]*\b65534\b[^\n]* return/) && trim(run('id -u nobody'))=='65534') {
+        let out = run('start-stop-daemon -S -c nobody -x /usr/bin/nslookup -- -timeout=2 '+r.domain);
+        for (let line in split(out,'\n')) {
+            let m = match(line,/^Address:\s+([0-9a-fA-F:.]+)$/);
+            if (m && iptoarr(m[1])) add(r.addresses,m[1]);
+            m = match(line,/canonical name = ([a-zA-Z0-9.-]+)$/);
+            if (m && valid(m[1])) add(r.cnames,lc(m[1]));
+        }
+    }
+    push(r.notes,length(r.addresses)?'LAN DNS（nobody 查询）':'LAN DNS 未取得地址，待后端补查');
+}
+
+function ipv4(s) {
+    let b = iptoarr(s);
+    if (length(b)!=4) return null;
+    return ((b[0]*256+b[1])*256+b[2])*256+b[3];
+}
+function containsIP(entry,n) {
+    let parts = split(entry, /[-\/]/), lo = ipv4(parts[0]);
+    if (lo == null) return false;
+    if (index(entry,'-')>=0) return n>=lo && n<=ipv4(parts[1]);
+    let bits = parts[1] == null ? 32 : int(parts[1]);
+    return (n >> (32-bits)) == (lo >> (32-bits));
+}
+function routes(r) {
+    let table = run('nft list table inet smartproxy');
+    for (let proto in ['tcp','udp']) {
+        let entries = [];
+        for (let line in split(table,'\n')) {
+            if (index(line,'comment "smartproxy-'+proto+'"')<0) continue;
+            let m = match(line,/ip daddr \{ ([0-9., \/-]+) \}/);
+            if (m) entries = split(m[1],', ');
+        }
+        if (!length(entries)) { push(r.notes,'smartproxy '+proto+' 规则未确认'); continue; }
+        for (let ip in r.addresses) {
+            let n = ipv4(ip), hit = '';
+            if (n == null || n == 0) { add(r.routes,ip+' 未确认'); continue; }
+            for (let e in entries) if (containsIP(e,n)) { hit=e; break; }
+            push(r.routes,ip+' '+uc(proto)+(hit?' 命中 '+hit+' → Mihomo（推断）':' 未命中 → 直连（推断）'));
+        }
+    }
+}
+
+function policy(r) {
+    let u = require('uci').cursor();
+    if (!u.foreach('nikki','rule',function(s) {
+        if (index(s['.name'],'opsrt_')==0 && s.owner=='homeops' && s.matcher==r.domain && type(s.node)=='string') r.managed=s.node;
+    })) push(r.notes,'UCI 托管规则未确认');
+    u.foreach('nikki','homeops_dns',function(s) {
+        if (index(s['.name'],'opsrt_dns_')==0 && s.owner=='homeops' && s.matcher==r.domain)
+            r.managed=r.managed ? 'DNS + '+r.managed : 'DNS';
+    });
+    let groups = api('/group').proxies;
+    for (let g in groups || []) if (g.name!='GLOBAL') add(r.groups,g.name);
+    if (!length(r.groups)) push(r.notes,'Mihomo 策略组未确认');
+    let live = api('/connections').connections, chains = [];
+    for (let c in live || []) {
+        if (lc(c.metadata?.host || '')!=r.domain || !length(c.chains)) continue;
+        add(chains,join(' → ',reverse(c.chains)));
+    }
+    if (length(chains)) { r.policy='活跃连接：'+join('；',chains); return; }
+    push(r.notes,live?'无同域名活跃连接':'活跃连接未确认');
+    for (let rule in api('/rules').rules || []) {
+        let s = lc(rule.payload || '');
+        if (rule.extra?.disabled || !s) continue;
+        if ((rule.type=='Domain' && r.domain==s) || (rule.type=='DomainSuffix' && suffix(r.domain,s)) ||
+            (rule.type=='DomainKeyword' && index(r.domain,s)>=0)) {
+            r.policy='规则推断：'+rule.type+' '+s+' → '+rule.proxy;
+            push(r.notes,'仅匹配域名规则，未确认规则集、IP 及实际出口');
+            break;
+        }
+    }
+}
+function inspect(d) {
+    if (!valid(d)) return {error:'无效域名'};
+    let r = {domain:lc(d), addresses:[], cnames:[], dnsRule:'未确认', adguard:'未确认',
+             routes:[], policy:'未确认', groups:[], managed:'', notes:[]};
+    dns(r);
+    routes(r);
+    policy(r);
+    return r;
+}
+try {
+    if (ARGV[0]=='list') print('{"inspect":{"domain":""}}\n');
+    else if (ARGV[0]=='call' && ARGV[1]=='inspect') printf('%J\n',inspect(json(fs.stdin.read('all')).domain));
+    else print('{"error":"未知方法"}\n');
+} catch (e) { print('{"error":"查询失败"}\n'); }

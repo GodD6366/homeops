@@ -1,0 +1,183 @@
+/// <reference types="vite/client" />
+import { useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+
+import { App } from './App';
+import { applyProxy } from './homeopsProxy';
+import { telemetryStore } from './store/telemetryStore';
+import { createLiveBaseSnapshot } from './engine/normalize/baseSnapshot';
+import { inferDeviceKind } from './engine/normalize/clientsAndPorts';
+import './index.css';
+
+import type { NetworkSnapshot } from './types/network';
+import type { Telemetry } from './telemetry';
+
+const mbps = (value?: number) => value == null ? undefined : value * 8 / 1e6;
+
+let addresses: unknown;
+window.addEventListener('homeops:ap-addresses', event => {
+  addresses = (event as CustomEvent<unknown>).detail;
+});
+
+/** 只填入 NetDash 实测的项目，清除原网关型号、带宽和 DNS 的默认值。 */
+function adapt(data: Telemetry): NetworkSnapshot {
+  const snap = createLiveBaseSnapshot();
+  snap.homeops = {
+    mesh: data.mesh,
+    pings: data.pings,
+    memory: data.memory,
+    online: data.online,
+    canEdit: data.canEdit,
+    deviceOwners: data.deviceOwners,
+  };
+  snap.sampledAt = data.sampledAt;
+  snap.freshness = data.paused ? 'paused' : data.stale ? 'stale' : 'live';
+  snap.router = {
+    model: data.model || data.source, osVersion: data.firmware ?? '', cpuModel: '', kernelVersion: '',
+    uptimeSec: data.uptime, cpuLoadPct: data.cpu, tempC: data.temperature, conntrackCount: data.connections,
+    wanActive: 'WAN1', wan1DownMbps: mbps(data.down), wan1UpMbps: mbps(data.up),
+    ispName: data.source, ispCarrierId: data.source.toLowerCase() === 'openwrt' ? 'openwrt' : undefined, ispPeakMbps: 0, publicState: '',
+  };
+  snap.wanRates = data.history;
+  if (data.volumeBytes != null) snap.traffic24h = { total: data.volumeBytes, proxy: Number.NaN };
+  const macKey = (mac: string) => mac.replace(/[:-]/g, '').toLowerCase();
+  const nodeLabels = new Map<unknown, string>(typeof addresses === 'object' && addresses
+    ? Object.entries(addresses).map(([id, ip]) => [ip, id]) : []);
+  const meshClients = new Map(data.mesh?.nodes.flatMap(node => {
+    const uplinkLabel = nodeLabels.get(node.ip) ?? node.model;
+    return (node.devices ?? []).map(device => [macKey(device.mac), { ...device, uplinkLabel }] as const);
+  }));
+  snap.clients = data.clients.map(client => {
+    const attached = meshClients.get(macKey(client.mac));
+    return {
+      band: attached?.band, uplinkLabel: attached?.uplinkLabel,
+      id: client.id, name: client.name, hostname: '', model: '', ip: client.ip || attached?.ip || '—', mac: client.mac,
+      online: client.online || !!attached, fixedIp: false, localDns: '', zone: 'internal',
+      kind: /mbp|mac.?book/i.test(client.name) ? 'macbook' : /mac.?mini/i.test(client.name) ? 'mac-mini'
+        : inferDeviceKind(client.name, '', client.mac, client.ip),
+      rxMbps: mbps(client.down), txMbps: mbps(client.up), historyRx: [],
+      policy: client.managed ? 'rule' : 'direct', topApps: [], blockedAdsToday: 0,
+      ownerId: client.ownerId, ownerName: client.ownerName, ownerColor: client.ownerColor,
+    };
+  });
+  snap.mihomo.online = !!data.proxy?.enabled;
+  snap.mihomo.version = data.proxy?.version || '';
+  snap.mihomo.tunStack = data.proxy?.enabled ? 'Nikki' : '—';
+  snap.dns = { mode: data.dns, upstreamCn: '—', upstreamGlobal: '—', cacheHitPct: data.cacheHit ?? 0,
+    avgResolveMs: 0, localRecordCount: 0 };
+  if (data.rules) snap.ruleProviders = [{ id: 'chinadns', name: 'ChinaDNS', behavior: 'domain', target: '',
+    ruleCount: data.rules, enabled: true, hits: 0, trafficGb: 0, updatedAt: '' }];
+  snap.systemEvents = data.events.map(event => ({ ...event, source: 'dhcp', backendApi: '' }));
+  snap.wanOnline = !data.disabled && !data.stale && (data.down != null || data.up != null);
+  snap.homeops.unavailable = !!data.proxyUnavailable || !data.proxy?.enabled;
+  snap.flowsFreshness = 'stale';
+  if (data.mihomo) applyProxy(snap, data.mihomo);
+  return snap;
+}
+
+// 上游 Agent 的接口保持关闭。仅转发已适配的同源请求，权限和写入校验仍由宿主 API 处理。
+const request = window.fetch.bind(window);
+const allowed = new Set([
+  'GET /api/netdash/floorplan', 'PUT /api/netdash/floorplan', 'DELETE /api/netdash/floorplan',
+  'GET /api/netdash', 'POST /api/netdash/actions',
+  'GET /api/netdash/device-owners', 'PUT /api/netdash/device-owners', 'PATCH /api/netdash/device-owners',
+  'GET /api/netdash/firewall',
+  'GET /api/netdash/device-limits', 'POST /api/netdash/device-limits',
+  'GET /api/netdash/gateway', 'POST /api/netdash/gateway',
+  'GET /api/netdash/infra/hosts', 'GET /api/netdash/infra/servers',
+  'GET /api/netdash/infra/docker', 'POST /api/netdash/infra/docker',
+  'GET /api/netdash/infra/drive',
+  'GET /api/netdash/speedtest', 'PUT /api/netdash/speedtest', 'DELETE /api/netdash/speedtest',
+  'POST /api/netdash/speedtest/stream', 'GET /api/netdash/speedtest/lan/ping',
+  'GET /api/netdash/speedtest/lan/down', 'POST /api/netdash/speedtest/lan/up',
+  'POST /api/netdash/speedtest/lan/record',
+  'GET /api/netdash/clash', 'POST /api/netdash/clash',
+]);
+let mounted = false;
+let lastSample: Telemetry | undefined;
+window.fetch = async (input, init) => {
+  const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
+  const url = new URL(input instanceof Request ? input.url : input, location.href);
+  if (!mounted || url.origin !== location.origin) {
+    return Response.json({ success: false, message: '请求来源不可用' }, { status: 403 });
+  }
+  if (allowed.has(method.toUpperCase() + ' ' + url.pathname)) {
+    const res = await request(input, { ...init, mode: 'same-origin', credentials: 'same-origin', redirect: 'error' });
+    if (res.status === 401) window.parent.location.replace('/login');
+    return res;
+  }
+  if (method === 'GET' && url.pathname === '/api/v1/timeline' && lastSample) {
+    const since = Number(url.searchParams.get('since') ?? 0);
+    const until = Number(url.searchParams.get('until') ?? Date.now());
+    if (lastSample.demo && lastSample.clients.length) {
+      const devices = lastSample.clients;
+      const mac = url.searchParams.get('mac')?.toLowerCase();
+      const audit = [
+        ['wan', 'WAN 租约已续期'], ['autopilot', '影音策略组切换至新加坡 02'],
+        ['operation', '保存访客网络隔离规则'], ['system', '网关负载已恢复'],
+      ];
+      const end = Math.floor(lastSample.sampledAt / 60000) * 60000;
+      const entries = Array.from({ length: 90 }, (_, i) => {
+        const ts = end - (2 + i * 14) * 60000;
+        const id = 'demo-' + ts;
+        const device = devices[Math.floor(i / 3) % devices.length];
+        if (i % 3 === 2) {
+          const [category, summary] = audit[Math.floor(i/3) % audit.length];
+          return { id, ts, audit: { id, ts, category, level: 'info', summary }, client: undefined };
+        }
+        const kind = i % 3 ? 'online' : i % 2 ? 'offline' : 'roam';
+        return { id, ts, client: { id, ts, kind, mac: device.mac, ip: device.ip, name: device.name,
+          band: '5g', ap: 'AP-A', fromAp: 'AP-B', rssiDbm: -45 - i % 21 } };
+      }).filter(e => e.ts >= since && e.ts <= until && (!mac || e.client?.mac.toLowerCase() === mac));
+      return Response.json({ ok: true, entries, next: 0 });
+    }
+    const entries = url.searchParams.has('mac') ? [] : lastSample.timeline
+      .filter(item => item.lastSeenAt >= since && item.lastSeenAt <= until)
+      .map(({ id, lastSeenAt: ts, severity, title }) => ({
+        id: String(id), ts, audit: {
+          id: String(id), ts, category: 'system', level: severity === 'warning' ? 'warn' : severity, summary: title,
+        },
+      }));
+    return Response.json({ ok: true, entries, next: 0 });
+  }
+  return Response.json({ ok: false, error: '此项接口未接入' }, { status: 501 });
+};
+document.addEventListener('click', event => {
+  if (event.target instanceof Element && event.target.closest('a[href^="/api/"]')) event.preventDefault();
+}, true);
+
+/** HTML 的 load 事件可能早于数据到达，等界面挂载后再撤掉宿主的加载提示。 */
+function EmbeddedDashboard() {
+  useEffect(() => {
+    window.parent.postMessage('netdash:mounted', location.origin);
+  }, []);
+  return <App />;
+}
+
+if (window.parent === window) location.replace('/admin/netdash/v2');
+const root = createRoot(document.getElementById('root')!);
+window.addEventListener('message', event => {
+  if (window.parent === window || event.source !== window.parent || event.origin !== location.origin) return;
+  if (event.data === 'netdash:route') {
+    if (mounted) window.dispatchEvent(new Event('homeops-route'));
+    return;
+  }
+  if (event.data?.type === 'netdash:ready') {
+    if (mounted) return;
+    // 独立管理页使用自己的请求和加载状态，不依赖路由器采集成功。
+    const snap = createLiveBaseSnapshot();
+    Object.assign(snap.router, {
+      model: '', cpuModel: '', osVersion: '', gatewayIp: '', wanActive: '', ispName: '', publicState: '',
+      ispPeakMbps: 0,
+    });
+    telemetryStore.receiveHomeops(snap);
+  } else if (event.data?.type === 'netdash:snapshot') {
+    const sample: Telemetry = event.data.payload;
+    lastSample = sample;
+    telemetryStore.receiveHomeops(adapt(sample));
+  } else return;
+  if (!mounted) {
+    mounted = true;
+    root.render(<EmbeddedDashboard />);
+  }
+});

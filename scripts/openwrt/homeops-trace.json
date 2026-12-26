@@ -1,0 +1,6 @@
+{
+  "homeops-trace": {
+    "description": "Inspect domain routing (read only)",
+    "read": { "ubus": { "homeops.trace": ["inspect"] } }
+  }
+}

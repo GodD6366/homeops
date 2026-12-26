@@ -1,0 +1,177 @@
+#!/bin/sh
+# rpcd exec plugin. DNS ownership is independent of the optional Nikki rule.
+case "$1:$2" in
+ list:) echo '{"apply":{"domain":"","stage":"","policy":""}}'; exit 0;;
+ call:apply) ;;
+ *) exit 1;;
+esac
+umask 077
+read -r started _ < /proc/uptime
+export LC_ALL=C
+set -o pipefail
+conf=/etc/config/nikki
+run=/etc/nikki/run
+yaml=$run/config.yaml
+gfw=/etc/chinadns-ng/gfwlist.txt
+fail() { printf '{"error":"%s"}\n' "$1"; exit 0; }
+exec 9>/var/lock/homeops.route.lock
+flock -n 9 || fail busy
+t=$(mktemp -d /tmp/homeops.route.XXXXXX) || fail temporary-storage
+trap 'rm -rf "$t"' EXIT
+# Validate the actual JSON strings before passing anything to the shell.
+ucode -e '
+ import { readfile } from "fs";
+ const a=json(readfile("/dev/stdin"));
+ const d=a.domain, p=a.policy, s=a.stage;
+ if (type(d)!="string" || type(p)!="string" || type(s)!="string" ||
+     length(d)>253 || !match(d,/^[a-z0-9.-]+$/) || !match(d,/\.[a-z]{2,63}$/) ||
+     index(["dns","policy","dual","remove"],s)<0 || length(p)>128 ||
+     (p!="") != (s=="dual" || s=="policy") || match(p,/[[:cntrl:],]/)) exit(1);
+ for (let l in split(d,".")) if (length(l)>63 || !match(l,/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/)) exit(1);
+ if (match(d,/(^|\.)(lan|local|localdomain|localhost|home|internal|intranet|lxc|arpa|onion|invalid|test|corp|private|ts\.net|co\.uk|com\.cn|com\.au|co\.jp)$/) ||
+     match(d,/(^|\.)(tailscale|apple|icloud|cdn-apple|apple-dns|apple-cloudkit|icloud-content|mzstatic|aaplimg|me\.com|mac\.com)(\.|$)/)) exit(1);
+ print(d,"\n",s,"\n",p,"\n");
+' >"$t/request" 2>/dev/null || fail invalid-or-protected
+{ read -r domain; read -r stage; IFS= read -r policy; } <"$t/request" || fail invalid-input
+id=$(printf %s "$domain" | sha256sum | cut -c1-24) || fail hash
+rule=nikki.opsrt_$id
+dns=nikki.opsrt_dns_$id
+[ -z "$(uci -q changes nikki)" ] || fail pending-uci
+mkdir "$t/delta" && cp -p "$conf" "$t/old" && cp -p "$conf" "$t/nikki" &&
+ cp -p "$yaml" "$t/y.old" && cp -p "$gfw" "$t/g.old" || fail snapshot
+u() { uci -q -c "$t" -t "$t/delta" "$@"; }
+[ "$(u get nikki.mixin.rule)" = 1 ] || fail nikki-rules-disabled
+secret=$(u get nikki.mixin.api_secret) || fail controller-config
+api() {
+ endpoint=$1; shift
+ printf 'Authorization: Bearer %s\n' "$secret" | curl -fsS --noproxy '*' -m 2 -H @- "$@" "http://127.0.0.1:9090/$endpoint"
+}
+if [ -n "$policy" ]; then
+ # Match both configured and active groups; exclude pseudo-groups and nodes.
+ [ "$policy" != GLOBAL ] && yq '."proxy-groups"[].name' "$yaml" >"$t/groups" &&
+ grep -Fxq -e "$policy" "$t/groups" && api group >"$t/live" &&
+ jsonfilter -i "$t/live" -e '@.proxies[*].name' >"$t/groups" && grep -Fxq -e "$policy" "$t/groups" || fail unknown-group
+fi
+yq '.rules[]' "$yaml" >"$t/rules" || fail invalid-yaml
+# Never shadow explicit direct exceptions, even via an ancestor suffix.
+awk -F, -v d="$domain" '
+ function under(a,b){return a==b || (length(a)>length(b) && substr(a,length(a)-length(b))=="." b)}
+ $3=="DIRECT" && ($1=="DOMAIN" || $1=="DOMAIN-SUFFIX") && (under(d,tolower($2)) || under(tolower($2),d)){exit 1}
+ $3=="DIRECT" && $1=="DOMAIN-KEYWORD" && index(d,tolower($2)){exit 1}' "$t/rules" || fail direct-exception
+oldpolicy=
+if u get "$rule" >/dev/null; then
+ [ "$(u get "$rule")" = rule ] && [ "$(u get "$rule.owner")" = homeops ] &&
+ [ "$(u get "$rule.matcher")" = "$domain" ] && [ "$(u get "$rule.type")" = DOMAIN-SUFFIX ] &&
+ [ "$(u get "$rule.enabled")" = 1 ] && oldpolicy=$(u get "$rule.node") && [ -n "$oldpolicy" ] || fail rule-conflict
+fi
+owned=0
+if u get "$dns" >/dev/null; then
+ [ "$(u get "$dns")" = homeops_dns ] && [ "$(u get "$dns.matcher")" = "$domain" ] &&
+ [ "$(u get "$dns.owner")" = homeops ] || fail dns-conflict
+ owned=1
+fi
+cg=0; cy=0
+if [ "$stage" != policy ]; then
+ grep -Fxq "gfwlist-file $gfw" /etc/chinadns-ng/chinadns-ng.conf || fail dns-config
+ count=$(awk -v d="$domain" '$0==d{n++} END{print n+0}' "$t/g.old") || fail dns-read
+ [ "$owned" = 0 ] || [ "$count" = 1 ] || fail dns-drift
+ if [ "$stage" = remove ]; then
+  if [ "$owned" = 1 ]; then
+   awk -v d="$domain" '$0!=d' "$t/g.old" >"$t/g.new" && u delete "$dns" || fail dns-remove
+   cg=1
+  fi
+ elif [ "$count" = 0 ]; then
+  [ -z "$(tail -c 1 "$t/g.old")" ] && cp "$t/g.old" "$t/g.new" && printf '%s\n' "$domain" >>"$t/g.new" &&
+   u set "$dns=homeops_dns" && u set "$dns.owner=homeops" && u set "$dns.matcher=$domain" || fail dns-add
+  cg=1
+ fi
+fi
+if [ "$stage" != dns ]; then
+ n=$(awk -F, -v d="$domain" '($1=="DOMAIN-SUFFIX" || $1=="DOMAIN") && tolower($2)==d {print NR}' "$t/rules") || fail rule-read
+ if [ -n "$oldpolicy" ]; then
+  [ -n "$n" ] && [ "$(sed -n "${n}p" "$t/rules")" = "DOMAIN-SUFFIX,$domain,$oldpolicy" ] || fail rule-drift
+ elif [ -n "$n" ] && [ -n "$policy" ]; then fail existing-rule; fi
+ if [ "$oldpolicy" != "$policy" ]; then
+  cy=1
+  if [ -n "$policy" ]; then
+   u set "$rule=rule" && u set "$rule.owner=homeops" && u set "$rule.enabled=1" &&
+    u set "$rule.type=DOMAIN-SUFFIX" && u set "$rule.matcher=$domain" && u set "$rule.node=$policy" || fail rule-add
+   line=$(RULE="DOMAIN-SUFFIX,$domain,$policy" yq -n -o=json -I=0 'strenv(RULE)') || fail encode
+  else
+   u delete "$rule" || fail rule-remove
+   line=
+  fi
+  # Keep all unrelated YAML byte-for-byte. Check the parsed result before publishing.
+  yq '.rules[] | line' "$yaml" >"$t/lines" || fail rule-lines
+  if [ -n "$n" ]; then
+   at=$(sed -n "${n}p" "$t/lines")
+  else
+   at=$(head -1 "$t/lines")
+  fi
+  NEW="$line" awk -v at="$at" -v replace="$n" 'NR==at {if(ENVIRON["NEW"]!="")print "  - " ENVIRON["NEW"]; if(replace!="")next} {print}' "$yaml" >"$t/y.new" || fail render
+  yq '.rules[]' "$t/y.new" >"$t/after" || fail parse
+  for f in rules after; do awk -F, -v d="$domain" '!($1=="DOMAIN-SUFFIX" && $2==d)' "$t/$f" >"$t/$f.other" || fail render; done
+  cmp -s "$t/rules.other" "$t/after.other" || fail unexpected-rule-change
+  if [ -n "$policy" ]; then grep -Fxq "DOMAIN-SUFFIX,$domain,$policy" "$t/after" || fail render; fi
+  mihomo -t -d "$run" -f "$t/y.new" >"$t/check" 2>&1 || fail mihomo-validation
+ fi
+fi
+if [ "$cy$cg" = 00 ]; then echo '{"ok":true}'; exit 0; fi
+u commit nikki && [ ! -s "$t/delta/nikki" ] && ! cmp -s "$t/old" "$t/nikki" || fail uci-stage
+cmp -s "$conf" "$t/old" && cmp -s "$yaml" "$t/y.old" && cmp -s "$gfw" "$t/g.old" &&
+ [ -z "$(uci -q changes nikki)" ] || fail concurrent-change
+publish() {
+ local tmp="$2.homeops.$$"
+ cp -p "$2" "$tmp" && cat "$1" >"$tmp" && mv -f "$tmp" "$2" && return 0
+ rm -f "$tmp"; return 1
+}
+hot() {
+ api configs -X PUT -H 'Content-Type: application/json' -d '{"path":"/etc/nikki/run/config.yaml"}' >/dev/null &&
+ api rules >"$t/live" && ucode -e '
+  import { readfile } from "fs";
+  const rows=json(readfile(ARGV[0])).rules;
+  if (!length(rows)) exit(1);
+  let found=0;
+  for (let r in rows) if (r.type=="DomainSuffix" && r.payload==ARGV[1]) {
+   if (r.proxy!=ARGV[2]) exit(1); found++;
+  }
+  if (found!=(ARGV[2]=="" ? 0 : 1)) exit(1);
+ ' "$t/live" "$domain" "$1"
+}
+refresh() {
+ /etc/init.d/chinadns-ng restart >/dev/null 2>&1 || return 1
+ for i in 1 2 3; do
+  netstat -ulnp 2>/dev/null | grep '127.0.0.1:15355 .*chinadns' >/dev/null && return 0
+  sleep 1
+ done
+ return 1
+}
+wu=0; wy=0; wg=0
+rollback() {
+ trap '' INT TERM HUP
+ bad=0
+ if [ "$wu" = 1 ]; then publish "$t/old" "$conf" || bad=1; fi
+ if [ "$wy" = 1 ]; then publish "$t/y.old" "$yaml" && hot "$oldpolicy" || bad=1; fi
+ if [ "$wg" = 1 ]; then publish "$t/g.old" "$gfw" && refresh || bad=1; fi
+ if [ "$bad" = 1 ]; then trap - EXIT; logger -t homeops.route "rollback failed: $t"; fail rollback-failed; fi
+ fail "$1"
+}
+# rpcd kills exec plugins at 30s. Reserve time for both reloads and rollback.
+read -r now _ < /proc/uptime
+[ $(( ${now%%.*} - ${started%%.*} )) -lt 8 ] || fail preflight-timeout
+trap 'rollback interrupted' INT TERM HUP
+publish "$t/nikki" "$conf" || fail uci-write
+wu=1
+if [ "$cy" = 1 ]; then
+ publish "$t/y.new" "$yaml" || rollback yaml-write
+ wy=1
+ hot "$policy" || rollback hot-reload
+fi
+if [ "$cg" = 1 ]; then
+ publish "$t/g.new" "$gfw" || rollback dns-write
+ wg=1
+ refresh || rollback dns-reload
+fi
+cmp -s "$conf" "$t/nikki" || rollback uci-verify
+trap - INT TERM HUP
+echo '{"ok":true}'

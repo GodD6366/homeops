@@ -1,0 +1,126 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--u5-ctrl-h);
+  padding: 0 12px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  font: inherit;
+  font-size: var(--u5-fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.btn > svg { flex-shrink: 0; display: block; }
+.btn:hover:not(:disabled) { background: var(--u5-hover); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btnCompact { height: var(--u5-ctrl-h); padding: 0 10px; font-size: var(--u5-fs-xs); }
+.btnOutline { border-color: color-mix(in srgb, var(--u5-blue) 36%, var(--u5-border)); color: var(--u5-blue); background: var(--u5-surface); }
+.btnOutline:hover:not(:disabled) { background: var(--u5-selected); }
+.btnGhost { border-color: transparent; background: transparent; color: var(--u5-ink-2); }
+.btnGhost:hover:not(:disabled) { background: var(--u5-hover); color: var(--u5-ink); }
+.btnDanger { border-color: color-mix(in srgb, var(--u5-bad) 32%, transparent); background: var(--u5-surface); color: var(--u5-bad); }
+.btnDanger:hover:not(:disabled) { background: var(--u5-bad-soft); }
+.btn[aria-checked="true"],
+.btn[aria-pressed="true"] { background: var(--u5-selected); color: var(--u5-blue); border-color: color-mix(in srgb, var(--u5-blue) 32%, transparent); }
+
+.select { position: relative; min-width: 0; }
+.selectTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  height: var(--u5-ctrl-h);
+  padding: 0 10px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-surface);
+  color: var(--u5-ink);
+  font: inherit;
+  font-size: var(--u5-fs-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.selectTrigger:hover:not(:disabled),
+.selectTrigger[aria-expanded="true"] { border-color: var(--u5-blue); }
+.selectTrigger:disabled { opacity: 0.5; cursor: not-allowed; }
+.selectTrigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selectPlaceholder { color: var(--u5-ink-3); }
+.selectCaret { flex-shrink: 0; color: var(--u5-ink-3); font-size: 10px; }
+.selectTrigger[aria-expanded="true"] .selectCaret { color: var(--u5-blue); }
+.selectCompact .selectTrigger { height: var(--u5-ctrl-h); padding: 0 8px; font-size: var(--u5-fs-xs); }
+.selectDashed .selectTrigger { border-style: dashed; color: var(--u5-ink-2); }
+.selectMenu {
+  position: fixed;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  background: var(--u5-surface);
+  box-shadow: var(--u5-shadow-modal);
+}
+.selectSearch {
+  flex-shrink: 0;
+  min-width: 0;
+  height: var(--u5-ctrl-h);
+  margin: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-ctrl);
+  background: var(--u5-subtle);
+  color: var(--u5-ink);
+  font: inherit;
+  font-size: var(--u5-fs-sm);
+  outline: none;
+}
+.selectSearch:focus {
+  background: var(--u5-surface);
+  border-color: var(--u5-blue);
+}
+.selectList {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.selectOption {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--u5-r-xs);
+  background: transparent;
+  color: var(--u5-ink);
+  font: inherit;
+  font-size: var(--u5-fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.selectOption:hover:not(:disabled),
+.selectOption:focus-visible { background: var(--u5-hover); outline: none; }
+.selectOption[aria-selected="true"] { background: var(--u5-selected); color: var(--u5-blue); font-weight: 500; }
+.selectOption:disabled { opacity: 0.45; cursor: not-allowed; }
+.selectEmpty { padding: 12px; color: var(--u5-ink-3); font-size: var(--u5-fs-sm); text-align: center; }
+
+.cutPanel {
+  position: relative;
+  border: 1px solid var(--u5-border);
+  border-radius: var(--u5-r-panel);
+  background: var(--u5-surface);
+}
+.cutPanelSolid {
+  background: var(--u5-surface);
+}

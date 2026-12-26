@@ -1,0 +1,92 @@
+#!/bin/sh
+# rpcd executable. Requires ucode, nft, kmod-nft-connlimit and no flow offload.
+# The shared fw4 include remains the single source of truth.
+set -eu
+file=/etc/nftables.d/85-nova-upload.nft
+chain=nova_upload_guard
+fail() { printf '{"error":"%s"}\n' "$1"; exit 0; }
+case "$1" in
+ list) echo '{"list":{},"set":{"mac":"","mbps":0},"policies":{},"configure":{"mac":"","upload":0,"download":0,"connections":0,"newPerSecond":0}}'; exit 0;;
+ call) ;;
+ *) exit 1;;
+esac
+exec 9>/var/lock/homeops-upload.lock
+flock -n 9 || fail busy
+lan_dev=$(ucode -e 'import {connect} from "ubus"; let c=connect(); let s=c?c.call("network.interface.lan","status"):null; print(s&&s.l3_device||"br-lan");' 2>/dev/null || echo br-lan)
+wan_dev=$(ucode -e 'import {connect} from "ubus"; let c=connect(); let s=c?c.call("network.interface.wan","status"):null; print(s&&s.l3_device||"pppoe-wan");' 2>/dev/null || echo pppoe-wan)
+police() {
+ echo "$1 limit rate over $(($2 * 125000)) bytes/second burst $(($2 * 12500)) bytes counter drop"
+ echo "$1 counter"
+}
+render() {
+ echo "chain $chain {"
+ echo ' type filter hook forward priority -5; policy accept;'
+ tags=' '
+ while read -r addr up down total cps; do
+  [ -n "$addr" ] || continue
+  echo " # device $addr $up $down $total $cps"
+  match=" iifname \"$lan_dev\" oifname \"$wan_dev\" ether saddr $(echo "$addr" | tr A-F a-f)"
+  # Confirmed but unreplied UDP packets and SYN retransmits aren't new flows.
+  new="$match ct direction original ct state new ct status != confirmed"
+  if [ "$cps" -gt 0 ]; then echo "$new limit rate over $cps/second burst $cps packets counter drop"; fi
+  if [ "$total" -gt 0 ]; then echo "$new ct count over $total counter drop"; fi
+  if [ "$up" -gt 0 ]; then police "$match" "$up"; fi
+  if [ "$down" -gt 0 ]; then
+   # Reserve upper 24 bits of conntrack mark, NOT skb mark. Stable across edits.
+   hash=$(printf %s "$addr" | sha256sum) || return 1
+   tag=0x$(printf '%.6s' "$hash")00
+   case "$tags" in *" $tag "*) return 1;; esac
+   [ "$tag" != 0x00000000 ] || return 1
+   tags="$tags$tag "
+   echo "$match ct direction original ct mark set ct mark & 0x000000ff | $tag"
+   police " iifname \"$wan_dev\" oifname \"$lan_dev\" ct direction reply ct mark & 0xffffff00 == $tag" "$down"
+  fi
+ done
+ echo '}'
+}
+[ -f "$file" ] || fail missing_include
+# Accept the old upload-only format only if it round-trips exactly.
+if grep -q '^ # device ' "$file"; then
+ limits=$(awk '/^ # device / {print $3,$4,$5,$6,$7}' "$file") || fail read_failed
+ current=$(echo "$limits" | render) || fail invalid_include
+else
+ limits=$(awk '/limit rate over/ {split($11,a,"/"); print toupper($7), a[1]/125000,0,0,0}' "$file") || fail read_failed
+ current=$(echo "$limits" | render | grep -v '^ # device ') || fail invalid_include
+fi
+[ "$current" = "$(cat "$file")" ] || fail unknown_format
+case "$2" in
+ set|configure)
+  # Reject numeric strings, floats, missing keys and non-unicast MACs.
+  row=$(ucode -D method="\"$2\"" -e '
+   import {stdin} from "fs";
+   let o=json(stdin.read("all"));
+   if (type(o.mac)!="string" || length(o.mac)!=17 || !match(o.mac,/^[0-9a-f][02468ace](:[0-9a-f]{2}){5}$/i) || o.mac=="00:00:00:00:00:00") exit(2);
+   let v=method=="set" ? [o.mbps,0,0,0] : [o.upload,o.download,o.connections,o.newPerSecond];
+   for (let i,n in v) if (type(n)!="int" || n<0 || n>[1000,1000,65535,10000][i]) exit(3);
+   print(uc(o.mac)," ",join(" ",v));
+  ') || { [ "$?" = 2 ] && fail invalid_mac; fail invalid_rate; }
+  next=$(echo "$limits" | awk -v row="$row" -v legacy="$2" '
+   BEGIN {split(row,v," ")}
+   function emit(){if(v[2]+v[3]+v[4]+v[5]>0) print v[1],v[2],v[3],v[4],v[5]}
+   $1==v[1] {if(legacy=="set"){v[3]=$3;v[4]=$4;v[5]=$5} emit();found=1;next}
+   NF {print} END {if(!found)emit()}') || fail update_failed
+  if [ "$next" != "$limits" ]; then
+   tmp=$(mktemp "$file.XXXXXX") || fail temp_failed
+   trap 'rm -f "$tmp"' EXIT
+   echo "$next" | render > "$tmp" || fail render_failed
+   apply() {
+    printf 'flush chain inet fw4 %s\ntable inet fw4 {\ninclude "%s"\n}\n' "$chain" "$1" | nft -f -
+   }
+   apply "$tmp" || fail apply_failed
+   if ! mv "$tmp" "$file"; then apply "$file" || fail rollback_failed; fail persist_failed; fi
+   limits=$next
+  fi;;
+ list|policies) ;;
+ *) fail invalid_method;;
+esac
+echo "$limits" | awk -v method="$2" '
+ BEGIN {old=(method=="list" || method=="set");printf "{\"%s\":{",old?"limits":"policies"}
+ NF && (!old || $2>0) {
+  printf "%s\"%s\":",sep,$1;sep=",";
+  if(old) printf "%d",$2; else printf "{\"upload\":%d,\"download\":%d,\"connections\":%d,\"newPerSecond\":%d}",$2,$3,$4,$5
+ } END {print "}}"}'

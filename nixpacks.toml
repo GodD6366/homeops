@@ -1,0 +1,34 @@
+# Dokploy Nixpacks 生产构建。
+# 默认 install 会 `corepack enable` 后再跑 `pnpm i`；corepack 拉 pnpm 时走
+# registry.npmjs.org，国内网络常在 TLS 握手阶段直接 aborted。
+# 这里强制 corepack / npm 走 npmmirror，并与仓库 .npmrc 对齐；
+# 同时编译内置 Go 测速辅助工具（tools/speedtest -> /app/build/homeops-speedtest）。
+
+[variables]
+COREPACK_ENABLE_DOWNLOAD_PROMPT = "0"
+COREPACK_NPM_REGISTRY = "https://registry.npmmirror.com"
+NPM_CONFIG_REGISTRY = "https://registry.npmmirror.com"
+GOPROXY = "https://goproxy.cn,direct"
+SPEEDTEST_HELPER_BIN = "/app/build/homeops-speedtest"
+
+[phases.setup]
+nixPkgs = ["...", "go", "openssh"]
+
+[phases.install]
+cmds = [
+  "npm install -g corepack@0.24.1 --registry=https://registry.npmmirror.com && corepack enable",
+  "corepack prepare pnpm@10.15.1 --activate",
+  "bash scripts/pnpm-ci-install.sh",
+]
+
+[phases.speedtest]
+dependsOn = ["setup"]
+cmds = [
+  "bash scripts/build-speedtest-helper.sh",
+]
+
+[phases.build]
+dependsOn = ["install", "speedtest"]
+cmds = [
+  "pnpm run build",
+]

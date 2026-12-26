@@ -1,0 +1,22 @@
+# PostgreSQL overlay：docker compose -f docker-compose.yml -f docker-compose.postgres.yml up -d
+# 与 SQLite 方案互斥（一次运行只能选择一个数据库，不能同时启动两个应用运行时）。
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: homeops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: homeops
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  homeops:
+    depends_on:
+      - db
+    environment:
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_URL=postgresql://homeops:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/homeops
+
+volumes:
+  pgdata:

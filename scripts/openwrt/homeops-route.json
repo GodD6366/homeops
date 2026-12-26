@@ -1,0 +1,6 @@
+{
+  "homeops-route": {
+    "description": "Manage HomeOps domain routing overrides",
+    "write": { "ubus": { "homeops.route": ["apply"] } }
+  }
+}
