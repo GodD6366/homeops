@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; frame-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <title>HomeOps · 交互演示</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./demo.css" />
+    <link rel="license" href="./LICENSE" />
+    <script type="module" src="./demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <button id="menu" aria-label="打开菜单" aria-expanded="false">☰</button>
+      <a href="#/home" class="brand"><img src="./icon.svg" width="29" height="29" alt="" />HomeOps</a>
+      <span class="badge">模拟数据</span>
+      <strong id="section"></strong>
+      <a class="scene-link" href="#/scene">3D 户型</a>
+      <button id="reset" title="恢复初始演示数据">重置</button>
+      <a href="https://github.com/GodD6366/homeops" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </header>
+    <div class="workspace">
+      <button id="shade" aria-label="关闭菜单"></button>
+      <nav aria-label="功能菜单"></nav>
+      <main>
+        <p id="loading" role="status">正在载入演示…</p>
+        <iframe
+          id="network"
+          title="网络看板"
+          sandbox="allow-scripts allow-same-origin allow-modals"
+          hidden
+        ></iframe>
+        <iframe
+          id="console"
+          title="管理控制台"
+          sandbox="allow-scripts allow-same-origin allow-modals allow-forms"
+          hidden
+        ></iframe>
+        <output hidden></output>
+      </main>
+    </div>
+    <footer>
+      <span>仅模拟操作，刷新即可还原</span>
+      <a href="./LICENSE.txt" target="_blank" rel="noopener">源码公开 · 使用受限</a>
+    </footer>
+  </body>
+</html>

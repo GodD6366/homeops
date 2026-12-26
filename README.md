@@ -6,6 +6,14 @@
 
 **源码公开，使用受限。** 本项目包含 HomeLab OS 的衍生代码，适用 [MITNC-1.0](LICENSE) 的全部条款，含第 2 条的使用及再分发限制。请先阅读许可。
 
+## 在线体验
+
+[打开 HomeOps Demo](https://godd6366.github.io/homeops/) · [直接进入 3D 户型图](https://godd6366.github.io/homeops/#/scene) · [查看网线和电线](https://godd6366.github.io/homeops/#/scene?layers=ethernet,power)
+
+在线版免登录，默认进入家庭概览。可以调整灯光、开合窗帘、体验第一人称漫游，也可以切换到网络管理查看模拟流量。所有设备和记录均为虚构，操作只在当前页面生效，刷新或重置即可还原。分享功能只在同一浏览器内演示。请勿输入真实凭据或导入私人资料。
+
+GitHub Pages 仅托管静态文件。真实设备、数据库、远程命令和 MCP 等能力需要自托管。Fork 后可在 Settings → Pages 中选择 GitHub Actions，再手动运行 Deploy HomeOps demo。之后推送到 `main` 会自动构建和发布。工作流会检出锁定的 3D 子模块，仅上传 `dist/pages`，无需应用密钥或家庭数据库。
+
 ## Fork 后先选运行方式
 
 使用 Node.js 24.2+ 和 pnpm 10。首次克隆使用 `git clone --recurse-submodules <你的仓库地址>`。已有检出或更新分支后，在项目根目录运行以下命令。

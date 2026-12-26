@@ -46,7 +46,7 @@ function network(id: keyof typeof MODULES, icon: LucideIcon): MenuItem {
 
 const PLUGIN_ICONS: Record<string, LucideIcon> = { keyboard: Keyboard, lightbulb: Lightbulb, activity: Activity, webhook: Webhook };
 
-const GROUPS: MenuGroup[] = [
+export const GROUPS: MenuGroup[] = [
   {
     id: 'infra', label: '基础设施', meta: 'INFRA',
     items: [
