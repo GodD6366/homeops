@@ -12,6 +12,7 @@ import { Controls } from '@/app/admin/smart-home/floorplan/controls';
 import { deviceMotion, rodPose } from '@/app/admin/smart-home/floorplan/device-motion';
 import { LayerPicker } from '@/app/admin/smart-home/floorplan/layer-picker';
 import { DEFAULT_LAYERS, layerQuery, zoneSurvey } from '@/app/admin/smart-home/floorplan/map-layers';
+import { NasInspector } from '@/app/admin/smart-home/floorplan/nas-inspector';
 import { Network, usePlanNetwork } from '@/app/admin/smart-home/floorplan/network';
 import styles from '@/app/admin/smart-home/floorplan/plan.module.css';
 import { PlacementEditor } from '@/app/admin/smart-home/floorplan/placement-editor';
@@ -95,6 +96,7 @@ function devices(plan: HomePlan, data?: PlanData, nodes?: NetworkPoint[], static
     const values = item.readings.map(lookup).filter((e): e is HomeEntity => !!e);
     const state = primary?.state;
     const missing = !state || ['unknown', 'unavailable'].includes(state);
+    if (item.infraHostId) return { item, values, primary, status: 'NAS 监控', tone: 'read' };
     const client = clients.get(item.id);
     if (!item.deviceId && client) {
       const status = client.online == null ? '连接未知' : client.online ? '已接入' : '离线';
@@ -146,6 +148,7 @@ function Inspector({ device, nodes, data, isStale, readOnly, refresh, close }: I
         </div>
         <button aria-label="关闭设备详情" onClick={close}><X size={18}/></button>
       </header>
+      {!readOnly && item.infraHostId && <p>网络监控未启用，暂时无法读取 NAS 数据。</p>}
       {nodes && <ClientStatus itemId={item.id} nodes={nodes}/>}
       <Readouts item={item} values={values} readOnly={readOnly}/>
       {controllable && <Controls item={item} values={values} refresh={refresh}/>}
@@ -199,7 +202,7 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
   const layers = useMemo(() => walking ? { ...DEFAULT_LAYERS, hidePins: true, ceiling: true,
     effects: savedLayers.effects } : savedLayers, [walking, savedLayers]);
   // 单点查看摄像头等仅有网络关联的设备时，也可读到连接状态，无需打开全屋节点标记。
-  const lookupNetwork = hasNetwork && (layers.network || plan.items.some(i => i.id === selected && !i.deviceId));
+  const lookupNetwork = hasNetwork && (layers.network || plan.items.some(i => i.id === selected && !i.deviceId && !i.infraHostId));
   const network = usePlanNetwork(lookupNetwork, guestToken);
   const overhead = layers.dimensions || top;
   // AP 可跨房间覆盖。查看接入设备时临时展示全屋，关闭后回到原区域。
@@ -393,7 +396,9 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
         ))}
         {data?.warnings.map(w => <p key={w}>{w}</p>)}
       </section>}
-      {current && <Inspector readOnly={readOnly} key={selected} device={current} data={data} nodes={nodes} isStale={isStale}
+      {current && !readOnly && current.item.infraHostId && hasNetwork ?
+        <NasInspector key={selected} name={current.item.name} zone={current.item.zone} hostId={current.item.infraHostId}
+          close={() => choose('')}/> : current && <Inspector readOnly={readOnly} key={selected} device={current} data={data} nodes={nodes} isStale={isStale}
         refresh={refresh} close={() => choose('')}/>}
       {(screenError || isStale) && <span className={styles.notice} role="alert">
         {screenError || (data ? '同步中断，显示上次读数' : error)}
