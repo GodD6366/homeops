@@ -1,4 +1,5 @@
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 
@@ -16,7 +17,6 @@ import { pagesSnapshot } from '@/scripts/pages-snapshot';
 const out = 'dist/pages';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-copyFileSync('scripts/pages/index.html', out + '/index.html');
 copyFileSync('public/icon.svg', out + '/icon.svg');
 copyFileSync('public/apple-touch-icon.png', out + '/apple-touch-icon.png');
 const app = manifest();
@@ -133,19 +133,41 @@ async function buildConsole() {
   );
   if (serverInput) throw new Error('浏览器包引入了服务端代码 ' + serverInput);
 
+  // Pages 可独立缓存 HTML、JS 和 CSS。先固定依赖名，再计算入口指纹，避免发布时混用两版资源。
+  function fingerprint(file: string) {
+    const path = resolve(out, file);
+    const hash = createHash('sha256').update(readFileSync(path)).digest('hex').slice(0, 16);
+    const name = file.replace('.', '-' + hash + '.');
+    renameSync(path, resolve(out, name));
+    return name;
+  }
+  const dependencies = ['fixture.js', 'dashboard.html'];
+  const assets: string[] = [];
+  let script = readFileSync(out + '/console.js', 'utf8');
+  for (const file of dependencies) {
+    const name = fingerprint(file);
+    if (!script.includes('./' + file)) throw new Error('缺少 Pages 依赖 ' + file);
+    script = script.replaceAll('./' + file, './' + name);
+    assets.push(name);
+  }
+  writeFileSync(out + '/console.js', script);
+  let index = readFileSync('scripts/pages/index.html', 'utf8');
+  for (const file of ['globals.css', 'console.css', 'console.js']) {
+    const name = fingerprint(file);
+    if (!index.includes('./' + file)) throw new Error('缺少 Pages 入口 ' + file);
+    index = index.replaceAll('./' + file, './' + name);
+    assets.push(name);
+  }
+  writeFileSync(out + '/index.html', index);
   const files = [
+    ...assets,
     '.nojekyll',
     'manifest.webmanifest',
     'icon-192.png',
     'icon-512.png',
     'index.html',
-    'dashboard.html',
-    'globals.css',
-    'console.css',
-    'console.js',
     'icon.svg',
     'apple-touch-icon.png',
-    'fixture.js',
     'LICENSE',
     'LICENSE.txt',
   ];
