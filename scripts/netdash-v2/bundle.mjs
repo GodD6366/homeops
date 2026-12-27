@@ -18,7 +18,7 @@ const bundle = await build({
 const js = bundle.output.find(file => file.type === 'chunk').code;
 const css = bundle.output.find(file => file.fileName.endsWith('.css')).source;
 const notices = await Promise.all([
-  'LICENSE', 'node_modules/three/LICENSE', 'vendor/liquid-glass/LICENSE', 'node_modules/kubai-icons-react/LICENSE',
+  'LICENSE', 'vendor/liquid-glass/LICENSE', 'node_modules/kubai-icons-react/LICENSE',
   'node_modules/react/LICENSE', 'node_modules/react-dom/LICENSE', 'node_modules/tailwindcss/LICENSE',
 ].map(file => readFile(file, 'utf8')));
 await mkdir(out, {recursive: true});

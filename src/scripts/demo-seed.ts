@@ -19,7 +19,7 @@ const routes = [
   ['/admin/smart-home/floorplan', '全屋漫游'], ['/admin/smart-home', '智能家居'],
   ['/admin/ai-usage', 'AI 用量'], ['/admin/netdash/v2', '网络中心'],
   ...Object.entries({ ...NETDASH_MODULES, ...NETWORK_TOOLS }).map(([id, name]) => ['/admin/netdash/v2/' + id, name]),
-  ['/admin/netdash/v2/topology?tab=floorplan', '户型网络'], ['/agent', 'MCP 接入'],
+  ['/admin/smart-home/floorplan?layers=network', '户型网络'], ['/agent', 'MCP 接入'],
   ['/admin/settings', '系统配置'], ['/admin/security/tokens', '安全设置'], ['/admin/features', '功能管理'],
   ['/admin/backups', '备份管理'], ['/admin/operations', '操作日志'], ['/admin', '管理中心'],
 ];
@@ -164,11 +164,12 @@ async function seed() {
       ['存储管理', ['openlist', '容量', '500 GiB', '已用', '42%']],
       ['AdGuard Home', ['adguard', '查询', '8,010', '拦截', '11%']],
     ]);
+    const infra = demoInfra(shape.infra.n || 2, now);
     const cards = shape.cards.map(({ g, main, visible }, i) => {
       const [href, name] = routes[i % routes.length];
       return {
         id: 'demo-' + i, name, href, description: '本地演示 · ' + name, group: groups[g - 1]?.id ?? 'core',
-        enabled: visible, accent: ['cyan', 'green', 'amber', 'pink', 'violet'][i % 5],
+        host: infra.nodes[i % infra.nodes.length].name, enabled: visible, accent: ['cyan', 'green', 'amber', 'pink', 'violet'][i % 5],
         tier: main ? 'primary' : 'secondary', iconUrl: '', iconTreatment: 'normal', widgetId: widgets.get(name)?.[0] ?? null,
       };
     });
@@ -176,7 +177,7 @@ async function seed() {
       ...demoHomeConfig(data),
       'netdash-private-floorplan': encryptSecret(JSON.stringify(data.floorplan)),
       'demo-network': seedNetwork(db, shape, data),
-      'demo-infra': demoInfra(shape.infra.n || 2, now),
+      'demo-infra': infra,
       'demo-widgets': cards.flatMap(card => {
         const widget = widgets.get(card.name);
         if (!widget) return [];

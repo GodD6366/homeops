@@ -1,446 +1,298 @@
 import fixture from './fixture.js';
 
-const frame = document.querySelector('iframe');
-const notice = document.querySelector('output');
-const loading = document.querySelector('#loading');
-const panel = document.querySelector('#console');
-const nav = document.querySelector('aside nav');
-const button = document.querySelector('#menu');
-const prefix = '/admin/netdash/v2';
-const { router, mesh, owners } = fixture;
-const offset = Date.now() - router.updatedAt;
+// Keep relative ages intact even when the published snapshot is several days old.
+const delta = Date.now() - fixture.generatedAt;
+function shiftTimes(data) {
+  if (!data || typeof data !== 'object') return;
+  for (const [key, value] of Object.entries(data)) {
+    if (
+      typeof value === 'number' &&
+      /(?:At|^t|time|timestamp|updated|rangeEnd|rangeStart)$/.test(key) &&
+      value > 1e12 &&
+      value < 3e12
+    )
+      data[key] += delta;
+    else shiftTimes(value);
+  }
+}
+shiftTimes(fixture.api);
+const offset = Date.now() - fixture.router.updatedAt;
 for (const readings of Object.values(fixture.house.snapshot.history))
   for (const row of readings) row.time += offset;
 for (const entity of fixture.house.snapshot.entities) entity.updated += offset;
-let floorplan = fixture.floorplan;
-let paused = false;
-let timer;
-const routes = new Map([
-  ['/admin/smart-home', '/smart'],
-  ['/admin/smart-home/floorplan', '/scene'],
-  ['/admin/smart-home/floorplan?share=1', '/share'],
-  ['/servers?groups=1', '/layout'],
-  ['/admin/settings', '/system'],
-  ['/admin/features', '/features'],
-  ['/agent', '/agent'],
-  ['/admin/security/tokens', '/tokens'],
-  ['/admin/backups', '/backups'],
-  ['/admin/operations', '/operations'],
-]);
-// 侧栏与自托管版共用分组。页内标签和首页工具可单独寻址，不提升为侧栏入口。
-const home = { label: '首页', path: '/home', icon: fixture.homeIcon };
-const toPath = (href) => routes.get(href) ?? (href.replace(prefix, '') || '/overview');
-const groups = fixture.groups.map((group) => ({
-  ...group,
-  items: group.items.map((item) => ({
-    ...item,
-    path: toPath(item.href),
-    tabs: item.tabs?.map((tab) => ({ ...tab, path: toPath(tab.href) })),
-  })),
-}));
-const entries = [
-  home,
-  ...groups.flatMap((group) => group.items.flatMap((item) =>
-    item.tabs?.map((tab) => ({ ...item, ...tab, parent: item })) ??
-      [{ ...item, label: item.path === '/overview' ? '网络概览' : item.label }],
-  )),
-  { label: 'AI 用量监控', path: '/usage', feature: 'aiUsage' },
-  { label: 'AI 服务配置', path: '/ai', feature: 'aiConfig' },
-  { label: 'API 文档', path: '/docs', feature: 'apiDocs' },
-];
-const search = document.querySelector('aside input');
-const tabs = document.querySelector('#tabs');
-const folded = new Set();
-let current = home;
-const native = ['/topology', '/overview', '/clients', '/hardware', '/timeline', '/proxy'];
+
+const { api } = fixture;
 const audit = [];
-window.demo = { fixture, entries, audit, disabled: new Set(), log, menu };
-function log(title) {
-  audit.unshift({ id: audit.length + 1, lastSeenAt: Date.now(), severity: 'info', title });
+const disabled = new Set();
+function log(reason) {
+  audit.unshift({
+    id: audit.length + 1,
+    createdAt: Date.now(),
+    operation: 'configuration-change',
+    source: 'manual',
+    actor: '演示用户',
+    reason,
+    status: 'succeeded',
+  });
 }
+export const demo = {
+  fixture,
+  audit,
+  disabled,
+  log,
+  settings: { tokens: api['/api/v1/admin/security/tokens'].data.tokens },
+};
+window.demo = demo;
 log('加载演示家庭');
-function menu(open) {
-  document.querySelector('.workspace').classList.toggle('open', open);
-  button.setAttribute('aria-expanded', String(open));
-  button.setAttribute('aria-label', open ? '收起菜单' : '打开菜单');
-  if (open) nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
-}
-button.onclick = () => menu(button.getAttribute('aria-expanded') !== 'true');
-document.querySelector('#shade').onclick = () => menu(false);
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') menu(false);
-});
-nav.onclick = (event) => {
-  if (event.target.closest('a')) menu(false);
-};
-search.oninput = drawMenu;
+const ok = (data) => Response.json({ success: true, code: 0, data });
+const net = api['/api/netdash?mesh=1'].data;
+const infra = '/api/netdash/infra/';
+const speeds = api['/api/netdash/speedtest'].data;
+const services = api['/api/v1/admin/home/services'].data;
+const features = api['/api/v1/admin/features'].data.features;
+const settings = api['/api/settings'].data;
+const backups = api['/api/v1/admin/backups'].data.backups;
+const template = structuredClone(api[infra + 'servers'].data.hosts[1]);
 
-function menuLink(item) {
-  const link = document.createElement('a');
-  link.href = '#' + item.path;
-  link.className = 'u5-side-item';
-  if (item.isTab) link.dataset.tab = 'true';
-  if (item.icon) link.innerHTML = item.icon;
-  link.append(item.label);
-  nav.append(link);
-}
-
-function highlightMenu() {
-  for (const link of nav.querySelectorAll('a')) {
-    const path = link.hash.slice(1);
-    const active = path === current.path || (path === current.parent?.path && !link.dataset.tab);
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  }
-}
-
-function drawMenu() {
-  const query = search.value.trim().toLowerCase();
-  const matches = (value) => value.toLowerCase().includes(query);
-  nav.replaceChildren();
-  menuLink(home);
-  for (const group of groups) {
-    const items = group.items.flatMap((item) => {
-      if (window.demo.disabled.has(item.feature)) return [];
-      if (matches(group.label) || matches(item.label)) return [item];
-      if (!item.tabs) return matches(item.href) ? [item] : [];
-      return item.tabs.filter((tab) => matches(tab.label) || matches(tab.href))
-        .map((tab) => ({ ...tab, icon: item.icon, isTab: true }));
-    });
-    if (!items.length) continue;
-    const closed = !query && folded.has(group.id);
-    const label = document.createElement('button');
-    label.textContent = group.label;
-    label.setAttribute('aria-expanded', String(!closed));
-    label.disabled = !!query;
-    label.onclick = () => {
-      if (closed) folded.delete(group.id);
-      else folded.add(group.id);
-      drawMenu();
-    };
-    nav.append(label);
-    if (!closed) items.forEach(menuLink);
-  }
-  if (query && nav.childElementCount === 1) {
-    const empty = document.createElement('p');
-    empty.textContent = '没有匹配的菜单';
-    nav.append(empty);
-  }
-  highlightMenu();
-}
-
-function drawTabs(section) {
-  tabs.replaceChildren();
-  tabs.hidden = !current.tabs;
-  if (!current.tabs) return;
-  // 桌面网络看板已内置代理标签，移动端及扩展页由外层补齐。
-  tabs.setAttribute('aria-label', current.parent.label + '子菜单');
-  tabs.classList.toggle('mobile-only', section === '/proxy');
-  for (const tab of current.tabs) {
-    const active = tab.path === current.path;
-    const link = document.createElement('a');
-    link.className = 'u5-top-tab' + (active ? ' on' : '');
-    link.href = '#' + tab.path;
-    link.textContent = tab.label;
-    if (active) link.setAttribute('aria-current', 'page');
-    tabs.append(link);
-  }
-  tabs.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-}
-window.demo.drawMenu = drawMenu;
-window.demo.restore = (copy) => {
-  Object.assign(owners, copy.owners);
-  router.devices.forEach((device, i) => {
-    device.name = copy.router.devices[i].name;
-    attached[i].name = device.name;
-  });
-  Object.assign(fixture.house.snapshot, copy.house.snapshot);
-  sendSnapshot();
-};
-drawMenu();
-
-function explain() {
-  notice.textContent = '此操作需要连接自托管服务，演示不会访问真实设备。';
-  notice.hidden = false;
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    notice.hidden = true;
-  }, 3500);
-}
-
-function syncRoute() {
-  const raw = location.hash.slice(1) || '/smart';
-  const [section, query] = raw.split('?');
-  const tab = new URLSearchParams(query).get('tab');
-  const target = section === '/proxy' && tab ? section + '?tab=' + tab : raw;
-  const entry = entries.find((item) => item.path === target) ?? entries.find((item) => item.path === section);
-  const available = entry && !window.demo.disabled.has(entry.feature);
-  const path = available ? raw : '/home';
-  const url = new URL(prefix + path, location.origin);
-  window.demoLocation = {
-    pathname: url.pathname,
-    search: url.search,
-    hash: '',
-    origin: location.origin,
-    assign: navigate,
-    replace: (href) => navigate(href, true),
+function sampleSpeed(mode, createdAt) {
+  const record = {
+    id: 'demo-' + createdAt,
+    mode,
+    createdAt,
+    trigger: 'manual',
+    source: 'demo',
+    server: '模拟节点',
+    ok: true,
+    downMbps: 651,
+    upMbps: 94,
+    latencyMs: 12,
+    jitterMs: 2,
   };
-  current = available ? entry : home;
-  document.body.classList.toggle('plan', current.path === '/scene' || current.path === '/share');
-  document.querySelector('#section').textContent = current.label;
-  highlightMenu();
-  drawTabs(section);
-  notice.hidden = true;
-  if (!available && raw) explain();
-  const embedded = available && native.includes(section);
-  frame.hidden = !embedded;
-  panel.hidden = !!embedded;
-  window.demo.path = path;
-  if (embedded) {
-    if (!frame.hasAttribute('src')) frame.src = './dashboard.html';
-    frame.contentWindow.postMessage('netdash:route', location.origin);
-    sendSnapshot();
-  }
-  panel.contentWindow.postMessage('demo:route', location.origin);
+  speeds.history.unshift(record);
+  speeds.latestByMode[mode] = record;
+  speeds.latestWan = speeds.latestByMode.wan;
+  return record;
 }
-window.openDemo = (path, replace = false, state = null) => {
-  history[replace ? 'replaceState' : 'pushState'](state, '', '#' + path);
-  syncRoute();
-};
-function navigate(href, replace, state = null) {
-  const url = new URL(href, location.origin);
-  const path = url.pathname.slice(prefix.length) || '/overview';
-  if (!url.pathname.startsWith(prefix) || !entries.some((item) => item.path === path)) return explain();
-  window.openDemo(path + url.search, replace, state);
+for (let i = 6; i > 0; i--) sampleSpeed('wan', Date.now() - i * 3600000);
+
+function updateFeature(key, enabled, anonymousRead) {
+  const feature = features.find((item) => item.key === key);
+  if (!feature) return;
+  feature.enabled = enabled;
+  if (anonymousRead !== undefined) feature.anonymousRead = anonymousRead;
+  const setting = settings.features.find((item) => item.key === key);
+  if (setting) setting.value = enabled;
+  if (enabled) disabled.delete(key);
+  else disabled.add(key);
+  api['/api/home/navigation'].data.modules = features.filter((f) => f.enabled && f.available).map((f) => f.key);
+  log('调整模块 · ' + feature.label);
+  window.dispatchEvent(new Event('homeops:modules-changed'));
 }
-window.demoHistory = {
-  get state() {
-    return history.state;
-  },
-  pushState: (state, _, href) => navigate(href, false, state),
-  replaceState: (state, _, href) => navigate(href, true, state),
-  back: () => history.back(),
-};
-window.addEventListener('popstate', syncRoute);
-document.querySelector('#reset').onclick = () => {
-  history.replaceState(null, '', location.pathname);
-  location.reload();
-};
 
-const started = Date.now();
-const { metrics } = router;
-const historySamples = router.history.map(({ timestamp, upload, download }) => ({
-  at: started + timestamp - router.updatedAt,
-  up: upload,
-  down: download,
-}));
-const attached = mesh.nodes.flatMap((node) => node.devices);
-let lastTick = -1;
-
-function sendSnapshot() {
+// Only copy public display fields. Never keep keys, passwords or connection tokens.
+function editHost(url, method, body) {
   const now = Date.now();
-  const tick = Math.floor((now - started) / 3000);
-  const clients = router.devices.map((device, i) => {
-    const owner = owners.people.find((person) => person.id === owners.assignments[device.mac]);
-    const rate = 1 + 0.38 * Math.sin((paused ? lastTick : tick) * 0.7 + i);
-    const node = attached.find((item) => item.mac === device.mac);
-    const upload = window.demo.settings?.policies?.[node.mac]?.upload;
-    node.up = Math.min(upload ? upload * 125000 : Infinity, Math.round(device.uploadBytesPerSecond * rate));
-    const limit = window.demo.settings?.limits?.[node.ip];
-    node.down = Math.min(limit ? limit * 125000 : Infinity, Math.round(device.downloadBytesPerSecond * rate));
-    return {
-      id: device.id,
-      name: device.name,
-      ip: node.ip,
-      mac: device.mac,
-      online: true,
-      up: node.up,
-      down: node.down,
-      ownerId: owner?.id,
-      ownerName: owner?.name,
-      ownerColor: owner?.color,
-    };
-  });
-  const up = clients.reduce((sum, device) => sum + device.up, 0);
-  const down = clients.reduce((sum, device) => sum + device.down, 0);
-  if (!paused && tick !== lastTick) {
-    lastTick = tick;
-    historySamples.push({ at: now, up, down });
-    if (historySamples.length > 90) historySamples.shift();
+  const fingerprint = 'DEMO · 模拟指纹';
+  if (body.mode === 'prepare-enrollment')
+    return ok({ id: 'demo', command: '# 静态演示，无需执行命令', fingerprint, expiresAt: now + 600000 });
+  if (body.mode === 'scan-key')
+    return ok({
+      host: body.host,
+      port: body.port,
+      primaryFingerprint: fingerprint,
+      keys: [{ keyType: 'demo', fingerprint }],
+      combinedKnownHosts: 'demo',
+      scannedAt: now,
+    });
+  if (body.mode === 'test-connection')
+    return ok({ ok: true, latencyMs: 4, message: '模拟连接成功', testedAt: now });
+  const draft = body.draft ?? body;
+  const id = draft.id ?? url.searchParams.get('id') ?? crypto.randomUUID();
+  const config = api[infra + 'hosts'].data;
+  const previous = config.hosts.find((host) => host.id === id);
+  const host = { ...previous, id, updatedAt: now, createdAt: previous?.createdAt ?? now };
+  for (const key of [
+    'name',
+    'description',
+    'role',
+    'transport',
+    'enabled',
+    'capabilities',
+    'serviceHostTag',
+    'sshHost',
+    'sshPort',
+    'sshUser',
+    'sshAuthType',
+  ])
+    if (key in draft) host[key] = draft[key];
+  config.hosts = config.hosts.filter((item) => item.id !== id);
+  if (method !== 'DELETE') config.hosts.push(host);
+  for (const type of ['servers', 'docker', 'drive']) {
+    const data = api[infra + type].data;
+    const row = data.hosts.find((item) => item.hostId === id);
+    data.hosts = data.hosts.filter((item) => item.hostId !== id);
+    if (method !== 'DELETE' && host.enabled !== false && (row || type === 'servers')) {
+      data.hosts.push({
+        ...(row ?? template),
+        hostId: id,
+        hostName: host.name,
+        role: host.role,
+        transport: host.transport,
+        serviceHostTag: host.serviceHostTag,
+        sampledAt: now,
+      });
+    }
+    data.configuredCount = config.hosts.length;
+    data.enabledCount = data.onlineCount = data.hosts.length;
   }
-  const payload = {
-    sampledAt: now,
-    paused,
-    stale: false,
-    disabled: false,
-    canEdit: true,
-    deviceOwners: owners,
-    mesh: { ...mesh, sampledAt: now },
-    clients,
-    source: '模拟网关',
-    model: router.hardware,
-    firmware: router.firmware,
-    online: clients.length,
-    up,
-    down,
-    history: historySamples,
-    cpu: metrics.cpuLoad * 100,
-    memory: metrics.memoryUsage * 100,
-    temperature: metrics.temperature,
-    uptime: metrics.uptimeSeconds + tick * 3,
-    connections: 126,
-    volumeBytes: metrics.uploadedBytes + metrics.downloadedBytes,
-    dns: 'AdGuard + ChinaDNS',
-    rules: 48,
-    cacheHit: 83,
-    timeline: audit,
-    events: audit.map((e) => ({ ...e, message: e.title, time: new Date(e.lastSeenAt).toLocaleTimeString() })),
-    proxy: { enabled: true, version: 'Mihomo Demo' },
-    mihomo: {
-      sampledAt: now,
-      mode: window.demo.settings?.mode ?? 'rule',
-      memory: 86200000,
-      catalog: [
-        {
-          name: '自动选择',
-          selected: window.demo.settings?.node ?? '节点 A',
-          type: 'Selector',
-          all: ['节点 A', '节点 B'],
-          alive: true,
-          delay: 28,
-        },
-      ],
-      rules: [{ name: '演示规则集', ruleCount: 48, behavior: 'domain' }],
-      rows: clients.map((client, i) => ({
-        id: String(i),
-        client: client.ip,
-        domain: 'media' + i + '.example.org',
-        address: '203.0.113.' + (i + 1),
-        path: i % 2 ? ['DIRECT'] : [window.demo.settings?.node ?? '节点 A', '自动选择'],
-        rule: 'DomainSuffix',
-        network: 'tcp',
-        port: 443,
-        country: i % 2 ? 'CN' : 'JP',
-        bytes: client.down * 30,
-        download: client.down * 26,
-        upload: client.up * 4,
-        up: client.up,
-        down: client.down,
-        start: started - 180000,
-      })),
-    },
-    pings: mesh.nodes.map(({ model, ip }, i) => ({ id: model, label: model, host: ip, latencyMs: i + 1 })),
-  };
-  frame.contentWindow.postMessage({ type: 'netdash:snapshot', payload }, location.origin);
+  log('更新模拟主机');
+  return ok({ host, deletedId: id, message: '演示主机清单已更新' });
 }
 
-// 编辑仅修改该标签页内存中的副本。未接入的操作一律不转发。
-window.demoRequest = (path, method, body) => {
-  const settings = window.demo.settings;
-  if (path === '/api/netdash/gateway' && method === 'GET') {
-    const online = settings?.['组网服务'] !== false;
-    return {
-      online,
-      state: online ? 'running' : 'logout',
-      version: 'Demo',
-      addresses: ['192.0.2.1'],
-      peersOnline: online ? 2 : 0,
-      directPeers: online ? 2 : 0,
-      relayPeers: 0,
-      subnet: null,
-      luciUrl: '',
-    };
+function containerRequest(params, body) {
+  const hostId = body.hostId ?? params.get('hostId');
+  const id = body.containerId ?? params.get('containerId');
+  const item = fixture.containers[hostId + '/' + id];
+  if (!item) return;
+  if (params.has('detail')) return ok(params.get('detail') === 'logs' ? item.logs : item.detail);
+  const host = api[infra + 'docker'].data.hosts.find((h) => h.hostId === hostId);
+  const container = host?.containers.find((c) => c.id === id);
+  if (!container || !['start', 'stop', 'restart'].includes(body.action)) return;
+  const stop = body.action === 'stop';
+  Object.assign(container, {
+    state: stop ? 'exited' : 'running',
+    status: stop ? 'Exited' : 'Up',
+    health: stop ? 'none' : 'healthy',
+  });
+  Object.assign(item.detail, container);
+  if (host.engine) {
+    host.engine.running = host.containers.filter((c) => c.state === 'running').length;
+    host.engine.stopped = host.containers.length - host.engine.running;
   }
-  if (path === '/api/netdash/device-limits' && settings) {
-    if (method === 'POST') {
-      const node = attached.find((n) => n.mac === body.mac);
-      if (!node) return;
-      settings.policies[node.mac] = body;
-      settings.limits[node.ip] = body.download;
-      log('调整设备带宽');
+  log('操作模拟容器');
+  return ok({
+    hostId,
+    containerId: id,
+    action: body.action,
+    ok: true,
+    message: '演示容器已更新',
+    completedAt: Date.now(),
+  });
+}
+
+export function request(url, method, body) {
+  const path = url.pathname;
+  const params = url.searchParams;
+  const now = Date.now();
+  if (path === '/api/home/status')
+    return ok({
+      updatedAt: now,
+      statuses: fixture.services.map(({ id }, i) => ({ id, ok: true, checkedAt: now, latencyMs: 4 + i })),
+    });
+  if (path === infra + 'docker' && (params.has('detail') || method === 'POST')) {
+    const response = containerRequest(params, body);
+    if (response) return response;
+  }
+  if (method === 'GET') {
+    const key = path + url.search;
+    if (path === '/api/netdash') net.xiaomi.data.updatedAt = now;
+    if (path.startsWith(infra) && api[path]?.data.sampledAt) api[path].data.sampledAt = now;
+    if (path === '/api/netdash/dns/adguard' && params.get('view') === 'querylog') {
+      const page = api[path + '?view=querylog'].data;
+      const query = params.get('search')?.toLowerCase();
+      return ok({
+        ...page,
+        items: query ? page.items.filter((row) => JSON.stringify(row).toLowerCase().includes(query)) : page.items,
+      });
     }
-    const policies = Object.fromEntries(
-      attached.map((node) => [
-        node.mac,
-        {
-          upload: 0,
-          connections: 0,
-          newPerSecond: 0,
-          ...settings.policies[node.mac],
-          download: settings.limits[node.ip] ?? 0,
-        },
-      ]),
-    );
-    return { policies };
-  }
-  if (path === '/api/netdash/floorplan') {
-    if (method === 'DELETE') floorplan = null;
-    if (method === 'PUT') floorplan = { layout: body.layout, pins: body.pins };
-    if (method !== 'GET') log('更新模拟户型');
-    window.demo.pins = floorplan?.pins;
-    return floorplan;
-  }
-  if (path === '/api/netdash/device-owners') {
-    if (method === 'PUT') {
-      owners.people = body.people.map((person, order) => ({
-        ...person,
-        id: person.id || crypto.randomUUID(),
-        order,
-      }));
-      owners.assignments = Object.fromEntries(
-        Object.entries(body.assignments ?? owners.assignments).filter(([, id]) =>
-          owners.people.some((person) => person.id === id),
-        ),
-      );
+    const payload = api[key] ?? api[path] ?? api[Object.keys(api).find((key) => key.startsWith(path + '?'))];
+    if (payload) return Response.json(payload);
+  } else if (path === infra + 'hosts' || path === infra + 'hosts/probe') {
+    return editHost(url, method, body);
+  } else if (path.startsWith('/api/v1/admin/features/')) {
+    updateFeature(path.split('/').pop(), body.enabled, body.anonymousRead);
+    return ok({ taskAction: 'noop' });
+  } else if (path === '/api/settings') {
+    if (body.feature) {
+      const feature = settings.features.find((f) => f.key === body.feature.key);
+      if (feature) updateFeature(feature.key, body.feature.reset ? feature.defaultValue : body.feature.value);
+    } else {
+      const setting = settings.settings.find((s) => s.key === body.key);
+      if (setting) {
+        setting.value = body.reset
+          ? (setting.defaultValue ?? '')
+          : setting.type === 'password'
+            ? '********'
+            : body.value;
+        setting.overridden = !body.reset;
+      }
     }
-    if (method === 'PATCH') {
+    return ok(settings);
+  } else if (path === '/api/v1/admin/home/services') {
+    fixture.services = services.cards = body.cards;
+    return ok(services);
+  } else if (path === '/api/v1/admin/home/groups') {
+    fixture.groups = services.groups = api[path].data.groups = body.groups;
+    return ok(api[path].data);
+  } else if (path === '/api/home/layout') {
+    api[path].data.layout.sections = body.sections;
+    return ok(api[path].data);
+  } else if (path === '/api/v1/admin/backups') {
+    if (method === 'DELETE') {
+      const ids = params.get('backupId').split(',');
+      backups.splice(0, backups.length, ...backups.filter((item) => !ids.includes(item.id)));
+    } else backups.unshift({ id: 'demo-' + now, sizeBytes: 245760, createdAt: now });
+    log('更新模拟备份列表');
+    return ok({ message: '演示记录已更新，未生成真实备份' });
+  } else if (path === '/api/v1/admin/backups/retention') {
+    api[path].data.retainCount = body.retainCount;
+    return ok({ ...body, message: '演示保留策略已更新' });
+  } else if (path === '/api/netdash/device-owners') {
+    const owners = api[path].data;
+    if (body.people)
+      owners.people = body.people.map((p, order) => ({ ...p, id: p.id || crypto.randomUUID(), order }));
+    if (body.assignments) owners.assignments = body.assignments;
+    if (body.mac) {
       if (body.personId) owners.assignments[body.mac] = body.personId;
       else delete owners.assignments[body.mac];
     }
-    if (method !== 'GET') {
-      log('更新终端归属');
-      owners.updatedAt = Date.now();
-      sendSnapshot();
+    owners.updatedAt = now;
+    net.deviceOwners = owners;
+    return ok(owners);
+  } else if (path === '/api/netdash/device-limits') {
+    api[path].policies[body.mac] = body;
+    return Response.json(api[path]);
+  } else if (path === '/api/netdash/actions' && body.action === 'rename-device') {
+    for (const item of [...net.xiaomi.data.devices, ...net.nikki.data.devices, ...net.recentDevices]) {
+      if (item.deviceKey === body.deviceKey || 'mac:' + item.mac === body.deviceKey) item.name = body.name;
     }
-    return owners;
+    return ok({ message: '模拟设备已重命名' });
+  } else if (path === '/api/netdash/route-trace' && body.stage === 'inspect') {
+    return Response.json(
+      JSON.parse(
+        JSON.stringify(fixture.trace).replaceAll(fixture.trace.domain, () =>
+          String(body.domain).replace(/[^a-z0-9.-]/gi, ''),
+        ),
+      ),
+    );
+  } else if (path === '/api/netdash/speedtest/stream') {
+    const record = sampleSpeed(body.mode ?? 'wan', now);
+    const events = [
+      { phase: 'ping_done', latencyMs: record.latencyMs },
+      { phase: 'down', ms: 1000, mbps: record.downMbps },
+      { phase: 'up', ms: 1000, mbps: record.upMbps },
+      { phase: 'done', record },
+    ];
+    return new Response(events.map((e) => 'data: ' + JSON.stringify(e) + '\n\n').join(''), {
+      headers: { 'Content-Type': 'text/event-stream' },
+    });
+  } else if (path === '/api/netdash/clash' && body.action === 'set-mode') {
+    api[path].data.runtime.mode = body.mode;
+    return ok({ message: '演示模式已更新' });
+  } else if (path === '/api/netdash/dns/adguard' && body.action === 'set-protection') {
+    api[path + '?view=settings'].data.status.protectionEnabled = body.enabled;
+    return ok({ message: '演示防护状态已更新' });
   }
-  if (path === '/api/netdash/actions' && method === 'POST' && body.action === 'rename-device') {
-    const device = router.devices.find((item) => 'mac:' + item.mac === body.deviceKey);
-    if (device && body.name.trim()) {
-      log('修改终端名称');
-      device.name = body.name.trim();
-      attached.find((item) => item.mac === device.mac).name = device.name;
-      sendSnapshot();
-      return {};
-    }
-  }
-  if (method !== 'GET') explain();
-};
-
-window.addEventListener('message', ({ source, origin, data }) => {
-  if (source !== frame.contentWindow || origin !== location.origin) return;
-  if (data === 'netdash:mounted') loading.hidden = true;
-  if (data === 'netdash:toggle') paused = !paused;
-  if (data === 'netdash:toggle' || data === 'netdash:devices-updated') sendSnapshot();
-  if (data?.type === 'netdash:navigate') navigate(data.href, data.replace);
-});
-panel.addEventListener('load', () => {
-  loading.hidden = true;
-});
-frame.addEventListener('load', sendSnapshot);
-if (location.search === '?visit') {
-  document.body.classList.add('plan');
-  document.querySelector('header').hidden = true;
-  document.querySelector('aside').hidden = true;
-  panel.hidden = false;
-  panel.src = './console.html?visit' + location.hash;
-} else {
-  syncRoute();
-  panel.src = './console.html';
-  function refresh() {
-    if (!frame.hidden && !paused && !document.hidden) sendSnapshot();
-    setTimeout(refresh, (window.demo.settings?.interval ?? 3) * 1000);
-  }
-  setTimeout(refresh, 3000);
+  const message = '静态演示不会连接真实服务，请在自托管实例中执行此操作';
+  return Response.json({ success: false, data: { message }, error: { message }, message }, { status: 405 });
 }

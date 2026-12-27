@@ -14,16 +14,12 @@ import type { Telemetry } from './telemetry';
 
 const mbps = (value?: number) => value == null ? undefined : value * 8 / 1e6;
 
-let addresses: unknown;
-window.addEventListener('homeops:ap-addresses', event => {
-  addresses = (event as CustomEvent<unknown>).detail;
-});
-
 /** 只填入 NetDash 实测的项目，清除原网关型号、带宽和 DNS 的默认值。 */
 function adapt(data: Telemetry): NetworkSnapshot {
   const snap = createLiveBaseSnapshot();
   snap.homeops = {
     mesh: data.mesh,
+    canOpenFloorplan: data.canOpenFloorplan,
     pings: data.pings,
     memory: data.memory,
     online: data.online,
@@ -41,8 +37,7 @@ function adapt(data: Telemetry): NetworkSnapshot {
   snap.wanRates = data.history;
   if (data.volumeBytes != null) snap.traffic24h = { total: data.volumeBytes, proxy: Number.NaN };
   const macKey = (mac: string) => mac.replace(/[:-]/g, '').toLowerCase();
-  const nodeLabels = new Map<unknown, string>(typeof addresses === 'object' && addresses
-    ? Object.entries(addresses).map(([id, ip]) => [ip, id]) : []);
+  const nodeLabels = new Map(Object.entries(data.apAddresses ?? {}).map(([id, ip]) => [ip, id]));
   const meshClients = new Map(data.mesh?.nodes.flatMap(node => {
     const uplinkLabel = nodeLabels.get(node.ip) ?? node.model;
     return (node.devices ?? []).map(device => [macKey(device.mac), { ...device, uplinkLabel }] as const);
@@ -78,7 +73,6 @@ function adapt(data: Telemetry): NetworkSnapshot {
 // 上游 Agent 的接口保持关闭。仅转发已适配的同源请求，权限和写入校验仍由宿主 API 处理。
 const request = window.fetch.bind(window);
 const allowed = new Set([
-  'GET /api/netdash/floorplan', 'PUT /api/netdash/floorplan', 'DELETE /api/netdash/floorplan',
   'GET /api/netdash', 'POST /api/netdash/actions',
   'GET /api/netdash/device-owners', 'PUT /api/netdash/device-owners', 'PATCH /api/netdash/device-owners',
   'GET /api/netdash/firewall',

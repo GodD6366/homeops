@@ -1,200 +1,8 @@
-diff --git a/package.json b/package.json
-index 16f4c13..8d0aaf5 100644
---- a/package.json
-+++ b/package.json
-@@ -15,9 +15,11 @@
-     "demo:build": "tsc --noEmit -p demo && vite build -c demo/vite.config.ts"
-   },
-   "dependencies": {
-+    "@types/three": "0.180.0",
-     "kubai-icons-react": "^0.24.2",
-     "react": "^19.0.0",
--    "react-dom": "^19.0.0"
-+    "react-dom": "^19.0.0",
-+    "three": "0.180.0"
-   },
-   "devDependencies": {
-     "@eslint/js": "^10.0.1",
-diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
-index c1e0b9d..18bed1e 100644
---- a/pnpm-lock.yaml
-+++ b/pnpm-lock.yaml
-@@ -8,6 +8,9 @@ importers:
- 
-   .:
-     dependencies:
-+      '@types/three':
-+        specifier: 0.180.0
-+        version: 0.180.0
-       kubai-icons-react:
-         specifier: ^0.24.2
-         version: 0.24.2(react@19.3.1)
-@@ -17,6 +20,9 @@ importers:
-       react-dom:
-         specifier: ^19.0.0
-         version: 19.3.1(react@19.3.1)
-+      three:
-+        specifier: 0.180.0
-+        version: 0.180.0
-     devDependencies:
-       '@eslint/js':
-         specifier: ^10.0.1
-@@ -146,6 +152,9 @@ packages:
-   '@cacheable/utils@2.5.2':
-     resolution: {integrity: sha512-tg+/fHidqcD3cDa1n3CzrGjCVL9UzxP4UORvMgNtR1qSa3k95v8qkD3JfigHJwkoyec3ewI4pDlSIvWbs709pQ==}
- 
-+  '@dimforge/rapier3d-compat@0.12.0':
-+    resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
-+
-   '@esbuild/aix-ppc64@0.25.12':
-     resolution: {integrity: sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA==}
-     engines: {node: '>=18'}
-@@ -628,6 +637,9 @@ packages:
-     peerDependencies:
-       vite: ^5.2.0 || ^6 || ^7 || ^8
- 
-+  '@tweenjs/tween.js@23.1.3':
-+    resolution: {integrity: sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==}
-+
-   '@types/babel__core@7.20.5':
-     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
- 
-@@ -657,6 +669,15 @@ packages:
-   '@types/react@19.3.3':
-     resolution: {integrity: sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==}
- 
-+  '@types/stats.js@0.17.4':
-+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
-+
-+  '@types/three@0.180.0':
-+    resolution: {integrity: sha512-ykFtgCqNnY0IPvDro7h+9ZeLY+qjgUWv+qEvUt84grhenO60Hqd4hScHE7VTB9nOQ/3QM8lkbNE+4vKjEpUxKg==}
-+
-+  '@types/webxr@0.5.24':
-+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
-+
-   '@types/whatwg-mimetype@3.0.2':
-     resolution: {integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==}
- 
-@@ -735,6 +756,9 @@ packages:
-     peerDependencies:
-       vite: ^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0
- 
-+  '@webgpu/types@0.1.74':
-+    resolution: {integrity: sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==}
-+
-   acorn-jsx@5.3.2:
-     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
-     peerDependencies:
-@@ -888,6 +912,9 @@ packages:
-       picomatch:
-         optional: true
- 
-+  fflate@0.8.4:
-+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
-+
-   file-entry-cache@11.1.7:
-     resolution: {integrity: sha512-aSZGs82wJcgA4Glc/SYnd93U8Odp/p2NhksStVjstLTS4aqKShQ2MKP13iE+yVibPCAhr/kePUSceis7dcSs3A==}
- 
-@@ -1087,6 +1114,9 @@ packages:
-   magic-string@1.4.5:
-     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
- 
-+  meshoptimizer@0.22.0:
-+    resolution: {integrity: sha512-IebiK79sqIy+E4EgOr+CAw+Ke8hAspXKzBd0JdgEmPHiAwmvEj2S4h1rfvo+o/BnfEYd/jAOg5IeeIjzlzSnDg==}
-+
-   minimatch@11.0.19:
-     resolution: {integrity: sha512-k74Kq8GIMPEh/ygepGxIYNv/AMT1lf98ckFRB9HnSAkGdEjyXih2Y+kb/jGLU8myZtadZa2ldDunKROH4rEn6Q==}
-     engines: {node: 20 || >=22}
-@@ -1198,6 +1228,9 @@ packages:
-     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
-     engines: {node: '>=6'}
- 
-+  three@0.180.0:
-+    resolution: {integrity: sha512-o+qycAMZrh+TsE01GqWUxUIKR1AL0S8pq7zDkYOQw8GqfX8b8VoCKYUoHbhiX5j+7hr8XsuHDVU6+gkQJQKg9w==}
-+
-   tinyglobby@0.2.17:
-     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
-     engines: {node: '>=12.0.0'}
-@@ -1443,6 +1476,8 @@ snapshots:
-       hashery: 3.0.6
-       keyv: 5.6.0
- 
-+  '@dimforge/rapier3d-compat@0.12.0': {}
-+
-   '@esbuild/aix-ppc64@0.25.12':
-     optional: true
- 
-@@ -1748,6 +1783,8 @@ snapshots:
-       tailwindcss: 4.3.5
-       vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)
- 
-+  '@tweenjs/tween.js@23.1.3': {}
-+
-   '@types/babel__core@7.20.5':
-     dependencies:
-       '@babel/parser': 7.29.18
-@@ -1785,6 +1822,20 @@ snapshots:
-     dependencies:
-       csstype: 3.2.4
- 
-+  '@types/stats.js@0.17.4': {}
-+
-+  '@types/three@0.180.0':
-+    dependencies:
-+      '@dimforge/rapier3d-compat': 0.12.0
-+      '@tweenjs/tween.js': 23.1.3
-+      '@types/stats.js': 0.17.4
-+      '@types/webxr': 0.5.24
-+      '@webgpu/types': 0.1.74
-+      fflate: 0.8.4
-+      meshoptimizer: 0.22.0
-+
-+  '@types/webxr@0.5.24': {}
-+
-   '@types/whatwg-mimetype@3.0.2': {}
- 
-   '@types/ws@8.18.2':
-@@ -1902,6 +1953,8 @@ snapshots:
-     transitivePeerDependencies:
-       - supports-color
- 
-+  '@webgpu/types@0.1.74': {}
-+
-   acorn-jsx@5.3.2(acorn@8.19.2):
-     dependencies:
-       acorn: 8.19.2
-@@ -2086,6 +2139,8 @@ snapshots:
-     optionalDependencies:
-       picomatch: 4.0.7
- 
-+  fflate@0.8.4: {}
-+
-   file-entry-cache@11.1.7:
-     dependencies:
-       flat-cache: 6.1.25
-@@ -2248,6 +2303,8 @@ snapshots:
-     dependencies:
-       '@jridgewell/sourcemap-codec': 1.6.0
- 
-+  meshoptimizer@0.22.0: {}
-+
-   minimatch@11.0.19:
-     dependencies:
-       '@isaacs/nonrecursive-glob-match': 1.1.9
-@@ -2359,6 +2416,8 @@ snapshots:
- 
-   tapable@2.3.6: {}
- 
-+  three@0.180.0: {}
-+
-   tinyglobby@0.2.17:
-     dependencies:
-       fdir: 6.5.0(picomatch@4.0.7)
 diff --git a/src/App.tsx b/src/App.tsx
-index 69e0931..3630cec 100644
+index 69e0931..32f5fbb 100644
 --- a/src/App.tsx
 +++ b/src/App.tsx
-@@ -1,25 +1,17 @@
+@@ -1,36 +1,25 @@
  import { tr } from "./i18n/index.ts";
 -import { Suspense, lazy, memo, useCallback, useEffect, useState, type ReactNode } from "react";
 -import { keepPageFor } from "./engine/pageUpdate.ts";
@@ -221,9 +29,9 @@ index 69e0931..3630cec 100644
  import { UniFiShell, type TopTabItem, type V5Module } from "./components/v5/UniFiShell";
 -import { AuthGate } from "./components/v5/AuthGate";
  import { CapsuleSeg, OutlineSeg } from "./components/v5/UniFiPrimitives";
- import type { TopologySubTab } from "./components/v5/TopologyV5";
+-import type { TopologySubTab } from "./components/v5/TopologyV5";
  import type { ClientsSubTab } from "./components/v5/ClientsV5";
-@@ -27,10 +19,8 @@ import type { HardwareSubTab } from "./components/v5/HardwareRadioV5";
+ import type { HardwareSubTab } from "./components/v5/HardwareRadioV5";
  import type { ProxySubTab } from "./components/v5/ProxyV5";
  import type { PolicySubTab } from "./components/v5/PolicyV5";
  import type { SpeedMode } from "./components/v5/SpeedV5";
@@ -234,7 +42,7 @@ index 69e0931..3630cec 100644
  import { useTheme } from "./hooks/useTheme";
  import { useRouter, type AppRoute } from "./hooks/useRouter";
  import type { DriveSection } from "./features/drive/DriveView";
-@@ -38,50 +28,22 @@ import type { SettingKey } from "./features/settings/SettingsNavConfig";
+@@ -38,54 +27,23 @@ import type { SettingKey } from "./features/settings/SettingsNavConfig";
  import { telemetryStore, useTelemetryControl } from "./store/telemetryStore";
  import type { ThemePreference } from "./utils/theme";
  
@@ -295,11 +103,16 @@ index 69e0931..3630cec 100644
  
  const MODULE_TABS: Record<V5Module, TopTabItem[]> = {
 -  overview: [{ id: "dashboard", label: tr("网络概览") }],
+-  topology: [
+-    { id: "flow", label: tr("拓扑图") },
+-    { id: "floorplan", label: tr("户型图") },
+-  ],
 +  overview: [{ id: "dashboard", label: tr("家庭概览") }],
-   topology: [
-     { id: "flow", label: tr("拓扑图") },
-     { id: "floorplan", label: tr("户型图") },
-@@ -99,17 +61,18 @@ const MODULE_TABS: Record<V5Module, TopTabItem[]> = {
++  topology: [{ id: "flow", label: tr("拓扑图") }],
+   clients: [
+     { id: "list", label: tr("网络终端") },
+     { id: "bluetooth", label: tr("蓝牙终端") },
+@@ -99,19 +57,24 @@ const MODULE_TABS: Record<V5Module, TopTabItem[]> = {
      { id: "overview", label: tr("全球流向") },
      { id: "policy", label: tr("分流策略") },
      { id: "flows", label: tr("实时连接") },
@@ -322,7 +135,13 @@ index 69e0931..3630cec 100644
 +  settings: [{ id: "main", label: tr("OpenWrt") }],
  };
  
++function openFloorplan() {
++  window.parent.postMessage("netdash:floorplan", location.origin);
++}
++
  const SPEED_MODE_OPTIONS: Array<{ id: SpeedMode; label: string }> = [
+   { id: "wan", label: tr("外网") },
+   { id: "lan", label: tr("内网") },
 @@ -137,7 +100,6 @@ interface ActiveModuleViewProps {
    onSetFlowInitialQuery: (q: string) => void;
    onMobileConsoleNav: (dest: ConsoleDestination) => void;
@@ -339,7 +158,31 @@ index 69e0931..3630cec 100644
  }: ActiveModuleViewProps) {
    const activeModule = route.module;
  
-@@ -212,7 +173,12 @@ const ActiveModuleView = memo(function ActiveModuleView({
+@@ -170,7 +131,7 @@ const ActiveModuleView = memo(function ActiveModuleView({
+           onOpenClients={() => onSelectModule("clients")}
+           onOpenClientDetail={onOpenClient}
+           onOpenTopology={() => onSelectModule("topology", "flow")}
+-          onOpenFloorplan={() => onSelectModule("topology", "floorplan")}
++          onOpenFloorplan={openFloorplan}
+           onOpenHardware={() => onSelectModule("hardware", "ports")}
+           onOpenRadio={() => onSelectModule("hardware", "radio")}
+           onOpenProxy={() => onSelectModule("proxy")}
+@@ -182,13 +143,7 @@ const ActiveModuleView = memo(function ActiveModuleView({
+         />
+       );
+     case "topology":
+-      return (
+-        <TopologyV5
+-          subTab={route.tab as TopologySubTab}
+-          onSubTabChange={(t) => onSelectTab(t)}
+-          onSelectClient={onOpenClient}
+-        />
+-      );
++      return <TopologyV5 onSelectClient={onOpenClient} />;
+     case "clients":
+       return (
+         <ClientsV5
+@@ -212,7 +167,12 @@ const ActiveModuleView = memo(function ActiveModuleView({
              const target = telemetryStore.getSnapshot().clients.find((c) => c.id === id);
              if (!target?.mac) return false;
              const ok = await sendLiveClientAlias(target.mac, alias);
@@ -353,7 +196,7 @@ index 69e0931..3630cec 100644
              return ok;
            }}
            onOpenFlows={(clientQuery?: string) => {
-@@ -248,26 +214,7 @@ const ActiveModuleView = memo(function ActiveModuleView({
+@@ -248,26 +208,7 @@ const ActiveModuleView = memo(function ActiveModuleView({
            subTab={route.tab as ProxySubTab}
            initialFlowQuery={flowInitialQuery}
            onSubTabChange={(t) => onSelectTab(t)}
@@ -381,7 +224,7 @@ index 69e0931..3630cec 100644
          />
        );
      case "policy":
-@@ -289,7 +236,7 @@ const ActiveModuleView = memo(function ActiveModuleView({
+@@ -289,7 +230,7 @@ const ActiveModuleView = memo(function ActiveModuleView({
          />
        );
      case "docker":
@@ -390,7 +233,7 @@ index 69e0931..3630cec 100644
      case "drive":
        return <DriveV5 section={route.tab as DriveSection} onSelectSection={onSelectTab} />;
      case "settings":
-@@ -308,7 +255,6 @@ const ActiveModuleView = memo(function ActiveModuleView({
+@@ -308,7 +249,6 @@ const ActiveModuleView = memo(function ActiveModuleView({
  
  export function App() {
    const compact = useCompactLayout();
@@ -398,7 +241,7 @@ index 69e0931..3630cec 100644
    const { route, routeKey, navigate, selectModule, selectTab, openClient, closeClient, closeSettingsSection, openDevicePolicy, openTimeline } = useRouter();
    const { liveReady, liveOffline, live, pausedForSpeed, freshness } = useTelemetryControl();
    const [flowInitialQuery, setFlowInitialQuery] = useState("");
-@@ -316,27 +262,6 @@ export function App() {
+@@ -316,27 +256,6 @@ export function App() {
    const activeModule = route.module;
    const { themePref, setThemePref, dark, toggleTheme } = useTheme();
  
@@ -426,7 +269,16 @@ index 69e0931..3630cec 100644
    const goToSearchTarget = useCallback(
      (target: SearchTarget) => {
        if (target.kind === "device") {
-@@ -360,28 +285,10 @@ export function App() {
+@@ -350,7 +269,7 @@ export function App() {
+
+   const handleMobileConsoleNav = useCallback(
+     (dest: ConsoleDestination) => {
+-      if (dest === "floorplan") selectModule("topology", "floorplan");
++      if (dest === "floorplan") openFloorplan();
+       else if (dest === "hardware") selectModule("hardware", "ports");
+       else if (dest === "radio") selectModule("hardware", "radio");
+       else if (dest === "policy-zones") selectModule("policy", "zones");
+@@ -360,28 +279,10 @@ export function App() {
      [selectModule],
    );
  
@@ -455,7 +307,7 @@ index 69e0931..3630cec 100644
    const speedMode = (route.module === "speed" ? route.tab : "wan") as SpeedMode;
    const speedModes =
      activeModule === "speed" &&
-@@ -402,23 +309,6 @@ export function App() {
+@@ -402,23 +303,6 @@ export function App() {
        />
      ));
  
@@ -479,7 +331,7 @@ index 69e0931..3630cec 100644
    const liveActive = live && !liveOffline && !pausedForSpeed;
  
    return (
-@@ -429,18 +319,30 @@ export function App() {
+@@ -429,18 +313,29 @@ export function App() {
          onSelectModule={(mod) => selectModule(mod)}
          tabs={MODULE_TABS[activeModule]}
          activeTab={MODULE_TABS[activeModule].length === 1 ? MODULE_TABS[activeModule][0].id : route.tab}
@@ -503,8 +355,7 @@ index 69e0931..3630cec 100644
 -        statusBar={<ControlStatusBar onOpenDevice={handleOpenDeviceByMac} />}
 +        statusBar={["topology", "hardware", "clients", "proxy"].includes(activeModule) && (
 +          <div role="status" className="px-4 py-1 text-[11px] text-[var(--u5-ink-3)]">
-+            {activeModule === "topology" && route.tab === "floorplan" ? "尺寸估算 · 信号为模型推演 · 拖动 AP 在本机保存" :
-+              activeModule === "proxy" ? "当前活跃连接累计，地区取目标 GeoIP，缺失时按出口节点名称推断" :
++            {activeModule === "proxy" ? "当前活跃连接累计，地区取目标 GeoIP，缺失时按出口节点名称推断" :
 +              "频段按小米 AC 接入类型推断，筛选仅统计已匹配且可识别的终端"}
 +          </div>
 +        )}
@@ -514,7 +365,7 @@ index 69e0931..3630cec 100644
            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-2 p-8 text-[length:var(--u5-fs-base)] text-[var(--u5-ink-3)]">
              <StatusPulseDot tone={liveOffline ? "amber" : "green"} pulse={!liveOffline} />
              <span>{liveOffline ? tr("无法连接主路由，正在重试…") : tr("正在读取实时遥测…")}</span>
-@@ -448,13 +350,7 @@ export function App() {
+@@ -448,13 +343,7 @@ export function App() {
          ) : (
            <LiveRefresh.Provider value={liveActive}>
              <ErrorBoundary key={activeModule} resetKey={routeKey}>
@@ -529,7 +380,7 @@ index 69e0931..3630cec 100644
                  <div
                    role="tabpanel"
                    aria-label={MODULE_TABS[activeModule].find((t) => t.id === route.tab)?.label ?? MODULE_TABS[activeModule][0].label}
-@@ -479,7 +375,6 @@ export function App() {
+@@ -479,7 +368,6 @@ export function App() {
                      onSetFlowInitialQuery={setFlowInitialQuery}
                      onMobileConsoleNav={handleMobileConsoleNav}
                      onSpeedRunningChange={handleSpeedRunningChange}
@@ -538,7 +389,7 @@ index 69e0931..3630cec 100644
                  </div>
                </Suspense>
 diff --git a/src/components/GlobalSearch.tsx b/src/components/GlobalSearch.tsx
-index 0dad944..0cc2523 100644
+index 0dad944..b389c95 100644
 --- a/src/components/GlobalSearch.tsx
 +++ b/src/components/GlobalSearch.tsx
 @@ -81,27 +81,28 @@ const page = (
@@ -546,10 +397,11 @@ index 0dad944..0cc2523 100644
  // Pages and settings, named as they appear in the navigation.
  const PAGES: SearchItem[] = [
 -  page("dashboard", tr("网络概览"), { module: "overview" }, tr("network dashboard 概览 首页")),
-+  page("dashboard", tr("家庭概览"), { module: "overview" }, tr("network dashboard 概览 首页")),
-   page("topology", tr("拓扑与户型"), { module: "topology", tab: "flow" }, tr("topology 拓扑 户型图 热力图")),
+-  page("topology", tr("拓扑与户型"), { module: "topology", tab: "flow" }, tr("topology 拓扑 户型图 热力图")),
 -  page("clients", tr("在线终端"), { module: "clients", tab: "list" }, tr("clients 设备 终端")),
 -  page("hardware", tr("端口与硬件"), { module: "hardware", tab: "ports" }, tr("hardware 网口 机箱 风扇 wan 事件 重拨")),
++  page("dashboard", tr("家庭概览"), { module: "overview" }, tr("network dashboard 概览 首页")),
++  page("topology", "网络拓扑", { module: "topology", tab: "flow" }, "topology 网络 拓扑"),
 +  page("clients", tr("网络终端"), { module: "clients", tab: "list" }, tr("clients 设备 终端")),
 +  page("hardware", tr("硬件与射频"), { module: "hardware", tab: "ports" }, tr("hardware 网口 机箱 风扇 wan 事件 重拨")),
    page("radio", tr("射频遥测"), { module: "hardware", tab: "radio" }, tr("wi-fi wifi 信道 蓝牙 中枢 bluetooth")),
@@ -587,10 +439,11 @@ index 0dad944..0cc2523 100644
  
  const QUICK_MODULES: QuickModule[] = [
 -  { id: "page:dashboard", label: tr("网络概览"), icon: IconHome, target: { kind: "page", module: "overview" } },
-+  { id: "page:dashboard", label: tr("家庭概览"), icon: IconHome, target: { kind: "page", module: "overview" } },
-   { id: "page:topology", label: tr("拓扑与户型"), icon: IconTopology, target: { kind: "page", module: "topology", tab: "flow" } },
+-  { id: "page:topology", label: tr("拓扑与户型"), icon: IconTopology, target: { kind: "page", module: "topology", tab: "flow" } },
 -  { id: "page:clients", label: tr("在线终端"), icon: IconLaptop, target: { kind: "page", module: "clients", tab: "list" } },
 -  { id: "page:hardware", label: tr("端口与硬件"), icon: IconCpu, target: { kind: "page", module: "hardware", tab: "ports" } },
++  { id: "page:dashboard", label: tr("家庭概览"), icon: IconHome, target: { kind: "page", module: "overview" } },
++  { id: "page:topology", label: "网络拓扑", icon: IconTopology, target: { kind: "page", module: "topology", tab: "flow" } },
 +  { id: "page:clients", label: tr("网络终端"), icon: IconLaptop, target: { kind: "page", module: "clients", tab: "list" } },
 +  { id: "page:hardware", label: tr("硬件与射频"), icon: IconCpu, target: { kind: "page", module: "hardware", tab: "ports" } },
    { id: "page:radio", label: tr("射频遥测"), icon: IconRadio, target: { kind: "page", module: "hardware", tab: "radio" } },
@@ -625,180 +478,6 @@ index 0dad944..0cc2523 100644
        .map(upgradeHistoryEntry)
        .slice(0, MAX_HISTORY_ITEMS);
    } catch (err) {
-diff --git a/src/components/HomeFloorplan.tsx b/src/components/HomeFloorplan.tsx
-index 8a58fe9..f987407 100644
---- a/src/components/HomeFloorplan.tsx
-+++ b/src/components/HomeFloorplan.tsx
-@@ -12,7 +12,6 @@ import {
-   fetchFloorplanConfig,
-   fetchFloorplanLayout,
-   fetchFloorplanPresence,
--  saveFloorplanPins,
-   type FloorplanPresenceSensor,
-   type FloorplanSurveyRecord,
- } from "../engine/liveAdapter";
-@@ -28,7 +27,6 @@ import {
-   STORAGE_PINS_KEY,
-   STORAGE_SURVEY_CLIENT_KEY,
-   buildSurveyClientOptions,
--  buildWirePinsPayload,
-   clearStoredLayout,
-   computeDefaultPinsForLayout,
-   computeRoomCoverage,
-@@ -50,7 +48,7 @@ import {
-   FloorplanPresencePanel,
-   FloorplanWeakClientsList,
- } from "../features/topology/floorplan/FloorplanLegend";
--import { FloorplanSvgCanvas } from "../features/topology/floorplan/FloorplanSvgCanvas";
-+import { MeshPanel, ThreeFloorplan, wallPins } from "../ThreeFloorplan";
- 
- function FloorplanEmptyState({
-   loading,
-@@ -107,6 +105,7 @@ export function HomeFloorplan({
-   closeSettings?: () => void;
- }) {
-   const live = useContext(LiveRefresh);
-+  const [selected, select] = useState("");
-   const fileInputRef = useRef<HTMLInputElement>(null);
- 
-   const [layoutState, setLayoutState] = useState<{
-@@ -119,7 +118,7 @@ export function HomeFloorplan({
-     return { custom: stored, server: null, loading: !stored, error: null };
-   });
-   const [ui, setUi] = useState<{ heatBand: HeatBand; viewMode: FloorplanViewMode; savedNotice: string | null }>({
--    heatBand: "5g",
-+    heatBand: "off",
-     viewMode: "browse",
-     savedNotice: null,
-   });
-@@ -185,31 +184,25 @@ export function HomeFloorplan({
- 
-   const layout = layoutState.custom ?? layoutState.server;
-   const metrics = useMemo(() => (layout ? computeStageMetrics(layout) : null), [layout]);
--  const primaryApId = getPrimaryApNode(snap.apNodes)?.id;
--  const defaultPins = useMemo(() => (layout ? computeDefaultPinsForLayout(snap.apNodes, layout) : {}), [snap.apNodes, layout]);
-+  // 户型中的点位仅参与覆盖估算，不计入在线设备。
-+  const plannedAps = useMemo(() => {
-+    const pins = layout?.defaultApPins ?? layoutState.server?.defaultApPins;
-+    return Object.keys(pins ?? {}).map(id => ({ id, name: id }));
-+  }, [layout, layoutState.server]);
-+  const apNodes = snap.apNodes.length ? snap.apNodes : plannedAps;
-+  const controllerId = layout?.controllerId ?? layoutState.server?.controllerId;
-+  const primaryApId = controllerId ?? getPrimaryApNode(apNodes)?.id;
-+  const defaultPins = useMemo(() => (layout ? wallPins(layout, computeDefaultPinsForLayout(apNodes, layout)) : {}), [apNodes, layout]);
-   const resolvedPins = useMemo(
--    () => (layout ? resolveApPinsForLayout(snap.apNodes, layout, pinState.local, pinState.remote) : {}),
--    [snap.apNodes, layout, pinState.local, pinState.remote],
-+    () => (layout ? wallPins(layout, resolveApPinsForLayout(apNodes, layout, pinState.local, pinState.remote)) : {}),
-+    [apNodes, layout, pinState.local, pinState.remote],
-   );
--  const apPinsKey = useMemo(() => {
--    if (!layout) return "";
--    return snap.apNodes
--      .flatMap((ap) => {
--        const coord = resolvedPins[ap.id];
--        if (!coord) return [];
--        const txBoost = ap.id === primaryApId ? 2 : 0;
--        return [`${ap.id}\t${coord.x}\t${coord.y}\t${txBoost}`];
--      })
--      .sort()
--      .join("\n");
--  }, [layout, snap.apNodes, resolvedPins, primaryApId]);
--  const apPinList = useMemo<ApNodePin[]>(() => {
--    if (!apPinsKey) return [];
--    return apPinsKey.split("\n").map((row) => {
--      const [id, xStr, yStr, boostStr] = row.split("\t");
--      return { id, x: Number(xStr), y: Number(yStr), txBoost: Number(boostStr) };
--    });
--  }, [apPinsKey]);
-+  // AC 只参加管理拓扑，不参与射频传播、优选 AP 或穿墙计算。
-+  const apPinList = useMemo<ApNodePin[]>(() => apNodes.flatMap(({id}) => {
-+    const pin = resolvedPins[id];
-+    return !pin || id === controllerId ? [] : [{ id, ...pin, txBoost: !controllerId && id === primaryApId ? 2 : 0 }];
-+  }), [apNodes, resolvedPins, controllerId, primaryApId]);
-+  const primaryRadio = controllerId ? undefined : primaryApId;
-   const presenceByRoom = useMemo(() => {
-     const map: Record<string, FloorplanPresenceSensor> = {};
-     for (const s of presence.sensors) {
-@@ -219,12 +212,12 @@ export function HomeFloorplan({
-   }, [presence.sensors]);
- 
-   const field5g = useMemo(
--    () => (layout ? buildCalibratedBandField("5g", apPinList, layout.walls, layout.rooms, rf.surveys, rf.txPower5g, primaryApId, { widthMm: layout.widthMm, heightMm: layout.heightMm }) : null),
--    [layout, apPinList, rf.surveys, rf.txPower5g, primaryApId],
-+    () => (layout ? buildCalibratedBandField("5g", apPinList, layout.walls, layout.rooms, rf.surveys, rf.txPower5g, primaryRadio, { widthMm: layout.widthMm, heightMm: layout.heightMm }) : null),
-+    [layout, apPinList, rf.surveys, rf.txPower5g, primaryRadio],
-   );
-   const field24g = useMemo(
--    () => (layout ? buildCalibratedBandField("2.4g", apPinList, layout.walls, layout.rooms, rf.surveys, rf.txPower24g, primaryApId, { widthMm: layout.widthMm, heightMm: layout.heightMm }) : null),
--    [layout, apPinList, rf.surveys, rf.txPower24g, primaryApId],
-+    () => (layout ? buildCalibratedBandField("2.4g", apPinList, layout.walls, layout.rooms, rf.surveys, rf.txPower24g, primaryRadio, { widthMm: layout.widthMm, heightMm: layout.heightMm }) : null),
-+    [layout, apPinList, rf.surveys, rf.txPower24g, primaryRadio],
-   );
-   const roomCoverage = useMemo(
-     () => (layout && field5g && field24g ? computeRoomCoverage(layout.rooms, field5g, field24g) : []),
-@@ -245,10 +238,12 @@ export function HomeFloorplan({
-   };
- 
-   const persistPins = (next: ApCoordsMap) => {
--    try { localStorage.setItem(STORAGE_PINS_KEY, JSON.stringify(next)); } catch (err) { void err; }
--    void saveFloorplanPins(buildWirePinsPayload(next, snap.apNodes)).then((ok) => {
--      if (ok) showNotice(tr("点位已同步"));
--    });
-+    try {
-+      localStorage.setItem(STORAGE_PINS_KEY, JSON.stringify(next));
-+      showNotice(tr("点位已保存到本机"));
-+    } catch {
-+      showNotice(tr("点位仅本次有效"));
-+    }
-   };
- 
-   const handleLayoutFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-@@ -304,7 +299,7 @@ export function HomeFloorplan({
-     );
-   }
- 
--  const isMoved = snap.apNodes.some((ap) => {
-+  const isMoved = apNodes.some((ap) => {
-     const cur = resolvedPins[ap.id];
-     const def = defaultPins[ap.id];
-     return Boolean(cur && def && (cur.x !== def.x || cur.y !== def.y));
-@@ -368,8 +363,8 @@ export function HomeFloorplan({
-             <div className="ui-panel px-4 py-2 text-[length:var(--u5-fs-xs)] font-medium text-[var(--u5-bad)]">{layoutState.error}</div>
-           )}
-           <div className="grid gap-4 lg:grid-cols-12">
--            <FloorplanSvgCanvas
--              layout={layout} metrics={metrics} ports={snap.ports} apNodes={snap.apNodes} primaryApId={primaryApId}
-+            <ThreeFloorplan clients={snap.clients} mesh={snap.homeops?.mesh} selected={selected} select={select}
-+              layout={layout} metrics={metrics} ports={snap.ports} apNodes={apNodes} primaryApId={primaryApId}
-               pins={resolvedPins} heatBand={ui.heatBand} viewMode={ui.viewMode} field5g={field5g} field24g={field24g}
-               presenceByRoom={presenceByRoom} activeSurveys={activeSurveys} capturingAt={surveyUi.capturingAt} savedNotice={ui.savedNotice}
-               footer={ui.viewMode === "browse" ? <FloorplanLegend /> : undefined}
-@@ -377,7 +372,8 @@ export function HomeFloorplan({
-               onCapturePoint={(pt) => void handleCapturePoint(pt)} onRemoveSurvey={(id, e) => void handleRemoveSurvey(id, e)}
-             />
-             <div className="space-y-4 lg:col-span-5">
--              <FloorplanCoverageMatrix roomCoverage={roomCoverage} calMode={activeCalSummary.mode} calBadgeText={calBadgeText} apNodes={snap.apNodes} />
-+              <MeshPanel clients={snap.clients} onSelectClient={onSelectClient} layout={layout} mesh={snap.homeops?.mesh} selected={selected} select={select} />
-+              <FloorplanCoverageMatrix roomCoverage={roomCoverage} calMode={activeCalSummary.mode} calBadgeText={calBadgeText} apNodes={apNodes} />
-               <FloorplanPresencePanel sensors={presence.sensors} nowSec={presence.nowSec} />
-               <section className="ui-panel overflow-hidden">
-                 <div className="flex items-center justify-between gap-2 px-4 py-3 ui-hairline-b">
-@@ -385,10 +381,12 @@ export function HomeFloorplan({
-                     {tr("弱信号设备")}{" "}<span className="whitespace-nowrap">(&lt;-65 dBm)</span>
-                   </h3>
-                   <span className="shrink-0 whitespace-nowrap u5-mono text-[length:var(--u5-fs-sm)] font-semibold text-[var(--u5-warn)]">
--                    {tr("{0} 台", weakClients.length)}
-+                    {snap.clients.some(c => c.signalDbm != null) ? tr("{0} 台", weakClients.length) : "—"}
-                   </span>
-                 </div>
--                <FloorplanWeakClientsList weakClients={weakClients} onSelectClient={onSelectClient} />
-+                {snap.clients.some(c => c.signalDbm != null)
-+                  ? <FloorplanWeakClientsList weakClients={weakClients} onSelectClient={onSelectClient} />
-+                  : <div className="px-4 py-6 text-center text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-3)]">暂未采集终端信号</div>}
-               </section>
-             </div>
-           </div>
 diff --git a/src/components/IspCarrierLogo.tsx b/src/components/IspCarrierLogo.tsx
 index aa2793c..f5e0baa 100644
 --- a/src/components/IspCarrierLogo.tsx
@@ -1861,10 +1540,18 @@ index 00a152f..659c63d 100644
    );
  }
 diff --git a/src/components/v5/MobileConsoleV6.tsx b/src/components/v5/MobileConsoleV6.tsx
-index fd7e9e7..cb2babd 100644
+index fd7e9e7..d45855b 100644
 --- a/src/components/v5/MobileConsoleV6.tsx
 +++ b/src/components/v5/MobileConsoleV6.tsx
-@@ -137,7 +137,7 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
+@@ -26,6 +26,7 @@ function isAbortError(err: unknown): boolean {
+ }
+
+ const selectConsoleSlice = (s: TelemetryState) => ({
++  canOpenFloorplan: s.snap.homeops?.canOpenFloorplan,
+   ports: s.snap.ports,
+   docker: s.snap.docker,
+   tempC: s.snap.router.tempC,
+@@ -137,7 +138,7 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
    const upPorts = ports.filter((p) => p.status !== "down").length;
    const runningDocker = docker.filter((d) => d.status === "running").length;
    const tempStr = typeof tempC === "number" && tempC > 0 ? `${Math.round(tempC)}°C` : "";
@@ -1873,6 +1560,24 @@ index fd7e9e7..cb2babd 100644
    const storageUsedPct = (() => {
      const dataDrives = storage.filter((d) => !d.mountPoint || d.mountPoint !== "/");
      const total = dataDrives.reduce((s, d) => s + (d.totalGb || 0), 0);
+@@ -161,7 +162,7 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
+     },
+     {
+       dest: "floorplan",
+-      title: tr("户型与信号"),
++      title: "3D 户型图",
+       metric: apNodes.length > 0 ? tr("{0} 个 AP", apNodes.length) : "",
+       tileCls: "bg-[var(--u5-subtle)] text-[var(--u5-ink-2)]",
+       icon: <Wifi size={18} strokeWidth={1.9} variant="line-duo" />,
+@@ -293,7 +294,7 @@ export function MobileConsoleV6({ snap, unreadAlarms, onNavigate }: MobileConsol
+
+         {/* High-Frequency 2x2 Quick Access Grid */}
+         <section className="grid grid-cols-2 gap-3">
+-          {quickTiles.map((tile) => (
++          {quickTiles.filter(tile => tile.dest !== "floorplan" || storeSlice.canOpenFloorplan).map((tile) => (
+             <button
+               key={tile.dest}
+               type="button"
 diff --git a/src/components/v5/OverviewV5.tsx b/src/components/v5/OverviewV5.tsx
 index a0f6995..344389a 100644
 --- a/src/components/v5/OverviewV5.tsx
@@ -3337,10 +3042,10 @@ index 5bfa1b1..4c87816 100644
    );
  }
 diff --git a/src/components/v5/TopologyV5.tsx b/src/components/v5/TopologyV5.tsx
-index 50fadf5..c33a27a 100644
+index 50fadf5..cec1663 100644
 --- a/src/components/v5/TopologyV5.tsx
 +++ b/src/components/v5/TopologyV5.tsx
-@@ -1,6 +1,6 @@
+@@ -1,20 +1,32 @@
  import { tr } from "../../i18n/index.ts";
 -import { useMemo, useState } from "react";
 -import { IconSearch as Search } from "./KubaiIcons";
@@ -3349,8 +3054,8 @@ index 50fadf5..c33a27a 100644
  import type { ClientDevice, NetworkSnapshot } from "../../types/network";
  import { createLiveBaseSnapshot } from "../../engine/liveAdapter";
  import { useCompactLayout } from "../../hooks/useCompactLayout";
-@@ -8,13 +8,28 @@ import { shallowEqual, useTelemetrySlice, type TelemetryState } from "../../stor
- import { HomeFloorplan } from "../HomeFloorplan";
+ import { shallowEqual, useTelemetrySlice, type TelemetryState } from "../../store/telemetryStore";
+-import { HomeFloorplan } from "../HomeFloorplan";
  import { UniFiFlowTopology, type TopologyGroupBy } from "../UniFiFlowTopology";
  import { CapsuleSeg, UniFiCheckbox } from "./UniFiPrimitives";
 +import { DeviceOwnersModal } from "../../features/topology/DeviceOwnersModal";
@@ -3361,15 +3066,14 @@ index 50fadf5..c33a27a 100644
 +} from "../../features/topology/deviceOwners";
 +import { readStored } from "../../features/topology/topologyTypes";
  
- export type TopologySubTab = "flow" | "floorplan";
- 
+-export type TopologySubTab = "flow" | "floorplan";
 +const GROUP_BY_STORAGE_KEY = "hl-topo-groupby";
 +
 +function restoreGroupBy(): TopologyGroupBy {
 +  const saved = readStored(GROUP_BY_STORAGE_KEY);
 +  return saved === "type" || saved === "link" || saved === "person" ? saved : "type";
 +}
-+
+
  const BASE_SNAP = createLiveBaseSnapshot();
  
  const selectTopologySlice = (s: TelemetryState) => ({
@@ -3378,7 +3082,25 @@ index 50fadf5..c33a27a 100644
    apNodes: s.snap.apNodes,
    clients: s.snap.clients,
    flows: s.snap.flows,
-@@ -51,14 +66,54 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
+@@ -25,8 +37,6 @@ const selectTopologySlice = (s: TelemetryState) => ({
+
+ interface TopologyV5Props {
+   snap?: NetworkSnapshot;
+-  subTab: TopologySubTab;
+-  onSubTabChange: (tab: TopologySubTab) => void;
+   onSelectClient: (id: string) => void;
+ }
+
+@@ -43,7 +53,7 @@ function isApInfra(c: ClientDevice): boolean {
+  *   live flowing throughput particles, auto-fit viewport, default hand-pan + trackpad pinch zoom.
+  * - Pairs with the 6.0 UniFi 11 left filter sidebar (grouping toggle, band scope, dual Online/Offline checkboxes, search).
+  */
+-export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectClient }: TopologyV5Props) {
++export function TopologyV5({ snap: snapProp, onSelectClient }: TopologyV5Props) {
+   const storeSlice = useTelemetrySlice(selectTopologySlice, shallowEqual);
+   const snap = useMemo<NetworkSnapshot>(
+     () => snapProp ?? { ...BASE_SNAP, ...storeSlice },
+@@ -51,14 +61,54 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
    );
    const compact = useCompactLayout();
    const [query, setQuery] = useState("");
@@ -3434,7 +3156,7 @@ index 50fadf5..c33a27a 100644
    const counts = useMemo(() => {
      const visible = nonInfraClients.filter((c) => (c.online ? showOnline : showOffline));
      const apCounts: Record<string, number> = {};
-@@ -96,34 +151,111 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
+@@ -96,42 +146,101 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
    const selectedApId = scope.startsWith("ap:") ? scope.slice(3) : null;
    const bandFilter: "all" | "wired" | "5g" | "2.4g" | "iot" = selectedApId ? "all" : (scope as "all" | "wired" | "5g" | "2.4g" | "iot");
    const scopedSnap = useMemo(() => {
@@ -3459,47 +3181,35 @@ index 50fadf5..c33a27a 100644
 +  }, [snap, selectedApId, groupBy, personFilter, owners]);
  
    return (
-     <div className={`flex flex-col ${subTab === "flow" && !compact ? "min-h-0 flex-1 overflow-hidden" : ""}`}>
-       {/* Mobile Mode & Grouping Strip */}
+-    <div className={`flex flex-col ${subTab === "flow" && !compact ? "min-h-0 flex-1 overflow-hidden" : ""}`}>
+-      {/* Mobile Mode & Grouping Strip */}
 -      <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2 md:hidden">
--        <CapsuleSeg
++    <div className={`flex flex-col ${!compact ? "min-h-0 flex-1 overflow-hidden" : ""}`}>
++      <div className="flex flex-col gap-2 px-4 pt-3 pb-2 md:hidden">
+         <CapsuleSeg
 -          value={subTab}
 -          onChange={onSubTabChange}
--          options={[
++          className="w-full [&>button]:flex-1"
++          value={groupBy}
++          onChange={setGroupBy}
+           options={[
 -            { id: "flow", label: tr("拓扑图") },
 -            { id: "floorplan", label: tr("户型图") },
--          ]}
--        />
++            { id: "type", label: tr("按类型") },
++            { id: "link", label: tr("按链路") },
++            { id: "person", label: tr("按人") },
+           ]}
+         />
 -        {subTab === "flow" && (
-+      <div className="flex flex-col gap-2 px-4 pt-3 pb-2 md:hidden">
-+        <div className="flex items-center justify-between gap-2">
-           <CapsuleSeg
+-          <CapsuleSeg
 -            value={groupBy}
 -            onChange={setGroupBy}
-+            className="[&>button]:!px-3"
-+            value={subTab}
-+            onChange={onSubTabChange}
-             options={[
+-            options={[
 -              { id: "type", label: tr("按类型") },
 -              { id: "link", label: tr("按链路") },
-+              { id: "flow", label: tr("拓扑图") },
-+              { id: "floorplan", label: tr("户型图") },
-             ]}
-           />
-+          {subTab === "flow" && (
-+            <CapsuleSeg
-+              className="[&>button]:!px-2.5"
-+              value={groupBy}
-+              onChange={setGroupBy}
-+              options={[
-+                { id: "type", label: tr("按类型") },
-+                { id: "link", label: tr("按链路") },
-+                { id: "person", label: tr("按人") },
-+              ]}
-+            />
-+          )}
-+        </div>
-+        {subTab === "flow" && groupBy === "person" && (
+-            ]}
+-          />
++        {groupBy === "person" && (
 +          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
 +            <button
 +              type="button"
@@ -3563,7 +3273,16 @@ index 50fadf5..c33a27a 100644
          )}
        </div>
  
-@@ -141,25 +273,98 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
+-      {subTab === "floorplan" ? (
+-        <div className="mx-auto w-full max-w-[1440px]">
+-          <HomeFloorplan snap={snap} onSelectClient={onSelectClient} />
+-        </div>
+-      ) : !compact ? (
++      {!compact ? (
+         /* ===================== DESKTOP: 6.0 LEFT SIDEBAR + REAL 3.0/4.0 UNIFI FLOW TOPOLOGY ===================== */
+         <div className="flex min-h-0 flex-1 overflow-hidden bg-[var(--u5-canvas)]">
+           {/* Left Pure-White Filter Sidebar */}
+@@ -141,25 +250,98 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
                <input
                  value={query}
                  onChange={(e) => setQuery(e.target.value)}
@@ -3667,7 +3386,7 @@ index 50fadf5..c33a27a 100644
              {/* Scope Filter */}
              <div className="flex flex-col gap-0.5">
                <div className="px-3 pb-1 text-[length:var(--u5-fs-xs)] font-medium text-[var(--u5-ink-3)]">{tr("接入范围")}</div>
-@@ -240,7 +445,7 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
+@@ -240,7 +422,7 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
          /* ===================== MOBILE TOPOLOGY VIEW ===================== */
          <div className="flex h-[calc(100dvh-132px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[420px] flex-col bg-[var(--u5-canvas)]">
            <UniFiFlowTopology
@@ -3676,7 +3395,7 @@ index 50fadf5..c33a27a 100644
              groupBy={groupBy}
              bandFilter="all"
              query=""
-@@ -248,6 +453,18 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
+@@ -248,6 +430,18 @@ export function TopologyV5({ snap: snapProp, subTab, onSubTabChange, onSelectCli
            />
          </div>
        )}
@@ -8276,7 +7995,7 @@ index 8818bd0..eed3721 100644
            const sa = typeof a.signalDbm === "number" && a.signalDbm < 0 ? a.signalDbm : Number.POSITIVE_INFINITY;
            const sb = typeof b.signalDbm === "number" && b.signalDbm < 0 ? b.signalDbm : Number.POSITIVE_INFINITY;
 diff --git a/src/features/overview/OverviewClientsSection.tsx b/src/features/overview/OverviewClientsSection.tsx
-index 2b3ea53..3e8dda2 100644
+index 2b3ea53..089a2ca 100644
 --- a/src/features/overview/OverviewClientsSection.tsx
 +++ b/src/features/overview/OverviewClientsSection.tsx
 @@ -58,7 +58,7 @@ function middleEllipsis(name: string, maxLen: number): string {
@@ -8335,6 +8054,19 @@ index 2b3ea53..3e8dda2 100644
                <span className={bandStatusCls}>
                  {measuredWifiCount === 0
                    ? tr("暂无信号样本")
+@@ -422,9 +426,9 @@ export function OverviewClientsSection({
+               {tr("无线信号覆盖密度")}{" "}
+               <span className={`ml-1.5 font-normal ${bandStatusCls}`}>{bandStatusText}</span>
+             </span>
+-            <button type="button" onClick={onOpenFloorplan} className="text-[length:var(--u5-fs-sm)] text-[var(--u5-blue)] hover:underline">
+-              {tr("户型图")}
+-            </button>
++            {snap.homeops?.canOpenFloorplan && <button type="button" onClick={onOpenFloorplan} className="text-[length:var(--u5-fs-sm)] text-[var(--u5-blue)] hover:underline">
++              3D 户型图
++            </button>}
+           </div>
+           <WifiSignalRuler dots={signalDots} onSelectClient={onOpenClientDetail} />
+         </div>
 @@ -478,11 +482,11 @@ export function OverviewClientsSection({
                    </td>
                  <td className="u5-mono py-2 text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-2)]">{c.ip}</td>
@@ -8359,7 +8091,7 @@ index 2b3ea53..3e8dda2 100644
                  </div>
                </div>
 diff --git a/src/features/overview/OverviewMobile.tsx b/src/features/overview/OverviewMobile.tsx
-index 2c9e648..17da921 100644
+index 2c9e648..4348de1 100644
 --- a/src/features/overview/OverviewMobile.tsx
 +++ b/src/features/overview/OverviewMobile.tsx
 @@ -84,6 +84,7 @@ export function OverviewMobile({
@@ -8420,7 +8152,7 @@ index 2c9e648..17da921 100644
  
          <VendorLatencyGrid
            pings={pings}
-@@ -230,7 +231,7 @@ export function OverviewMobile({
+@@ -230,14 +231,17 @@ export function OverviewMobile({
            <div className="flex items-baseline gap-2">
              <span className="text-[length:var(--u5-fs-lg)] font-semibold text-[var(--u5-ink)]">{tr("无线覆盖")}</span>
              <span className={`text-[length:var(--u5-fs-sm)] font-medium ${weakWifiCount === 0 ? "text-[var(--u5-ok)]" : "text-[var(--u5-warn)]"}`}>
@@ -8428,9 +8160,12 @@ index 2c9e648..17da921 100644
 +              {!signalDots.length ? tr("暂无信号样本") : weakWifiCount === 0 ? tr("5G 良好") : tr("5G {0} 台弱信号", weakWifiCount)}
              </span>
            </div>
-           <button type="button" onClick={onOpenFloorplan} className="text-[length:var(--u5-fs-base)] font-medium text-[var(--u5-blue)]">
-@@ -238,6 +239,9 @@ export function OverviewMobile({
-           </button>
+-          <button type="button" onClick={onOpenFloorplan} className="text-[length:var(--u5-fs-base)] font-medium text-[var(--u5-blue)]">
+-            {tr("户型图")}
+-          </button>
++          {snap.homeops?.canOpenFloorplan && <button type="button" onClick={onOpenFloorplan} className="text-[length:var(--u5-fs-base)] font-medium text-[var(--u5-blue)]">
++            3D 户型图
++          </button>}
          </div>
  
 +        {stations && <div className="u5-mono flex justify-between text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-2)]">
@@ -13451,320 +13186,6 @@ index 2cf6771..dbe3332 100644
                    count={node.collapsedCount}
                  />
                  {!isSsidNode && (
-diff --git a/src/features/topology/floorplan/FloorplanControls.tsx b/src/features/topology/floorplan/FloorplanControls.tsx
-index f3542b5..adc7e19 100644
---- a/src/features/topology/floorplan/FloorplanControls.tsx
-+++ b/src/features/topology/floorplan/FloorplanControls.tsx
-@@ -56,7 +56,7 @@ export function FloorplanControls({
-           options={[
-             { id: "5g", label: "5G" },
-             { id: "2.4g", label: "2.4G" },
--            { id: "off", label: tr("平面") },
-+            { id: "off", label: tr("连接") },
-           ]}
-         />
-         <div className="flex shrink-0 items-center gap-1.5">
-@@ -93,7 +93,7 @@ export function FloorplanControls({
-               <X size={13} />
-             </button>
-           )}
--          <button type="button" onClick={() => onSwitchViewMode("survey")} className="u5-btn u5-btn-secondary">
-+          <button type="button" disabled title="未接入实时信号采样" className="u5-btn u5-btn-secondary">
-             <Crosshair size={13} />
-             <span>{tr("点测")}</span>
-           </button>
-diff --git a/src/features/topology/floorplan/FloorplanLegend.tsx b/src/features/topology/floorplan/FloorplanLegend.tsx
-index d8a92d0..6011996 100644
---- a/src/features/topology/floorplan/FloorplanLegend.tsx
-+++ b/src/features/topology/floorplan/FloorplanLegend.tsx
-@@ -1,5 +1,6 @@
-+import type { FloorplanAp } from "./floorplanCalc";
- import { tr } from "../../../i18n/index.ts";
--import type { ApRadioNode, ClientDevice } from "../../../types/network";
-+import type { ClientDevice } from "../../../types/network";
- import type { FloorplanPresenceSensor } from "../../../engine/liveAdapter";
- import type { CalibratedSignalSample } from "../../../engine/rfCalibration";
- import { StatusPulseDot } from "../../../components/ui/Primitives";
-@@ -22,12 +23,12 @@ export function FloorplanLegend() {
-     >
-       <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
-         <span className="inline-flex items-center gap-1.5">
--          <span className="h-2 w-3.5 rounded-[1px] bg-[var(--u5-ink)]" />
--          <span>{tr("承重墙")}</span>
-+          <span className="h-2 w-3.5 rounded-[1px] bg-[var(--u5-blue)]" />
-+          <span>{tr("AP 连接")}</span>
-         </span>
-         <span className="inline-flex items-center gap-1.5">
-           <span className="h-2 w-3.5 rounded-[1px] bg-[var(--u5-ink-3)]" />
--          <span>{tr("隔墙")}</span>
-+          <span>{tr("墙体")}</span>
-         </span>
-       </div>
- 
-@@ -66,7 +67,7 @@ export function FloorplanCoverageMatrix({
-   roomCoverage: RoomCoverageItem[];
-   calMode: string;
-   calBadgeText: string;
--  apNodes?: ApRadioNode[];
-+  apNodes?: FloorplanAp[];
- }) {
-   return (
-     <section className="ui-panel overflow-hidden">
-@@ -89,6 +90,7 @@ export function FloorplanCoverageMatrix({
-               <div className="min-w-0">
-                 <div className="flex min-w-0 items-baseline gap-1.5">
-                   <span className="truncate font-semibold text-[var(--u5-ink)]">{room.name}</span>
-+                  {room.referenceGrade && <span className="text-[var(--u5-ink-3)]">原图 · {room.referenceGrade}</span>}
-                   {room.area && <span className="shrink-0 u5-mono text-[var(--u5-ink-3)]">{room.area}</span>}
-                   {surveyCnt5 > 0 && (
-                     <span className="u5-badge bg-[var(--u5-ok-soft)] text-[var(--u5-ok)]">
-@@ -140,6 +142,7 @@ export function FloorplanCoverageMatrix({
-                           </span>
-                         )}
-                       </div>
-+                      {room.referenceGrade && <span className="text-[var(--u5-ink-3)]">原图 · {room.referenceGrade}</span>}
-                       {room.area && (
-                         <span className="u5-mono text-[length:var(--u5-fs-sm)] text-[var(--u5-ink-3)] lg:max-xl:text-[length:var(--u5-fs-xs)]">
-                           {room.area}
-diff --git a/src/features/topology/floorplan/FloorplanSvgCanvas.tsx b/src/features/topology/floorplan/FloorplanSvgCanvas.tsx
-index 7035283..4707044 100644
---- a/src/features/topology/floorplan/FloorplanSvgCanvas.tsx
-+++ b/src/features/topology/floorplan/FloorplanSvgCanvas.tsx
-@@ -1,6 +1,7 @@
-+import type { FloorplanAp } from "./floorplanCalc";
- import { tr } from "../../../i18n/index.ts";
- import React, { useEffect, useMemo, useRef, useState } from "react";
--import type { ApRadioNode, EthernetPort } from "../../../types/network";
-+import type { EthernetPort } from "../../../types/network";
- import type { FloorplanPresenceSensor, FloorplanSurveyRecord } from "../../../engine/liveAdapter";
- import {
-   computeDownlinkOffsetDb,
-@@ -220,6 +221,7 @@ function FloorplanWallsLayer({
- }
- 
- export function FloorplanSvgCanvas({
-+  onSelectAp,
-   layout,
-   metrics,
-   ports,
-@@ -243,7 +245,8 @@ export function FloorplanSvgCanvas({
-   layout: FloorplanLayoutConfig;
-   metrics: FloorplanStageMetrics;
-   ports: EthernetPort[];
--  apNodes: ApRadioNode[];
-+  apNodes: FloorplanAp[];
-+  onSelectAp?: (id:string) => void;
-   primaryApId?: string;
-   pins: ApCoordsMap;
-   heatBand: HeatBand;
-@@ -392,10 +395,21 @@ export function FloorplanSvgCanvas({
-             if (!draggingApId) setProbe(null);
-           }}
-           style={{ aspectRatio: `${metrics.vbW} / ${metrics.vbH}` }}
--          className={`relative w-full max-w-[530px] select-none touch-pan-y ${viewMode === "survey" ? "cursor-crosshair" : ""}`}
-+          className={`relative w-full max-w-[760px] select-none touch-pan-y ${viewMode === "survey" ? "cursor-crosshair" : ""}`}
-         >
-           <FloorplanRoomsLayer layout={layout} metrics={metrics} presenceByRoom={presenceByRoom} />
-           <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
-+          {layout.links?.length ? (
-+            <svg viewBox={`0 0 ${metrics.vbW} ${metrics.vbH}`} aria-label="AP 连接示意"
-+              className="pointer-events-none absolute inset-0 h-full w-full" fill="none"
-+              stroke="var(--u5-blue)" strokeWidth="1.7" strokeDasharray="8 3" strokeOpacity="0.72">
-+              {layout.links.map(({ source, target, viaY }) => {
-+                const a = pins[source], b = pins[target];
-+                if (!a || !b) return null;
-+                return <path key={source + "-" + target} d={`M ${mmX(a.x, metrics)} ${mmY(a.y, metrics)} V ${mmY(viaY, metrics)} H ${mmX(b.x, metrics)} V ${mmY(b.y, metrics)}`} />;
-+              })}
-+            </svg>
-+          ) : null}
-           <FloorplanWallsLayer layout={layout} metrics={metrics} presenceByRoom={presenceByRoom} compact={compact} />
- 
-           {viewMode === "survey" &&
-@@ -471,9 +485,9 @@ export function FloorplanSvgCanvas({
-             const pctX = (mmX(coord.x, metrics) / metrics.vbW) * 100;
-             const pctY = (mmY(coord.y, metrics) / metrics.vbH) * 100;
-             const badgeAlignCls =
--              pctX > 66
-+              compact && isPrimary ? "right-1/2" : pctX > 66
-                 ? "right-1 translate-x-0"
--                : pctX < 34
-+                : pctX < 14
-                   ? "left-1 translate-x-0"
-                   : "left-1/2 -translate-x-1/2";
-             const badgePosCls = (compact ? pctY > 76 : pctY > 82)
-@@ -482,6 +496,8 @@ export function FloorplanSvgCanvas({
-             return (
-               <button
-                 key={ap.id}
-+                aria-label={ap.name}
-+                onClick={() => onSelectAp?.(ap.id)}
-                 type="button"
-                 title={tr("拖动微调 {0} 位置", fullLabel)}
-                 onPointerDown={(e) => {
-@@ -496,7 +512,7 @@ export function FloorplanSvgCanvas({
-                 }}
-                 className="group absolute flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 touch-none cursor-grab items-center justify-center active:cursor-grabbing"
-               >
--                <span className="flex items-center justify-center transition-transform group-hover:scale-110">
-+                <span className="flex items-center justify-center transition-transform max-sm:scale-[0.78] sm:group-hover:scale-110">
-                   <HardwareGlyph kind={isPrimary ? "ap" : "mesh"} size="sm" />
-                 </span>
-                 <span
-@@ -505,7 +521,7 @@ export function FloorplanSvgCanvas({
-                   }`}
-                 >
-                   <span className="truncate">{label}</span>
--                  <StatusPulseDot tone={ap.online ? "green" : "muted"} size="xs" />
-+                  {ap.online != null && <StatusPulseDot tone={ap.online ? "green" : "muted"} size="xs" />}
-                 </span>
-               </button>
-             );
-diff --git a/src/features/topology/floorplan/floorplanCalc.ts b/src/features/topology/floorplan/floorplanCalc.ts
-index 95a02d0..b495561 100644
---- a/src/features/topology/floorplan/floorplanCalc.ts
-+++ b/src/features/topology/floorplan/floorplanCalc.ts
-@@ -1,8 +1,15 @@
- import { tr } from "../../../i18n/index.ts";
--import type { ApRadioNode, ClientDevice } from "../../../types/network";
-+import type { ClientDevice } from "../../../types/network";
- import type { ApCoordsMap, ApPinCoord, CalibratedBandField, WallKind, WallSeg } from "../../../engine/rfCalibration";
- import { classifyWifiRssi, wifiSignalLabel, wifiSignalTextClass } from "../../../lib/signalTone.ts";
- 
-+export interface FloorplanAp {
-+  id: string;
-+  name: string;
-+  backhaul?: string;
-+  online?: boolean;
-+}
-+
- export const PAD_X = 22;
- export const PAD_Y = 22;
- 
-@@ -14,6 +21,7 @@ export interface RoomDef {
-   id: string;
-   name: string;
-   area?: string;
-+  referenceGrade?: string;
-   poly: Array<[number, number]>;
-   labelPos: [number, number];
-   probePos: [number, number];
-@@ -31,6 +39,10 @@ export interface FloorplanLayoutConfig {
-   walls: WallSeg[];
-   defaultApPins?: ApCoordsMap;
-   gatewayPin?: ApPinCoord;
-+  apAddresses?: Record<string, string>;
-+  controllerId?: string;
-+  doors?: Omit<WallSeg, "kind">[];
-+  links?: { source: string; target: string; viaY: number; viaX?: number }[];
- }
- 
- export interface FloorplanStageMetrics {
-@@ -44,8 +56,7 @@ export interface FloorplanStageMetrics {
- }
- 
- export const STORAGE_LAYOUT_KEY = "hl-home-fp-layout-v1";
--export const STORAGE_PINS_KEY = "hl-home-fp-pins-v5";
--const LEGACY_STORAGE_PINS_KEY = "hl-home-real-fp-pins-v4";
-+export const STORAGE_PINS_KEY = "netdash-v2-floorplan-pins-v1";
- export const STORAGE_SURVEY_CLIENT_KEY = "hl-home-fp-survey-client-v1";
- 
- const VALID_WALL_KINDS = new Set<WallKind>(["load-bearing", "exterior", "partition", "glass"]);
-@@ -111,6 +122,7 @@ export function parseFloorplanLayout(raw: unknown): FloorplanLayoutConfig | null
-     rooms.push({
-       id: item.id,
-       name: item.name,
-+      referenceGrade: typeof item.referenceGrade === "string" ? item.referenceGrade : undefined,
-       area: typeof item.area === "string" && item.area.trim() ? item.area : undefined,
-       poly: item.poly.map(([x, y]) => [x, y]),
-       labelPos: [item.labelPos[0], item.labelPos[1]],
-@@ -150,6 +162,22 @@ export function parseFloorplanLayout(raw: unknown): FloorplanLayoutConfig | null
-     widthMm,
-     heightMm,
-     outline,
-+    controllerId: typeof raw.controllerId === "string" ? raw.controllerId : undefined,
-+    doors: Array.isArray(raw.doors) ? raw.doors.flatMap(door => {
-+      if (!isPlainObject(door)) return [];
-+      const {x1,y1,x2,y2} = door;
-+      if (typeof x1 !== "number" || typeof y1 !== "number" || typeof x2 !== "number" || typeof y2 !== "number"
-+          || ![x1,y1,x2,y2].every(Number.isFinite)) return [];
-+      return [{x1,y1,x2,y2}];
-+    }) : [],
-+    apAddresses: isPlainObject(raw.apAddresses)
-+      ? Object.fromEntries(Object.entries(raw.apAddresses).filter((kv): kv is [string,string] => typeof kv[1] === "string")) : {},
-+    links: Array.isArray(raw.links) ? raw.links.flatMap(link => {
-+      if (!isPlainObject(link) || typeof link.source !== "string" || typeof link.target !== "string"
-+          || typeof link.viaY !== "number" || !Number.isFinite(link.viaY)) return [];
-+      return [{ source: link.source, target: link.target, viaY: link.viaY,
-+        viaX: typeof link.viaX === "number" && Number.isFinite(link.viaX) ? link.viaX : undefined }];
-+    }) : [],
-     rooms,
-     walls,
-     defaultApPins: Object.keys(parsedDefaultPins).length > 0 ? parsedDefaultPins : undefined,
-@@ -238,7 +266,7 @@ export function toStageMm(
- 
- export function loadPinsMap(): ApCoordsMap {
-   try {
--    const raw = localStorage.getItem(STORAGE_PINS_KEY) || localStorage.getItem(LEGACY_STORAGE_PINS_KEY);
-+    const raw = localStorage.getItem(STORAGE_PINS_KEY);
-     if (!raw) return {};
-     return parsePinsRecord(JSON.parse(raw));
-   } catch (err) {
-@@ -273,7 +301,7 @@ function fallbackPinForIndex(idx: number, total: number, layout: FloorplanLayout
-   return clampPinToLayout({ x: layout.widthMm * frac, y: layout.heightMm * 0.5 }, layout);
- }
- 
--export function computeDefaultPinsForLayout(apNodes: ApRadioNode[], layout: FloorplanLayoutConfig): ApCoordsMap {
-+export function computeDefaultPinsForLayout(apNodes: FloorplanAp[], layout: FloorplanLayoutConfig): ApCoordsMap {
-   const out: ApCoordsMap = {};
-   const defaults = layout.defaultApPins;
-   apNodes.forEach((ap, idx) => {
-@@ -294,7 +322,7 @@ export function computeDefaultPinsForLayout(apNodes: ApRadioNode[], layout: Floo
- }
- 
- export function resolveApPinsForLayout(
--  apNodes: ApRadioNode[],
-+  apNodes: FloorplanAp[],
-   layout: FloorplanLayoutConfig,
-   localPins: ApCoordsMap,
-   remotePins?: ApCoordsMap | null,
-@@ -316,7 +344,7 @@ export function resolveApPinsForLayout(
-   return out;
- }
- 
--export function buildWirePinsPayload(pins: ApCoordsMap, apNodes: ApRadioNode[]): ApCoordsMap {
-+export function buildWirePinsPayload(pins: ApCoordsMap, apNodes: FloorplanAp[]): ApCoordsMap {
-   const payload: ApCoordsMap = {};
-   apNodes.forEach((ap, idx) => {
-     const coord = pins[ap.id];
-@@ -330,15 +358,15 @@ export function buildWirePinsPayload(pins: ApCoordsMap, apNodes: ApRadioNode[]):
-   return payload;
- }
- 
--export function getPrimaryApNode(apNodes: ApRadioNode[]): ApRadioNode | undefined {
--  return apNodes.find((a) => !/无线|wireless|mesh/i.test(a.backhaul)) ?? apNodes[0];
-+export function getPrimaryApNode(apNodes: FloorplanAp[]): FloorplanAp | undefined {
-+  return apNodes.find((a) => !/无线|wireless|mesh/i.test(a.backhaul ?? "")) ?? apNodes[0];
- }
- 
--export function formatApLabel(ap?: ApRadioNode): string {
-+export function formatApLabel(ap?: FloorplanAp): string {
-   return ap?.name?.trim() || "—";
- }
- 
--export function formatCompactApLabel(ap?: ApRadioNode): string {
-+export function formatCompactApLabel(ap?: FloorplanAp): string {
-   const raw = ap?.name?.trim();
-   if (!raw) return "—";
-   if (raw.length <= 8) return raw;
-@@ -351,7 +379,7 @@ export function formatCompactApLabel(ap?: ApRadioNode): string {
-   return candidate.length > 9 ? `${candidate.slice(0, 8)}…` : candidate;
- }
- 
--export function resolveApLabelById(apId: string, apNodes?: ApRadioNode[]): string {
-+export function resolveApLabelById(apId: string, apNodes?: FloorplanAp[]): string {
-   if (!apId || !apNodes || apNodes.length === 0) return "—";
-   const found = apNodes.find((a) => a.id === apId);
-   return found?.name?.trim() || "—";
 diff --git a/src/features/topology/topologyBuilders.ts b/src/features/topology/topologyBuilders.ts
 index 1d0d914..c0cc232 100644
 --- a/src/features/topology/topologyBuilders.ts
@@ -13989,10 +13410,27 @@ index 2b77234..05a5583 100644
    return { livingGroups, wiredDirect, bedroomClients: [] as ClientDevice[] };
  }
 diff --git a/src/hooks/useRouter.ts b/src/hooks/useRouter.ts
-index df466a3..39d169c 100644
+index df466a3..eff0e40 100644
 --- a/src/hooks/useRouter.ts
 +++ b/src/hooks/useRouter.ts
-@@ -65,9 +65,9 @@ const VALID_TABS: Record<V5Module, readonly string[]> = {
+@@ -7,7 +7,6 @@
+ import { useCallback, useEffect, useRef, useState } from "react";
+ import { safeLocalGet, safeLocalSet, safeSessionGet, safeSessionSet } from "../lib/storage";
+ import type { V5Module } from "../components/v5/UniFiShell";
+-import type { TopologySubTab } from "../components/v5/TopologyV5";
+ import type { ClientsSubTab } from "../components/v5/ClientsV5";
+ import type { HardwareSubTab } from "../components/v5/HardwareRadioV5";
+ import type { ProxySubTab } from "../components/v5/ProxyV5";
+@@ -56,7 +55,7 @@ const DEFAULT_TABS: Record<V5Module, string> = {
+
+ const VALID_TABS: Record<V5Module, readonly string[]> = {
+   overview: ["dashboard"],
+-  topology: ["flow", "floorplan"] satisfies readonly TopologySubTab[],
++  topology: ["flow"],
+   clients: ["list", "bluetooth"] satisfies readonly ClientsSubTab[],
+   hardware: ["ports", "radio"] satisfies readonly HardwareSubTab[],
+   timeline: ["main"],
+@@ -65,9 +64,9 @@ const VALID_TABS: Record<V5Module, readonly string[]> = {
    console: ["main"],
    speed: ["wan", "lan", "proxy"] satisfies readonly SpeedMode[],
    docker: ["main"],
@@ -14004,7 +13442,7 @@ index df466a3..39d169c 100644
  };
  
  const ROUTE_STORAGE_KEY = "hl-route-v6";
-@@ -84,7 +84,7 @@ export function parseRouteFromUrl(pathname: string, search: string, hash: string
+@@ -84,7 +83,7 @@ export function parseRouteFromUrl(pathname: string, search: string, hash: string
    const policyMac = (params.get("mac") || "").toUpperCase();
    const rawTab = params.get("tab") || params.get("mode");
  
@@ -14013,7 +13451,7 @@ index df466a3..39d169c 100644
      return { module: "clients", tab: "list", clientId, policyMac: "" };
    }
  
-@@ -127,9 +127,13 @@ export function buildRouteUrl(route: AppRoute): string {
+@@ -127,9 +126,13 @@ export function buildRouteUrl(route: AppRoute): string {
    if ((route.module === "policy" || route.module === "timeline") && route.policyMac) {
      params.set("mac", route.policyMac);
    }
@@ -14029,7 +13467,7 @@ index df466a3..39d169c 100644
  }
  
  function readSavedRoute(): AppRoute {
-@@ -160,7 +164,7 @@ export function resolveInitialRoute(): AppRoute {
+@@ -160,7 +163,7 @@ export function resolveInitialRoute(): AppRoute {
    if (typeof window === "undefined") {
      return { module: "overview", tab: DEFAULT_TABS.overview, clientId: null, policyMac: "" };
    }
@@ -14038,7 +13476,7 @@ index df466a3..39d169c 100644
    return fromUrl ?? readSavedRoute();
  }
  
-@@ -199,7 +203,7 @@ export function useRouter() {
+@@ -199,7 +202,7 @@ export function useRouter() {
      const initial = routeRef.current;
      saveRoute(initial);
      try {
@@ -14047,7 +13485,7 @@ index df466a3..39d169c 100644
      } catch (err) {
        console.warn("[router] history.replaceState unavailable:", err);
      }
-@@ -208,7 +212,7 @@ export function useRouter() {
+@@ -208,7 +211,7 @@ export function useRouter() {
        const stateRoute =
          e.state && typeof e.state === "object" && (e.state as { hlRoute?: AppRoute }).hlRoute
            ? (e.state as { hlRoute: AppRoute }).hlRoute
@@ -14056,7 +13494,7 @@ index df466a3..39d169c 100644
                module: "overview" as V5Module,
                tab: DEFAULT_TABS.overview,
                clientId: null,
-@@ -226,8 +230,20 @@ export function useRouter() {
+@@ -226,8 +229,20 @@ export function useRouter() {
          setRoute(normalized);
        }
      };
@@ -14079,7 +13517,7 @@ index df466a3..39d169c 100644
    }, []);
  
    // Per-route scroll restoration (resets dock baseline cleanly)
-@@ -264,7 +280,8 @@ export function useRouter() {
+@@ -264,7 +279,8 @@ export function useRouter() {
        opts: { replace?: boolean } = {},
      ) => {
        const prev = routeRef.current;
@@ -14089,7 +13527,7 @@ index df466a3..39d169c 100644
        const tab =
          next.tab !== undefined
            ? normalizeTab(mod, next.tab)
-@@ -279,6 +296,12 @@ export function useRouter() {
+@@ -279,6 +295,12 @@ export function useRouter() {
        };
        if (routesEqual(prev, target)) return;
  
@@ -14102,7 +13540,7 @@ index df466a3..39d169c 100644
        routeRef.current = target;
        saveRoute(target);
        setRoute(target);
-@@ -287,10 +310,10 @@ export function useRouter() {
+@@ -287,10 +309,10 @@ export function useRouter() {
          try {
            const href = buildRouteUrl(target);
            if (opts.replace) {
@@ -14115,7 +13553,7 @@ index df466a3..39d169c 100644
            }
          } catch (err) {
            console.warn("[router] history update unavailable:", err);
-@@ -324,7 +347,7 @@ export function useRouter() {
+@@ -324,7 +346,7 @@ export function useRouter() {
    const closeClient = useCallback(() => {
      if (depthRef.current > 0 && typeof window !== "undefined") {
        depthRef.current -= 1;
@@ -14124,7 +13562,7 @@ index df466a3..39d169c 100644
        return;
      }
      navigate({ module: "clients", tab: "list", clientId: null }, { replace: true });
-@@ -332,8 +355,8 @@ export function useRouter() {
+@@ -332,8 +354,8 @@ export function useRouter() {
  
    /** Back to the phone index: step back when we came from it, so the browser's Back does not reopen the section. */
    const closeSettingsSection = useCallback(() => {
@@ -14213,7 +13651,7 @@ index 67c480c..32537b7 100644
    height: 34px;
    border-radius: 8px;
 diff --git a/src/types/network.ts b/src/types/network.ts
-index 8e6f6d7..704d69f 100644
+index 8e6f6d7..dbc4421 100644
 --- a/src/types/network.ts
 +++ b/src/types/network.ts
 @@ -122,6 +122,9 @@ export interface ClientDevice {
@@ -14226,13 +13664,14 @@ index 8e6f6d7..704d69f 100644
  }
  
  export interface ApRadioNode {
-@@ -426,6 +429,16 @@ export interface ActiveAppsSummary {
+@@ -426,6 +429,17 @@ export interface ActiveAppsSummary {
  export type SnapshotFreshness = "connecting" | "live" | "paused" | "stale";
  
  export interface NetworkSnapshot {
 +  homeops?: {
 +    mesh?: import("../telemetry").MeshSnapshot | null;
 +    canEdit?: boolean;
++    canOpenFloorplan?: boolean;
 +    deviceOwners?: import("../telemetry").DeviceOwnersSnapshot;
 +    current?: import("../engine/api/telemetryApi").LiveTrafficAnalyticsResponse; periods?: Record<string, import("../engine/api/telemetryApi").LiveTrafficAnalyticsResponse>;
 +    unavailable?: boolean;
@@ -14243,7 +13682,7 @@ index 8e6f6d7..704d69f 100644
    freshness: SnapshotFreshness;
    flowsFreshness?: "live" | "stale";
    activeApps?: ActiveAppsSummary;
-@@ -473,7 +486,7 @@ export interface NetworkSnapshot {
+@@ -473,7 +487,7 @@ export interface NetworkSnapshot {
      ispName: string;
      ispDisplay?: string;
      ispAsn?: string;
@@ -14252,7 +13691,7 @@ index 8e6f6d7..704d69f 100644
      ispPeakMbps: number;
      publicState: string;
    };
-@@ -506,7 +519,7 @@ export interface NetworkSnapshot {
+@@ -506,7 +520,7 @@ export interface NetworkSnapshot {
      hwOffloadDisabled: boolean;
    };
    dns: {
@@ -14261,7 +13700,7 @@ index 8e6f6d7..704d69f 100644
      upstreamCn: string;
      upstreamGlobal: string;
      cacheHitPct: number;
-@@ -539,6 +552,8 @@ export interface NetworkSnapshot {
+@@ -539,6 +553,8 @@ export interface NetworkSnapshot {
      recentEvents: BlockedAdEvent[];
    };
    tailscale: {

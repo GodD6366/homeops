@@ -12,7 +12,6 @@ cd "$work"
 git fetch -q --depth=1 https://github.com/imetn/homelab-os.git "$rev"
 git checkout -q FETCH_HEAD
 git apply "$source_dir/homeops.patch"
-git apply "$source_dir/private-floorplan.patch"
 pnpm install --frozen-lockfile --ignore-scripts
 mkdir -p src/brands
 cp -R "$source_dir/brands/." src/brands/
@@ -20,8 +19,6 @@ cp -R "$source_dir/overlay/." src/
 cp "$root/src/app/components/ConsoleLoading.tsx" "$root/src/app/components/console-loading.module.css" src/components/
 node "$source_dir/sync-styles.mjs"
 cp "$source_dir/entry.tsx.in" src/homeops.tsx
-cp "$source_dir/floorplan.tsx.in" src/ThreeFloorplan.tsx
-cp "$source_dir/xiaomi-model.tsx.in" src/XiaomiModel.tsx
 cp "$source_dir/proxy.ts.in" src/homeopsProxy.ts
 cp "$root/src/app/netdash/v2/telemetry.ts" src/telemetry.ts
 cp "$root/src/app/netdash/v2/infra-overview.ts" src/infra-overview.ts

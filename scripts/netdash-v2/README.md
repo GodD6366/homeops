@@ -43,27 +43,15 @@
 - 策略总表合并区域转发、访问规则、端口映射与设备限制。页面打开或手动刷新时读取，两个来源独立报错。
 - 设备管控复用 `/api/netdash/device-limits` 和 `homeops.upload`，只限制直连 WAN 转发，不含 Nikki 代理流量。
 
-## 私有户型配置
+## 3D 户型图
 
-户型页位于 `/admin/netdash/v2/topology?tab=floorplan`。仅 OWNER 会话可导入、读取或删除。布局和 AP 点位加密存入 `app_configs`，随数据库备份。旧版的私有 JSON 可由管理员在该页手动导入（最大 1 MiB）。请勿把原文件放入 public、Git 或镜像。旧版浏览器已有的副本不会自动导入或清除。
-
-布局沿用 HomeLab OS 的 version 1 格式，坐标单位为毫米。尺寸未经现场测量时，房间信号和热力图仅供参考。
-
-- `defaultApPins` 保存所有设备坐标，`controllerId` 标记无射频的 AC，计算两个频段时过滤该节点。
-- `apAddresses` 按点位名映射管理 IP。地址发生变化时同步调整该映射。Mesh 表的连接数来自原厂拓扑页的 onlines 字段，包含主节点报告的连接数。
-- `walls` 以分段墙体留出门洞，`doors` 表示门槛和开启示意，`links` 用 source、target、viaY 及可选 viaX 表示连接示意。后两项不参与穿墙损耗计算。
-- `rooms[].referenceGrade` 仅展示参考图上的等级。拖动节点后同步到数据库，复位还原导入时的默认点位。
+家庭概览的「3D 户型图」打开宿主的 `/admin/smart-home/floorplan?layers=network`。入口随智能家居模块显示。网络拓扑只负责终端聚合，户型与网络图层共用同一个场景。
 
 ## Mesh 设备明细
 
 在系统参数的网络监控中使用 `NETDASH_MESH_URL` 指定小米 AC 的局域网源地址。服务端只为管理员会话读取 `topo_graph`，缓存 10 秒，不切换 OpenWrt 主路由数据源。
 
 使用 `NETDASH_MESH_PASSWORD` 指定 AC 独立密码，或在两者使用相同管理密码时设置 `NETDASH_MESH_USE_XIAOMI_PASSWORD` 以复用已有小米路由密码。未配置时仅显示拓扑汇总。终端明细来自登录后的 `devicelist`，按 parent 匹配 AP 的 MAC，再按终端 MAC 匹配 OpenWrt 别名和速率。拓扑总数与在线明细来自两个接口，可能不一致。
-
-点击节点或列表行查看终端，支持按名称、IP 和 MAC 筛选。蓝色代表上行，绿色代表下行。粒子密度按匹配到的终端速率变化。选择连接视图显示网络流向，5G 和 2.4G 视图叠加覆盖估算。
-
-带有 `controllerId` 的户型使用有线组网的 AC 和面板 AP 示意模型。安装点投影到最近的连续实墙，避开门洞和玻璃。墙两侧按点位所在侧定向，AC 网口朝下。贴墙点位用于射频估算，画面单独放大机身方便点击，机身高度和指示灯仅作示意。设备详情支持拖动模型和切换接口视角。
-
 
 ## 终端频段
 

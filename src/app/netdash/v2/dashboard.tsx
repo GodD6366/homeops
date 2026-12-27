@@ -270,7 +270,7 @@ export default function Dashboard({ apAddresses, canOpenFloorplan, isOwner }: Da
       {policyUnavailable ? <p className="p-5">安全与策略需要管理员会话和 OpenWrt 数据源。</p>
         : <div className="relative min-h-0 flex-1">
           <iframe key={frameAttempt} ref={attachFrame} title={title} className="block h-full w-full border-0"
-            inert={!mounted || waitingForData} src="/netdash-v2/index.html?v=12" onLoad={() => setFrameVersion(value => value + 1)} />
+            inert={!mounted || waitingForData} src="/netdash-v2/index.html?v=13" onLoad={() => setFrameVersion(value => value + 1)} />
           {(!mounted || waitingForData) && <DashboardLoading key={waitingForData ? 'data-' + dataAttempt : 'frame-' + frameAttempt}
             title={title} waitingForData={waitingForData} error={waitingForData ? error : ''} retry={retry} />}
         </div>}
