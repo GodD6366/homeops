@@ -24,6 +24,7 @@ import { WalkView } from '@/app/admin/smart-home/floorplan/walk-view';
 import { useSmartHome } from '@/app/admin/smart-home/use-smart-home';
 import { fmt, value } from '@/app/admin/smart-home/view';
 import AdminConsoleShell from '@/app/components/AdminConsoleShell';
+import { useTheme } from '@/app/components/ThemeProvider';
 import { useBoardFullscreen } from '@/app/netdash/use-board-fullscreen';
 import { CHANNELS, controlId, isAvailable } from '@/app/utils/scene-controls';
 
@@ -191,10 +192,8 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
   const [route, setRoute] = useState('');
   const [zone, setZone] = useState(() => plan.zones.findIndex(z => z.name === initialZone));
   const [top, setTop] = useState(false);
-  const [normalDay, setNormalDay] = useState(staticView);
-  const [walkDay, setWalkDay] = useState(true);
+  const day = useTheme().resolved === 'light';
   const walking = useSearchParams().get('walk') === '1';
-  const day = walking ? walkDay : normalDay;
   const [savedLayers, setLayers] = useState(initialLayers);
   const layers = useMemo(() => walking ? { ...DEFAULT_LAYERS, hidePins: true, ceiling: true,
     effects: savedLayers.effects } : savedLayers, [walking, savedLayers]);
@@ -346,7 +345,7 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
         </div>
         {walking ? stage && <WalkView stage={stage} plan={plan} exit={() => changeWalk(false)}
           devices={all} isStale={isStale} refresh={refresh} inspect={choose}
-          paused={!!selected} readOnly={readOnly} day={day} toggleDay={() => setWalkDay(!day)} full={full} toggleFull={toggleFull}/> : <>
+          paused={!!selected} readOnly={readOnly} full={full} toggleFull={toggleFull}/> : <>
           <RoomPicker plan={plan} activeZone={activeZone} expanded={menu === 'rooms'} toggle={() => open('rooms')} jump={jump}/>
           <LayerPicker layers={layers} expanded={menu === 'layers'} toggle={() => open('layers')}
             overhead={overhead} toggleOverhead={() => {
@@ -356,7 +355,7 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
             }}
             hasNetwork={hasNetwork} hasSurvey={!!plan.survey} change={changeLayers}/>
           <DrawingKey token={guestToken} plan={scopedPlan} drawing={layers} id={route} select={id => choose(id, true)}/>
-          <ViewTools day={day} setDay={setNormalDay} full={full} toggleFull={toggleFull}
+          <ViewTools full={full} toggleFull={toggleFull}
             reset={() => stage?.focus(activeZone, overhead, layers.dimensions)} zoom={factor => stage?.zoom(factor)}/>
         </>}
       </>}

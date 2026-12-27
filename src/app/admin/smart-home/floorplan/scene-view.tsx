@@ -1,9 +1,10 @@
 'use client';
 
-import { ChevronDown, Maximize, Minimize, Minus, Plus, RotateCcw, Sun } from 'lucide-react';
+import { ChevronDown, Maximize, Minimize, Minus, Monitor, Moon, Plus, RotateCcw, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import styles from '@/app/admin/smart-home/floorplan/plan.module.css';
+import { useTheme } from '@/app/components/ThemeProvider';
 
 import type { createStage } from '@/app/admin/smart-home/floorplan/stage';
 import type { HomePlan } from '@/app/server/smart-home/floorplan';
@@ -64,19 +65,35 @@ export function RoomPicker({ plan, activeZone, expanded, toggle, jump }: RoomPic
   );
 }
 
+/** 原生选择器留在画布内，全屏和顶层浮层中也能打开。 */
+export function SceneTheme() {
+  const { mode, setMode } = useTheme();
+  const Icon = mode === 'system' ? Monitor : mode === 'dark' ? Moon : Sun;
+  return <label className={styles.sceneTheme} title="切换主题">
+    <Icon size={17} aria-hidden="true"/>
+    <select aria-label="户型图主题" value={mode} onKeyDown={event => event.stopPropagation()}
+      onChange={event => {
+        const next = event.currentTarget.value;
+        if (next === 'system' || next === 'dark' || next === 'light') setMode(next);
+      }}>
+      <option value="system">自动（跟随系统）</option>
+      <option value="dark">深色</option>
+      <option value="light">浅色</option>
+    </select>
+  </label>;
+}
+
 interface ViewToolsProps {
-  day: boolean;
-  setDay: (day: boolean) => void;
   full: boolean;
   toggleFull: () => Promise<void>;
   reset: () => void;
   zoom: (factor: number) => void;
 }
 
-export function ViewTools({ day, setDay, full, toggleFull, reset, zoom }: ViewToolsProps) {
+export function ViewTools({ full, toggleFull, reset, zoom }: ViewToolsProps) {
   return (
     <div className={styles.tools}>
-      <button title="日间补光，仅影响画面" aria-label="日间补光" aria-pressed={day} onClick={() => setDay(!day)}><Sun/></button>
+      <SceneTheme/>
       <button title={full ? '退出全屏' : '全屏'} aria-label={full ? '退出全屏' : '全屏'}
         aria-pressed={full} onClick={() => void toggleFull()}>{full ? <Minimize/> : <Maximize/>}</button>
       <button title="复位视角" aria-label="复位视角"

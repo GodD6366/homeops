@@ -37,7 +37,7 @@ import InteractiveBackground from '@/app/components/InteractiveBackground';
 import ThemeToggle from '@/app/components/ThemeToggle';
 import { isHttpUrl, isInternalHref, isValidServiceHref } from '@/app/utils/home-service-href';
 
-import type { RefObject } from 'react';
+import type { MouseEvent as ReactMouseEvent, RefObject } from 'react';
 import type { HomeLayoutConfig, HomeLayoutSectionId } from '@/app/server/home-layout.server';
 import type {
   HomeServiceAccent,
@@ -350,6 +350,15 @@ function ServiceWidget({ widget, isLoading }: { widget: HomeWidgetResult | undef
   );
 }
 
+/** 同源的绝对地址也留在当前窗口，避免主屏幕应用打开带工具栏的浏览器。 */
+function openSameOrigin(event: ReactMouseEvent<HTMLAnchorElement>) {
+  const link = event.currentTarget;
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      link.origin !== window.location.origin || !isHttpUrl(link.href)) return;
+  event.preventDefault();
+  window.location.assign(link.href);
+}
+
 function ServiceCard({
   service,
   widget,
@@ -418,7 +427,7 @@ function ServiceCard({
               <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           ) : (
-            <a href={service.href} target="_blank" rel="noreferrer" className={styles.externalIcon} aria-label={`打开 ${service.name}`}>
+            <a href={service.href} onClick={openSameOrigin} target="_blank" rel="noreferrer" className={styles.externalIcon} aria-label={`打开 ${service.name}`}>
               <ExternalLink size={13} aria-hidden="true" />
             </a>
           )
@@ -476,7 +485,7 @@ function ServiceCard({
     );
   }
   return (
-    <a href={service.href} target="_blank" rel="noreferrer" className={className}>
+    <a href={service.href} onClick={openSameOrigin} target="_blank" rel="noreferrer" className={className}>
       {body}
     </a>
   );

@@ -8,7 +8,8 @@ import { DEFAULT_LAYERS } from '@/app/admin/smart-home/floorplan/map-layers';
 import styles from '@/app/admin/smart-home/floorplan/placement-editor.module.css';
 import planStyles from '@/app/admin/smart-home/floorplan/plan.module.css';
 import { savePlacements } from '@/app/admin/smart-home/floorplan/save-placements';
-import { useFloorplanStage } from '@/app/admin/smart-home/floorplan/scene-view';
+import { SceneTheme, useFloorplanStage } from '@/app/admin/smart-home/floorplan/scene-view';
+import { useTheme } from '@/app/components/ThemeProvider';
 
 import type { HomePlan } from '@/app/server/smart-home/floorplan';
 import type { DevicePose } from '@/app/server/smart-home/placement';
@@ -22,6 +23,7 @@ interface EditorProps { plan: HomePlan }
 /** 使用独立的编辑场景，不挂载设备控制、游戏输入或实时状态订阅。 */
 export function PlacementEditor({ plan }: EditorProps) {
   const router = useRouter();
+  const day = useTheme().resolved === 'light';
   const { canvas, markers, stage, failed } = useFloorplanStage(plan);
   const handle = useRef<HTMLButtonElement>(null);
   const devices = useMemo(() => plan.items.filter(i => i.name), [plan]);
@@ -56,9 +58,9 @@ export function PlacementEditor({ plan }: EditorProps) {
     return () => stage?.editorHandle();
   }, [stage]);
   useLayoutEffect(() => {
-    stage?.update(id, '', { states: new Map(), effects: new Map(), drops: new Map() }, true,
+    stage?.update(id, '', { states: new Map(), effects: new Map(), drops: new Map() }, day,
       { ...DEFAULT_LAYERS, hidePins: true, effects: false, ceiling });
-  }, [stage, id, ceiling]);
+  }, [stage, id, ceiling, day]);
   useLayoutEffect(() => { stage?.focus(-1, top); }, [stage, top]);
   useEffect(() => {
     if (!changes.size || busy) return;
@@ -154,7 +156,7 @@ export function PlacementEditor({ plan }: EditorProps) {
     {failed ? '当前浏览器无法显示 3D 户型' : '暂无可编辑设备'}　<a href={PLAN}>返回户型图</a>
   </div>;
   return <section className={styles.editor} data-floorplan="" aria-label="编辑户型">
-    <div className={planStyles.stage + ' ' + styles.scene} data-day="true">
+    <div className={planStyles.stage + ' ' + styles.scene} data-day={day}>
       <canvas ref={canvas} aria-label="拖动设备移动，拖动空白处调整视角"/>
       <div ref={markers} data-layer="none" hidden/>
       <button ref={handle} className={styles.handle} aria-label="拖动选中设备" disabled={busy} hidden={!stage}><Move size={19}/></button>
@@ -168,7 +170,7 @@ export function PlacementEditor({ plan }: EditorProps) {
     </div>
     <form className={styles.panel} onSubmit={event => { event.preventDefault(); void save(); }}>
       <fieldset disabled={busy || !stage}>
-        <header><h2>编辑模式</h2><span>{changes.size ? changes.size + ' 项未保存' : '设备布局'}</span></header>
+        <header><h2>编辑模式</h2><SceneTheme/><span>{changes.size ? changes.size + ' 项未保存' : '设备布局'}</span></header>
         <select aria-label="选择设备" value={id} onChange={event => select(event.target.value)}>
           {devices.map(device => <option key={device.id} value={device.id}>
             {changes.has(device.id) ? '● ' : ''}{device.zone} · {device.name}

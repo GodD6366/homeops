@@ -104,25 +104,32 @@ export function useBoardFullscreen(active = true) {
     if (!element) return;
     setScreenError('');
     if (full) return exit();
-    try {
+    // 主屏幕应用已拥有独立窗口，避免 iPad 再进入带浏览器工具栏的原生全屏。
+    const isStandalone = (navigator as Navigator & { standalone?: boolean }).standalone ||
+      window.matchMedia('(display-mode: standalone) and (any-pointer: coarse)').matches;
+    if (!isStandalone || !element.showPopover) {
       const target: WebKitPanel = element;
-      if (typeof target.requestFullscreen === 'function') {
-        await target.requestFullscreen({ navigationUI: 'hide' });
-      } else if (target.webkitRequestFullscreen) {
-        await target.webkitRequestFullscreen();
-      } else {
-        throw new Error('原生全屏不可用');
-      }
-    } catch {
-      if (!element.isConnected || !element.clientWidth) return;
       try {
-        element.popover = 'manual';
-        element.showPopover();
-        setFull(true);
+        if (typeof target.requestFullscreen === 'function') {
+          await target.requestFullscreen({ navigationUI: 'hide' });
+          return;
+        }
+        if (target.webkitRequestFullscreen) {
+          await target.webkitRequestFullscreen();
+          return;
+        }
       } catch {
-        element.popover = null;
-        setScreenError('浏览器无法切换全屏');
+        // 原生请求被拒绝时继续使用当前窗口。
       }
+    }
+    if (!element.isConnected || !element.clientWidth) return;
+    try {
+      element.popover = 'manual';
+      element.showPopover();
+      setFull(true);
+    } catch {
+      element.popover = null;
+      setScreenError('浏览器无法切换全屏');
     }
   }
   return { panel, full, screenError, exit, toggleFull };

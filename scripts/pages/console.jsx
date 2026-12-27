@@ -5,6 +5,7 @@ import SmartHome from '@/app/admin/smart-home/view';
 import Floorplan from '@/app/admin/smart-home/floorplan/view';
 import { parseLayers } from '@/app/admin/smart-home/floorplan/map-layers';
 import SharedFloorplan from '@/app/share/floorplan/view';
+import { ThemeProvider } from '@/app/components/ThemeProvider';
 import { applyDemoControl } from '@/app/utils/demo-control';
 import { controlId } from '@/app/utils/scene-controls';
 import { ConsolePage } from './tools';
@@ -181,7 +182,7 @@ window.fetch = async (input, init = {}) => {
 };
 
 function render() {
-  if (visitor) return root.render(<SharedFloorplan />);
+  if (visitor) return root.render(<ThemeProvider><SharedFloorplan /></ThemeProvider>);
   const [path, query] = demo.path.split('?');
   if (window.frameElement.hidden) return root.render(null);
   const params = new URLSearchParams(query);
@@ -191,14 +192,16 @@ function render() {
   if (path === '/smart') root.render(<SmartHome />);
   else if (path === '/scene' || path === '/share')
     root.render(
-      <Floorplan
-        key={demo.path}
-        edit={params.get('edit') === '1'}
-        plan={plan}
-        initialLayers={parseLayers(params.get('layers') ?? 'ceiling')}
-        initialZone={params.get('zone') ?? ''}
-        hasNetwork={!demo.disabled.has('netdash')}
-      />,
+      <ThemeProvider>
+        <Floorplan
+          key={demo.path}
+          edit={params.get('edit') === '1'}
+          plan={plan}
+          initialLayers={parseLayers(params.get('layers') ?? 'ceiling')}
+          initialZone={params.get('zone') ?? ''}
+          hasNetwork={!demo.disabled.has('netdash')}
+        />
+      </ThemeProvider>,
     );
   else root.render(<ConsolePage key={demo.path} path={path} params={params} demo={demo} />);
 }

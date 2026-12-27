@@ -1,9 +1,10 @@
 'use client';
 
-import { ArrowUp, CircleHelp, DoorOpen, Eye, Footprints, Hand, Headphones, Info, Lightbulb, LogOut, Maximize, Minimize, Moon, Sun, X } from 'lucide-react';
+import { ArrowUp, CircleHelp, DoorOpen, Eye, Footprints, Hand, Headphones, Info, Lightbulb, LogOut, Maximize, Minimize, X } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { useSceneCommand } from '@/app/admin/smart-home/floorplan/controls';
+import { SceneTheme } from '@/app/admin/smart-home/floorplan/scene-view';
 import styles from '@/app/admin/smart-home/floorplan/walk.module.css';
 import { controlId } from '@/app/utils/scene-controls';
 
@@ -18,8 +19,6 @@ interface WalkProps {
   plan: HomePlan;
   stage: ReturnType<typeof createStage>;
   exit: () => void;
-  day: boolean;
-  toggleDay: () => void;
   full: boolean;
   toggleFull: () => Promise<void>;
   readOnly: boolean;
@@ -67,7 +66,7 @@ function markerTransform({ x, z, yaw }: WalkPose, radius: number) {
   return `translate(${x * 1000} ${z * 1000}) rotate(${-yaw * 180 / Math.PI}) scale(${radius})`;
 }
 
-export function WalkView({ plan, stage, exit, day, toggleDay, full, toggleFull, readOnly, paused,
+export function WalkView({ plan, stage, exit, full, toggleFull, readOnly, paused,
   devices, isStale, inspect, refresh }: WalkProps) {
   const [pose, setPose] = useState<WalkPose>();
   const marker = useRef<SVGGElement>(null);
@@ -153,7 +152,7 @@ export function WalkView({ plan, stage, exit, day, toggleDay, full, toggleFull, 
       <span><strong>{pose?.room || '游戏模式'}</strong><small>{pose?.following ? '第三人称' : '第一人称'}{readOnly ? ' · 只读' : ' · 3D'}</small></span>
     </button>
     <div className={styles.actions}>
-      <button aria-label="日间模式" aria-pressed={day} title={day ? "切换夜景" : "切换日景"} onClick={toggleDay}>{day ? <Sun/> : <Moon/>}</button>
+      <SceneTheme/>
       <button className={styles.fullscreen} aria-label={full ? '退出全屏' : '全屏'} onClick={event => {
         event.currentTarget.blur();
         void (!full && stage.walk ? stage.walk.enterFull(toggleFull) : toggleFull());
