@@ -155,6 +155,9 @@ export function demoHouse(layout: Layout, mesh: MeshSnapshot, now: number) {
     return device(lamp, 'light', ['客厅', '主卧', '次卧', '餐厅', '厨房', '书房', '玄关'].includes(name) ? 'on' : 'off',
       { brightness: 182, color_temp_kelvin: 4000 }, { dimmable: true, min: 2700, max: 6500, step: 1 });
   });
+  // 与服务器、存储、容器页共用同一台虚构主机。放在现有物件之后，保留原有设备编号。
+  const nas = place('evo4', 11060, 325, { base: 756, name: '飞牛 EVO 4 NAS' });
+  nas.infraHostId = 'demo-host-0';
   const linked = [tablet, computer, lamps.find(lamp => lamp.zone === '书房')!, speaker, screen, reader];
   const bindings = mesh.nodes
     .flatMap((n) => n.devices ?? [])

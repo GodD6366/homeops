@@ -8,9 +8,9 @@
 
 ## 在线体验
 
-[打开 HomeOps Demo](https://godd6366.github.io/homeops/) · [直接进入 3D 户型图](https://godd6366.github.io/homeops/#/scene) · [查看网线和电线](https://godd6366.github.io/homeops/#/scene?layers=ethernet,power)
+[打开 HomeOps Demo](https://homeops-demo.godd.cc/) · [直接进入 3D 户型图](https://homeops-demo.godd.cc/#/scene) · [查看网线和电线](https://homeops-demo.godd.cc/#/scene?layers=ethernet,power)
 
-在线版免登录，默认进入家庭概览。可以调整灯光、开合窗帘、体验第一人称漫游，也可以切换到网络管理查看模拟流量。所有设备和记录均为虚构，操作只在当前页面生效，刷新即可还原。分享功能只在同一浏览器内演示。请勿输入真实凭据或导入私人资料。
+在线版免登录，默认进入家庭概览。可以调整灯光、开合窗帘、体验第一人称漫游，也可以在[书房](https://homeops-demo.godd.cc/#/scene?zone=书房&layers=devices)点击飞牛 EVO 4 NAS，查看模拟主机负载、存储空间和硬盘温度，或在[网络概览](https://homeops-demo.godd.cc/#/overview)查看流量。所有设备和记录均为虚构，操作只在当前页面生效，刷新即可还原。分享功能只在同一浏览器内演示。请勿输入真实凭据或导入私人资料。
 
 GitHub Pages 和自托管版共用核心页面、菜单和样式。构建时在全新临时 SQLite 库中生成虚构数据，只导出指定接口的展示结果。页面不连接自托管实例，也不装载私人扩展。真实设备、数据库、远程命令和 MCP 等能力需要自托管。Fork 后可在 Settings → Pages 中选择 GitHub Actions，再手动运行 Deploy HomeOps demo。之后推送到 `main` 会自动构建和发布。工作流会检出锁定的 3D 子模块，仅上传 `dist/pages`，无需应用密钥或家庭数据库。
 

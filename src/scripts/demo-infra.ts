@@ -27,7 +27,9 @@ export function demoInfra(count: number, now: number) {
       system: { hostname: id, os: 'Linux', kernel: '6.6', arch: 'x86_64', uptimeSec: 432000, cpuModel: 'Demo CPU' },
       cpu: { usagePct: 21 + (i * 11) % 60, cores: 8, load1: .61, load5: .42, load15: .55 },
       memory: { totalBytes: 16 * gb, usedBytes: 6 * gb, availableBytes: 10 * gb, usedPct: 37.5, swapTotalBytes: gb, swapUsedBytes: 0 },
-      temperatures: [], maxTempC: 41, filesystems: [mount],
+      temperatures: [{ label: 'x86_pkg_temp', sensor: 'Package id 0', tempC: 41, highC: 90 }],
+      maxTempC: 41, filesystems: [mount],
+      diskIo: { readBytesPerSec: 23000, writeBytesPerSec: 7000 },
       network: { rxBytesPerSec: 456000, txBytesPerSec: 95000, interfaces: [{ name: 'eth0', rxBytesPerSec: 456000, txBytesPerSec: 95000 }] },
     });
     const createdAt = new Date(now - 86400000).toISOString();
@@ -51,7 +53,7 @@ export function demoInfra(count: number, now: number) {
       ...host, isFnOs: true, osLabel: '模拟 NAS', readOnlyEnforced: true, notes: ['演示存储池'],
       summary: { ...size, poolCount: 1, diskCount: 1, totalReadBytesPerSec: 23000, totalWriteBytesPerSec: 7000,
         maxTempC: 38, unhealthyDisks: 0, degradedPools: 0 },
-      pools: [{ ...mount, id: 'vol1', name: '媒体池', kind: 'mount', mountPoint: '/data', raidLevel: null,
+      pools: [{ ...mount, id: 'vol1', name: '媒体池', kind: 'fnos-vol', mountPoint: '/data', raidLevel: null,
         status: 'healthy', statusText: '正常', members: ['vda'], syncProgressPct: null }],
       disks: [{ name: 'vda', path: mount.device, model: 'Demo SSD', vendor: 'Demo', serial: '', transport: 'SATA',
         mediaType: 'SSD', sizeBytes: size.totalBytes, state: 'online', readBytesPerSec: 23000, writeBytesPerSec: 7000,
