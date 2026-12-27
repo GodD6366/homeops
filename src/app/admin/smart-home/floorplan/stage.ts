@@ -520,6 +520,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
         state.state === 'open' ? 100 : state.state === 'closed' ? 0 : undefined;
       component(item.model).sync?.(mesh, {
         powered: state?.state === 'on',
+        temperature: typeof state?.details.current_temperature === 'number' ? state.details.current_temperature : undefined,
         humidity: typeof state?.details.current_humidity === 'number' ? state.details.current_humidity : undefined,
         selected: id === selected, simplified: activeLayers?.furniture !== 'full', opening, drops: drops.get(id),
       });
