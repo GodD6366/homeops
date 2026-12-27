@@ -1,9 +1,9 @@
-.entry, .hud {
+.hud {
   position: absolute;
   z-index: 2;
   color: #fff;
 }
-.entry, .identity, .actions, .help, .map, .hint, .target {
+.identity, .actions, .help, .map, .hint, .target {
   position: absolute;
   display: flex;
   gap: 7px;
@@ -13,17 +13,11 @@
   box-shadow: 0 4px 18px #1016352e;
   border-radius: 28px;
 }
-.entry {
-  right: var(--right);
-  top: calc(var(--top) + 56px);
-  padding: 10px 14px;
-  font-weight: 600;
-}
 /* 锁定鼠标后，浏览器可能保留最后一次悬停的位置。全屏键只在按下时高亮。 */
-.entry:hover, .hud button:where(:not(.fullscreen)):hover, .hud .fullscreen:active { background: #394668; }
+.hud button:where(:not(.fullscreen)):hover, .hud .fullscreen:active { background: #394668; }
 .hud { inset: 0; pointer-events: none; }
 .hud button, .stick { pointer-events: auto; }
-.identity { left: var(--left); top: var(--top); padding: 0 14px; text-align: left; }
+.identity { left: calc(var(--left) + var(--plan-menu-offset, 0px)); top: var(--top); padding: 0 14px; text-align: left; }
 .hud .identity { height: 46px; }
 .identity svg { color: #ffbccc; }
 .studioTitle, .studioTools {
@@ -148,7 +142,6 @@
 }
 .stick span { width: 42px; height: 42px; border-radius: 50%; background: #fffc; box-shadow: 0 3px 9px #0004; transform: translate(var(--dx,0), var(--dy,0)); }
 @media (max-width: 880px), (max-height: 540px) {
-  .identity { left: calc(var(--left) + 46px); padding-right: 10px; }
   .identity { padding-inline: 10px; }
   .actions button:last-child { padding: 0 6px; }
   .map { top: calc(var(--top) + 52px); }
@@ -193,4 +186,3 @@
     height: 50px;
   }
 }
-.entry.edit { top: calc(var(--top) + 105px); }

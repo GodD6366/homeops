@@ -317,3 +317,24 @@ button {
     padding: 12px;
   }
 }
+
+/* 菜单和画布放在同一个 iframe，画布进入顶层时可覆盖菜单。 */
+.plan-menu { display: none; }
+@media (any-pointer: coarse), (display-mode: standalone) {
+  .plan-menu {
+    display: block;
+    position: absolute;
+    z-index: 10;
+    top: max(var(--menu-edge, 10px), env(safe-area-inset-top));
+    left: max(var(--menu-edge, 10px), env(safe-area-inset-left));
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    color: #eef2ff;
+    background: #272f4dda;
+  }
+  .plan-menu ~ [data-floorplan] { --plan-menu-offset: 50px; }
+}
+@media (min-width: 881px) and (min-height: 541px) {
+  .plan-menu { --menu-edge: 20px; }
+}

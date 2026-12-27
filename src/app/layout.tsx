@@ -20,10 +20,11 @@ export const metadata: Metadata = {
     icon: { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' },
     apple: '/icon-192.png',
   },
+  other: { 'apple-mobile-web-app-capable': 'yes' },
   appleWebApp: {
     capable: true,
     title: APP_NAME,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
   },
 };
 

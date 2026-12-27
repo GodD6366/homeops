@@ -54,7 +54,7 @@ const folded = new Set();
 let current = home;
 const native = ['/topology', '/overview', '/clients', '/hardware', '/timeline', '/proxy'];
 const audit = [];
-window.demo = { fixture, entries, audit, disabled: new Set(), log };
+window.demo = { fixture, entries, audit, disabled: new Set(), log, menu };
 function log(title) {
   audit.unshift({ id: audit.length + 1, lastSeenAt: Date.now(), severity: 'info', title });
 }
@@ -187,6 +187,7 @@ function syncRoute() {
     replace: (href) => navigate(href, true),
   };
   current = available ? entry : home;
+  document.body.classList.toggle('plan', current.path === '/scene' || current.path === '/share');
   document.querySelector('#section').textContent = current.label;
   highlightMenu();
   drawTabs(section);
@@ -429,6 +430,7 @@ panel.addEventListener('load', () => {
 });
 frame.addEventListener('load', sendSnapshot);
 if (location.search === '?visit') {
+  document.body.classList.add('plan');
   document.querySelector('header').hidden = true;
   document.querySelector('aside').hidden = true;
   panel.hidden = false;

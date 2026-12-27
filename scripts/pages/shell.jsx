@@ -9,9 +9,12 @@ export function useSearchParams() {
   return new URLSearchParams(useSyncExternalStore(subscribe, () => location.search));
 }
 
-export default function Shell({ children, tabs }) {
+export default function Shell({ children, tabs, bare }) {
   return (
     <>
+      {bare && (
+        <button className="plan-menu" aria-label="打开菜单" onClick={() => window.parent.demo.menu(true)}>☰</button>
+      )}
       {tabs && (
         <div className="tabs">
           {tabs.map((tab) => (

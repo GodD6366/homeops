@@ -88,6 +88,18 @@ body {
   transition: background-color 0.18s ease, color 0.18s ease;
 }
 
+/* iPad 主屏幕应用的状态栏覆盖内容。户型画布延伸到屏幕边缘，按钮自行避让。 */
+@media (display-mode: standalone) {
+  body {
+    --pwa-top: env(safe-area-inset-top, 0px);
+    padding-top: var(--pwa-top);
+  }
+  body:has([data-floorplan]) {
+    padding-top: 0;
+    overscroll-behavior: none;
+  }
+}
+
 ::selection {
   background: var(--accent-bg-hover);
   color: var(--text-strong);

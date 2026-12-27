@@ -21,7 +21,6 @@ import { ShareButton } from '@/app/admin/smart-home/floorplan/share-button';
 import { DrawingKey, DrawingLabels } from '@/app/admin/smart-home/floorplan/survey';
 import { useSceneReadings } from '@/app/admin/smart-home/floorplan/use-scene-readings';
 import { WalkView } from '@/app/admin/smart-home/floorplan/walk-view';
-import walkStyles from '@/app/admin/smart-home/floorplan/walk.module.css';
 import { useSmartHome } from '@/app/admin/smart-home/use-smart-home';
 import { fmt, value } from '@/app/admin/smart-home/view';
 import AdminConsoleShell from '@/app/components/AdminConsoleShell';
@@ -304,7 +303,7 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
   }
 
   return (
-    <section ref={panel} aria-label={readOnly ? '只读 3D 户型图' : '3D 户型图'} data-guest={readOnly || undefined}
+    <section ref={panel} data-floorplan="" aria-label={readOnly ? '只读 3D 户型图' : '3D 户型图'} data-guest={readOnly || undefined}
       className={styles.stage} data-day={day} data-dev={process.env.NODE_ENV === 'development'}
       data-walking={walking && !failed} data-wires={layers.power || layers.ethernet} data-open={!!current}>
       {failed ? (
@@ -348,12 +347,6 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
         {walking ? stage && <WalkView stage={stage} plan={plan} exit={() => changeWalk(false)}
           devices={all} isStale={isStale} refresh={refresh} inspect={choose}
           paused={!!selected} readOnly={readOnly} day={day} toggleDay={() => setWalkDay(!day)} full={full} toggleFull={toggleFull}/> : <>
-          {stage && !menu && !current && !node && !route && <button className={walkStyles.entry}
-            aria-label="游戏模式 · 第一人称" onClick={() => changeWalk(true)}>
-            <Footprints size={18}/>游戏模式
-          </button>}
-          {!readOnly && stage && !menu && !current && !node && !route &&
-            <a className={walkStyles.entry + ' ' + walkStyles.edit} href="?edit=1"><Pencil size={16}/>编辑模式</a>}
           <RoomPicker plan={plan} activeZone={activeZone} expanded={menu === 'rooms'} toggle={() => open('rooms')} jump={jump}/>
           <LayerPicker layers={layers} expanded={menu === 'layers'} toggle={() => open('layers')}
             overhead={overhead} toggleOverhead={() => {
@@ -377,6 +370,13 @@ export function Plan({ plan, hasNetwork, initialLayers, initialZone, guestToken,
           disabled={loading} data-live={isLive && !error && !!data} onClick={() => void refresh()}>
           <RefreshCw className={loading ? 'animate-spin' : ''}/>
         </button>
+        {stage && !failed && !walking && !menu && !current && !node && !route &&
+          <div className={styles.modes} role="group" aria-label="切换模式">
+            {!readOnly && <a href="?edit=1" title="编辑模式" aria-label="编辑模式"><Pencil/></a>}
+            <button title="游戏模式" aria-label="游戏模式 · 第一人称" onClick={() => changeWalk(true)}>
+              <Footprints/>
+            </button>
+          </div>}
       </div>
       {menu === 'finder' && <section className={styles.finder} aria-label="查找设备">
         <input type="search" data-inset-input="" aria-label="设备名称或房间" placeholder="设备名称或房间" value={query}

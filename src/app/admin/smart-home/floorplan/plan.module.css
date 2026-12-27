@@ -13,6 +13,7 @@
   width: 100%;
   overflow: hidden;
   isolation: isolate;
+  container-type: inline-size;
   color: #edf1ff;
   background: radial-gradient(ellipse at 50% 98%, #242d5c 0%, transparent 76%), linear-gradient(#050712, #10152f);
   font-size: 13px;
@@ -20,7 +21,8 @@
   font-variant-numeric: tabular-nums;
 }
 .stage[data-day=true] { background: radial-gradient(ellipse at 50% 44%, #e9eef8, #a5b5d4); }
-.stage:is(:fullscreen, :popover-open) {
+.stage:is(:fullscreen, :-webkit-full-screen, :popover-open) {
+  --plan-menu-offset: 0px;
   position: fixed;
   inset: 0;
   margin: 0;
@@ -67,14 +69,28 @@
   padding: 3px;
   gap: 2px;
 }
-.zones, .layers { left: var(--left); }
+.layers { left: var(--left); }
 .tools, .utility { right: var(--right); }
 .zones, .utility { top: var(--top); }
 .tools, .layers { bottom: var(--bottom); }
 .zones > div { padding: 0; }
-.stage[data-guest] .zones { left: var(--left); }
+.zones { left: calc(var(--left) + var(--plan-menu-offset, 0px)); }
+.modes { display: flex; align-items: center; gap: inherit; }
+.modes::before { content: ''; height: 18px; width: 1px; background: var(--hairline); }
+@container (max-width: 410px) {
+  .modes {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    padding: 1px;
+    background: var(--glass);
+    border: 1px solid var(--hairline);
+    border-radius: 24px;
+  }
+  .modes::before { display: none; }
+}
 .readOnly { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; font-weight: 500; }
-.stage :is(.zones, .layers, .tools, .utility, .inspector, .finder) button {
+.stage :is(.zones, .layers, .tools, .utility, .inspector, .finder) button, .modes a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -107,7 +123,7 @@
   box-shadow: inset 0 1px 2px #fff1;
 }
 @media (hover:hover) {
-  .stage :is(.zones, .layers, .tools, .utility, .finder) button:hover:not(:disabled) {
+  .stage :is(.zones, .layers, .tools, .utility, .finder) button:hover:not(:disabled), .modes a:hover {
     background-color: #c1d1ff29;
   }
   .marker:hover { z-index: 3; }
@@ -247,12 +263,9 @@
 .fallback { position: absolute; width: min(90%, 120dvh); top: 50%; left: 50%; transform: translate(-50%, -50%); }
 .fallback p { position: absolute; top: 100%; width: 100%; text-align: center; }
 
-@media (max-width: 880px), (max-height: 540px) {
-  .stage { --edge: 10px; }
-  .stage[data-open=true] .marker span { display: none; }
-  .zones, .layers, .tools, .utility { padding: 1px; gap: 0; }
-  .zones { left: calc(var(--left) + 50px); z-index: 6; }
-  .stage:is(:fullscreen, :popover-open) .zones { left: var(--left); }
+/* 按画布实际宽度收起房间列表，侧栏展开时也给右侧工具留出空间。 */
+@container (max-width: 980px) {
+  .zones { z-index: 6; }
   .zones button.roomPicker { display: flex; }
   .zones > div { display: none; }
   .zones > div[data-open=true] {
@@ -270,6 +283,14 @@
     padding: 6px;
   }
   .stage .zones > div button { min-height: 42px; }
+}
+@media (any-pointer: coarse) {
+  .stage .utility > button, .stage .modes :is(button, a) { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 880px), (max-height: 540px) {
+  .stage { --edge: 10px; }
+  .stage[data-open=true] .marker span { display: none; }
+  .zones, .layers, .tools, .utility { padding: 1px; gap: 0; }
   .stage[data-dev=true] .layers { left: max(var(--left), 64px); }
   .layers button { padding: 0 11px; }
   .tools button { width: 40px; }

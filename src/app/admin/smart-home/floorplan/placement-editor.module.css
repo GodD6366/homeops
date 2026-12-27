@@ -9,7 +9,7 @@
 .editor .scene { min-height: 0; height: 100%; }
 .tools, .row, .panel header { display: flex; align-items: center; gap: 7px; }
 .tools {
-  position: absolute; right: 14px; top: 14px; padding: 4px;
+  position: absolute; right: 14px; top: max(14px, env(safe-area-inset-top)); padding: 4px;
   background: #18203ceb; border-radius: 22px;
 }
 .editor button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 38px; }
@@ -26,7 +26,7 @@
   content: ''; position: absolute; border: 8px solid transparent; border-left: 13px solid #1764e3;
   transform: rotate(var(--angle)) translateX(34px); filter: drop-shadow(0 0 1px white);
 }
-.panel { overflow: auto; padding: 24px 16px; }
+.panel { overflow: auto; padding: max(24px, env(safe-area-inset-top)) 16px; }
 .panel fieldset { display: grid; gap: 18px; min-width: 0; }
 .panel header { justify-content: space-between; }
 .panel h2 { font-weight: 650; font-size: 18px; }
@@ -49,6 +49,6 @@
   .panel input, .panel select { padding: 6px; font-size: 16px; }
 }
 @media (max-width: 880px), (max-height: 540px) {
-  .tools { top: 10px; right: 8px; gap: 1px; }
+  .tools { top: max(10px, env(safe-area-inset-top)); right: 8px; gap: 1px; }
   .tools button { min-width: 32px; padding: 0 6px; }
 }

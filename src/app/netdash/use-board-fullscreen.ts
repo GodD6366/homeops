@@ -2,6 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+// 部分 iPadOS 版本只提供带 WebKit 前缀的原生全屏。
+type WebKitPanel = HTMLElement & { webkitRequestFullscreen?: () => void | Promise<void> };
+type WebKitDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => void | Promise<void>;
+};
+
+function isNativeFull(element: HTMLElement) {
+  return (document.fullscreenElement ?? (document as WebKitDocument).webkitFullscreenElement) === element;
+}
+
+async function exitNativeFull() {
+  if (document.fullscreenElement) await document.exitFullscreen();
+  else await (document as WebKitDocument).webkitExitFullscreen?.();
+}
+
 /** 嵌入式浏览器可能禁用原生全屏，用顶层浮层铺满当前窗口并保留原有组件状态。 */
 export function useBoardFullscreen(active = true) {
   const panel = useRef<HTMLElement>(null);
@@ -10,16 +26,18 @@ export function useBoardFullscreen(active = true) {
   useEffect(() => {
     const element = panel.current;
     if (!element) return;
-    const changed = () => setFull(document.fullscreenElement === element || element.popover === 'manual');
+    const changed = () => setFull(isNativeFull(element) || element.popover === 'manual');
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || element.popover !== 'manual' || document.querySelector('dialog[open]')) return;
       element.popover = null;
       setFull(false);
     };
     document.addEventListener('fullscreenchange', changed);
+    document.addEventListener('webkitfullscreenchange', changed);
     document.addEventListener('keydown', escape);
     return () => {
       document.removeEventListener('fullscreenchange', changed);
+      document.removeEventListener('webkitfullscreenchange', changed);
       document.removeEventListener('keydown', escape);
     };
   }, []);
@@ -63,7 +81,7 @@ export function useBoardFullscreen(active = true) {
   useEffect(() => {
     if (active) return;
     const element = panel.current;
-    if (element && document.fullscreenElement === element) void document.exitFullscreen().catch(() => setScreenError('请按 Esc 退出全屏'));
+    if (element && isNativeFull(element)) void exitNativeFull().catch(() => setScreenError('请按 Esc 退出全屏'));
     if (element?.popover === 'manual') {
       element.popover = null;
       const timer = window.setTimeout(() => setFull(false), 0);
@@ -74,7 +92,7 @@ export function useBoardFullscreen(active = true) {
   function exit() {
     const element = panel.current;
     if (!element) return;
-    if (document.fullscreenElement === element) void document.exitFullscreen().catch(() => setScreenError('请按 Esc 退出全屏'));
+    if (isNativeFull(element)) void exitNativeFull().catch(() => setScreenError('请按 Esc 退出全屏'));
     if (element.popover === 'manual') {
       element.popover = null;
       setFull(false);
@@ -87,7 +105,14 @@ export function useBoardFullscreen(active = true) {
     setScreenError('');
     if (full) return exit();
     try {
-      await element.requestFullscreen({ navigationUI: 'hide' });
+      const target: WebKitPanel = element;
+      if (typeof target.requestFullscreen === 'function') {
+        await target.requestFullscreen({ navigationUI: 'hide' });
+      } else if (target.webkitRequestFullscreen) {
+        await target.webkitRequestFullscreen();
+      } else {
+        throw new Error('原生全屏不可用');
+      }
     } catch {
       if (!element.isConnected || !element.clientWidth) return;
       try {

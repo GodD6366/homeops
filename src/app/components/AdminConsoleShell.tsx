@@ -70,15 +70,15 @@ function updateCollapse(next: boolean): void {
 
 const mobileMedia = typeof window !== 'undefined' ? window.matchMedia(MOBILE_BREAKPOINT) : null;
 
-const landscapeMedia = typeof window !== 'undefined'
-  ? window.matchMedia('(max-width: 1024px) and (max-height: 540px)') : null;
+const planDrawerMedia = typeof window !== 'undefined'
+  ? window.matchMedia('(display-mode: standalone), (any-pointer: coarse), (max-width: 1024px) and (max-height: 540px)') : null;
 
 function subscribeMobile(callback: () => void): () => void {
   mobileMedia?.addEventListener('change', callback);
-  landscapeMedia?.addEventListener('change', callback);
+  planDrawerMedia?.addEventListener('change', callback);
   return () => {
     mobileMedia?.removeEventListener('change', callback);
-    landscapeMedia?.removeEventListener('change', callback);
+    planDrawerMedia?.removeEventListener('change', callback);
   };
 }
 
@@ -114,7 +114,7 @@ function ConsoleNavigation({ children }: { children: ReactNode }) {
   const collapsed = useSyncExternalStore(subscribeCollapse, getCollapseSnapshot, () => false);
   const isFloorplan = pathname === '/admin/smart-home/floorplan';
   const isMobile = useSyncExternalStore(subscribeMobile,
-    () => getMobileSnapshot() || (isFloorplan && !!landscapeMedia?.matches), () => false);
+    () => getMobileSnapshot() || (isFloorplan && !!planDrawerMedia?.matches), () => false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // 路由切换后自动关闭移动端抽屉（render 期间调整状态，覆盖前进/后退导航）。
@@ -169,7 +169,7 @@ function ConsoleNavigation({ children }: { children: ReactNode }) {
   }, [pathname, navigation, mobileOpen]);
 
   return (
-    <div className={styles.shell} data-phone-plan={isFloorplan && isMobile}>
+    <div className={styles.shell} data-plan-drawer={isFloorplan && isMobile}>
       {/* 移动端顶栏：汉堡按钮 + 品牌 */}
       <header className={styles.mobileBar} data-overlay={isFloorplan}>
         <button

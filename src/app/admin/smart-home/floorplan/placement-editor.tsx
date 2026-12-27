@@ -153,7 +153,7 @@ export function PlacementEditor({ plan }: EditorProps) {
   if (!item || !current || failed) return <div className="p-6">
     {failed ? '当前浏览器无法显示 3D 户型' : '暂无可编辑设备'}　<a href={PLAN}>返回户型图</a>
   </div>;
-  return <section className={styles.editor} aria-label="编辑户型">
+  return <section className={styles.editor} data-floorplan="" aria-label="编辑户型">
     <div className={planStyles.stage + ' ' + styles.scene} data-day="true">
       <canvas ref={canvas} aria-label="拖动设备移动，拖动空白处调整视角"/>
       <div ref={markers} data-layer="none" hidden/>
