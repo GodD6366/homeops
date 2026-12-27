@@ -19,7 +19,7 @@ const MODES: Record<typeof SCENE_MODES[number], readonly string[]> = {
 // 只订阅动效对应的工作状态，双桶洗衣机和双灶各有两个独立通道。
 const ACTIVITY_SLOTS = new Map([
   ['washer', 2], ['hob', 2], ['dryer', 1], ['wallWasher', 1], ['rice', 1], ['oven', 1],
-  ['dishwasher', 1], ['heaterCabinet', 1], ['occupancy', 1], ['computer', 1], ['monitor', 1],
+  ['dishwasher', 1], ['waterHeater', 1], ['occupancy', 1], ['computer', 1], ['monitor', 1],
 ]);
 
 const UPDATE = z.object({

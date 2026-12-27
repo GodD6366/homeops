@@ -230,10 +230,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
       point.add(new THREE.Vector3(0, 0, (items.get(id)?.depth ?? 210) / 2000)
         .applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(items.get(id)!.yaw)));
     }
-    if (model === 'heaterCabinet') {
-      point.y = bounds.max.y;
-      point.z = bounds.min.z;
-    }
+    if (model === 'waterHeater') point.copy(mesh.localToWorld(new THREE.Vector3(0, .154, .12)));
     if (model === 'tv') point.y = 1.26;
     if (model === 'spot') {
       if (bounds.max.x - bounds.min.x > .2) point.x = bounds.max.x - .07;
@@ -266,15 +263,10 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     if (!parent) return;
     parent.style.setProperty('--pin-x', x + 'px');
     parent.style.setProperty('--pin-y', y + 'px');
-    const cabinet = items.get(selected)?.model === 'heaterCabinet' && activeLayers?.furniture === 'full';
-    parent.style.setProperty('--pin-gap', cabinet ? '92px' : '32px');
-    // 柜门向右打开，在左侧有足够空间时让详情避开柜门。
     const width = canvas.clientWidth;
     const leftHalf = x < width / 2;
-    const fitsOutside = activeLayers?.hidePins && canvas.clientHeight > 540 &&
-      Math.min(x, width - x) > (cabinet ? 472 : 406);
-    parent.dataset.side = fitsOutside ? (leftHalf ? 'left' : 'right') :
-      !leftHalf || (cabinet && x > 408 && canvas.clientHeight > 540) ? 'left' : 'right';
+    const fitsOutside = activeLayers?.hidePins && canvas.clientHeight > 540 && Math.min(x, width - x) > 406;
+    parent.dataset.side = fitsOutside === leftHalf ? 'left' : 'right';
   }
   let handle: HTMLElement | undefined;
   // 编辑手柄跟随投影，方向取模型局部 +Z，保持与三维视角一致。
@@ -318,7 +310,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
       // 视线前方的大件要透出后方设备，窄风口与门锁则保留可点击的实体轮廓。
       const keep = (item.model === 'glassDoor' && plan.zones[zone]?.itemIds?.includes(item.id)) ||
         (item.model === 'vent' && (compact || activeLayers?.hidePins)) ||
-        (compact && (item.model === 'door' || item.model === 'heaterCabinet'));
+        (compact && item.model === 'door');
       const fade = !walk && !keep && direction.dot(normal) < -.035 && item.id !== selected;
       const mat = mesh.material;
       const sheer = !!walk && item.model === 'sheer';

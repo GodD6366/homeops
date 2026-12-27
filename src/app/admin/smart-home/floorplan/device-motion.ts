@@ -99,7 +99,7 @@ export function deviceMotion(item: Placement, values: MotionState[]): ModelEffec
     case 'rice': case 'oven': case 'dishwasher':
       if (working(0)) return { kind: 'cycle' };
       break;
-    case 'heaterCabinet':
+    case 'waterHeater':
       if (state === '内循环' || state === '用水中') return { kind: 'water' };
       break;
     case 'fridge':

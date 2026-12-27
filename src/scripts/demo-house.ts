@@ -107,7 +107,7 @@ export function demoHouse(layout: Layout, mesh: MeshSnapshot, now: number) {
   place('sink', 5990, 8380, { base: 900, yaw: 180 });
   place('hob', 7920, 8380, { base: 900, yaw: 180 });
   place('hood', 7920, 8420, { base: 1810, yaw: 180 });
-  place('upper', 7060, 8550, { width: 760, height: 720, yaw: 180, base: 1580 });
+  place('waterHeater', 7060, 8550, { yaw: 180, base: 1580 });
   place('rice', 7510, 6690, { base: 900 });
   place('fridge', 9420, 8380, { yaw: 180 });
   place('cabinet', 8290, 6690, { width: 2180, depth: 420 });

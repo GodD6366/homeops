@@ -37,7 +37,7 @@ function Model({ plan, readings, hasNetwork, live, token, refresh }: ModelProps)
       for (const [slot, id] of item.readings.entries()) {
         const row = rows.get(id);
         if (!row) continue;
-        const label = item.model === 'heaterCabinet' && ['', '进水温度', '水流量'][slot];
+        const label = item.model === 'waterHeater' && ['', '进水温度', '水流量'][slot];
         entities.push({
           id, domain: id.split('.')[0], name: label || item.name || '', area: item.zone,
           device: item.name ?? '', deviceId: item.deviceId, state: row.state, updated: row.updated,

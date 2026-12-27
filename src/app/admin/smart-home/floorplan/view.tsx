@@ -166,7 +166,7 @@ function Inspector({ device, nodes, data, isStale, readOnly, refresh, close }: I
         }) : ['单根隐形杆']),
         ...values.filter(v => v.domain === 'light').map(v => '照明 ' + value(v)),
       ].join(' · ')}</p>}
-      {item.model === 'heaterCabinet' && <p>{values.slice(1).map(entity => {
+      {item.model === 'waterHeater' && <p>{values.slice(1).map(entity => {
         if (entity.name.endsWith('进水温度')) return '进水 ' + value(entity);
         if (entity.name.includes('水流量')) return '水流量 ' + value(entity) +
           (!entity.unit && Number.isFinite(Number(entity.state)) ? ' L/min' : '');
