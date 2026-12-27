@@ -6,6 +6,9 @@
   color: var(--u5-ink);
   font-size: 14px;
 }
+.page :is(h1, h2, p) {
+  margin: 0;
+}
 .page small,
 .note,
 .axis,
@@ -55,6 +58,9 @@
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pair > :only-child {
+  grid-column: 1 / -1;
 }
 .metrics {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -181,6 +187,11 @@
   display: grid;
   gap: 6px;
   margin-top: auto;
+}
+.trend .head > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
 }
 .bars {
   height: 100px;

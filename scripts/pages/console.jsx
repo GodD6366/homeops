@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import '@/app/console-controls.css';
 import '@/app/homelab.css';
 import './console.css';
 import SmartHome from '@/app/admin/smart-home/view';

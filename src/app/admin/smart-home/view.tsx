@@ -161,7 +161,7 @@ function Trend({ entity, readings }: TrendProps) {
     <div className={styles.trend}>
       <div className={styles.head}>
         <span>
-          {fmt(active.time)}　
+          {fmt(active.time)}
           <b className="u5-mono">
             {active.value} {entity.unit}
           </b>

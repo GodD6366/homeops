@@ -169,13 +169,13 @@ export function demoHouse(layout: Layout, mesh: MeshSnapshot, now: number) {
     history[id] = readings;
     entities.push({
       id,
-      name,
+      name: category === '环境' ? '环境参数 ' + name : name,
       unit,
       category,
       area,
       deviceId,
       domain: 'sensor',
-      device: name,
+      device: category === '环境' ? area + ' ' + name : name,
       details: {},
       state: String(readings[167].value),
       updated: now,
@@ -185,9 +185,9 @@ export function demoHouse(layout: Layout, mesh: MeshSnapshot, now: number) {
   sensor('家庭电表 本月用电量', 'kWh', 108, '能源', areas[0]);
   sensor('家庭电表 上一日用电量', 'kWh', 7, '能源', areas[0]);
   for (const [i, area] of areas.entries()) {
-    sensor(area + ' 温度', '°C', 22 + i, '环境', area);
-    sensor(area + ' 湿度', '%', 48 + i, '环境', area);
-    sensor(area + ' PM2.5', 'μg/m³', 11 + i, '环境', area);
+    sensor('温度', '°C', 22 + i, '环境', area);
+    sensor('湿度', '%', 48 + i, '环境', area);
+    sensor('PM2.5', 'μg/m³', 11 + i, '环境', area);
   }
   const filter = sensor('净化器 滤芯余量', '%', 12, '维护', purifier.zone);
   const snapshot: SmartHomeSnapshot = {

@@ -5,6 +5,7 @@ import SessionKeepAlive from '@/app/components/SessionKeepAlive';
 import { ThemeProvider } from '@/app/components/ThemeProvider';
 import PwaRegister from './pwa-register';
 import "./globals.css";
+import "./console-controls.css";
 import "./homelab.css";
 
 import type { Metadata, Viewport } from "next";
