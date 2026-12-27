@@ -9,6 +9,7 @@ import { createLighting } from '@/app/admin/smart-home/floorplan/lighting';
 import { createMirror } from '@/app/admin/smart-home/floorplan/mirror';
 import { createFurnitureLayer, inRoom, isCeiling, makeApartment, makeStructure, WALL_HEIGHT } from '@/app/admin/smart-home/floorplan/models';
 import { projectNetwork } from '@/app/admin/smart-home/floorplan/network-labels';
+import { createSceneBackdrop } from '@/app/admin/smart-home/floorplan/scene-backdrop';
 import { createWalk } from '@/app/admin/smart-home/floorplan/walk';
 import { isPassage } from '@/app/admin/smart-home/floorplan/walk-doors';
 import { makeWiring } from '@/app/admin/smart-home/floorplan/wiring';
@@ -19,12 +20,14 @@ import type { HomePlan, Survey } from '@/app/server/smart-home/floorplan';
 import type { DevicePose } from '@/app/server/smart-home/placement';
 import type { StageState } from '@/app/types/smart-home.type';
 
-type Apartment = ReturnType<typeof makeApartment>;
+export { makeApartment };
+export type PickDevice = (id: string, isRoute: boolean) => void;
+type Apartment = Awaited<ReturnType<typeof makeApartment>>;
 
 /** 给地面烘焙砖缝、踢脚线和家具底部的柔和接触阴影。 */
-function finishFloor(plan: HomePlan, root: THREE.Group, objects: Apartment['objects']) {
+function finishFloor(mobile: boolean, plan: HomePlan, root: THREE.Group, objects: Apartment['objects']) {
   const canvas = document.createElement('canvas');
-  canvas.width = 2048;
+  canvas.width = mobile ? 1280 : 2048;
   canvas.height = Math.min(3072, Math.round(canvas.width * plan.heightMm / plan.widthMm));
   const ctx = canvas.getContext('2d')!;
   const sx = canvas.width * 1000 / plan.widthMm, sz = canvas.height * 1000 / plan.heightMm;
@@ -73,7 +76,7 @@ function finishFloor(plan: HomePlan, root: THREE.Group, objects: Apartment['obje
     }
     ctx.restore();
   }
-  ctx.filter = 'blur(12px)';
+  ctx.filter = mobile ? 'blur(7.5px)' : 'blur(12px)';
   ctx.fillStyle = 'rgba(48,34,30,.26)';
   for (const wall of plan.walls) {
     ctx.fillRect(Math.min(wall.x1, wall.x2) / 1000 - .116, Math.min(wall.y1, wall.y2) / 1000 - .116,
@@ -98,9 +101,9 @@ function finishFloor(plan: HomePlan, root: THREE.Group, objects: Apartment['obje
 }
 
 /** 静态场景按需绘制，HA 的刷新不会重新创建 WebGL 上下文。 */
-export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, plan: HomePlan, pick?: (id: string, isRoute: boolean) => void) {
+export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, plan: HomePlan, apartment: Apartment, pick?: PickDevice) {
+  const mobile = matchMedia('(any-pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  const apartment = makeApartment(plan, false);
   const { root, objects } = apartment;
   const mirrors = plan.items.filter(item => item.model === 'fullMirror' ||
     (item.model === 'mirrorCabinet' && item.variant === 'halo')).map(item => ({
@@ -163,7 +166,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     }
     structure = makeStructure(part, !!walk);
     root.add(structure);
-    floor = finishFloor(part, structure, objects);
+    floor = finishFloor(mobile, part, structure, objects);
   }
   const scene = new THREE.Scene();
   let wiring: ReturnType<typeof makeWiring> | undefined;
@@ -187,7 +190,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
   const extent = Math.hypot(width, depth) / 2 + 1;
   Object.assign(sun.shadow.camera, { left: -extent, right: extent, top: extent, bottom: -extent, near: .1, far: 42 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048);
   sun.shadow.normalBias = .009;
   sun.shadow.bias = -.00015;
   sun.shadow.radius = 3;
@@ -252,10 +255,11 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     .map(p => ({ item: p, mesh: objects.get(p.id)!, normal: new THREE.Vector3(0, 0, 1).applyAxisAngle(
       new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(p.yaw)) }));
   const direction = new THREE.Vector3();
+  let viewWidth = 0, viewHeight = 0;
   function place(button: HTMLButtonElement, x: number, y: number, active: boolean) {
     button.style.left = x + 'px';
     button.style.top = y + 'px';
-    button.style.setProperty('--offset', Math.max(90 - x, Math.min(0, canvas.clientWidth - x - 90)) + 'px');
+    button.style.setProperty('--offset', Math.max(90 - x, Math.min(0, viewWidth - x - 90)) + 'px');
     if (active) placeCard(x, y);
   }
   function placeCard(x: number, y: number) {
@@ -263,9 +267,9 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     if (!parent) return;
     parent.style.setProperty('--pin-x', x + 'px');
     parent.style.setProperty('--pin-y', y + 'px');
-    const width = canvas.clientWidth;
+    const width = viewWidth;
     const leftHalf = x < width / 2;
-    const fitsOutside = activeLayers?.hidePins && canvas.clientHeight > 540 && Math.min(x, width - x) > 406;
+    const fitsOutside = activeLayers?.hidePins && viewHeight > 540 && Math.min(x, width - x) > 406;
     parent.dataset.side = fitsOutside === leftHalf ? 'left' : 'right';
   }
   let handle: HTMLElement | undefined;
@@ -275,7 +279,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     const mesh = objects.get(selected);
     handle.hidden = !mesh?.visible;
     if (!mesh?.visible) return;
-    const w = canvas.clientWidth / 2, h = canvas.clientHeight / 2;
+    const w = viewWidth / 2, h = viewHeight / 2;
     const center = mesh.position.clone().project(camera);
     const front = new THREE.Vector3(0, 0, 1).applyQuaternion(mesh.quaternion).add(mesh.position).project(camera);
     const angle = Math.atan2((center.y - front.y) * h, (front.x - center.x) * w);
@@ -283,13 +287,28 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     handle.style.top = (1 - center.y) * h + 'px';
     handle.style.setProperty('--angle', angle + 'rad');
   }
-  // 动画帧只画 WebGL，不重复做投影避让、DOM 更新和阴影计算。
-  function paint(refreshMirror = true) {
+  let motionFrame = 0, settleTimer = 0;
+  let shadowsDirty = false;
+  let backdrop: ReturnType<typeof createSceneBackdrop> | undefined;
+  // 只有独立的设备动效帧可复用底图。镜头、光照、选中或图层变化均重画。
+  function paint(animationOnly = false) {
     if (handle) positionHandle();
-    if (refreshMirror && !walk?.previewScene) {
+    if (!animationOnly && !settleTimer && !walk?.previewScene) {
       for (const { reflection } of mirrors) reflection.render(renderer, scene, walk?.camera ?? camera, walk?.reflectPlayer);
     }
-    renderer.render(walk?.previewScene ?? scene, walk?.camera ?? camera);
+    if (!walk && !settleTimer && activity.animated && canvas.width * canvas.height <= 2_500_000) {
+      if (!animationOnly || !backdrop) {
+        backdrop ??= createSceneBackdrop(renderer);
+        backdrop.capture(scene, camera, activity.root);
+      }
+      backdrop.draw(activity.root, camera);
+    } else {
+      if (backdrop && !settleTimer) {
+        backdrop.dispose();
+        backdrop = undefined;
+      }
+      renderer.render(walk?.previewScene ?? scene, walk?.camera ?? camera);
+    }
     if (wiring?.root.visible) {
       // 在原相机下只清空深度，管路透过家具可见，保留户型材质和实时灯光。
       renderer.autoClear = false;
@@ -301,7 +320,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
   const activity = createActivityLayer(scene, camera, () => {
     // 行走时由相机帧统一绘制设备特效，避免同一帧提交两次全屋渲染。
     // 空调等独立动效不需要每帧重绘静止的穿衣镜。
-    if (!walk?.hasPendingFrame && !walk?.previewScene) paint(false);
+    if (!motionFrame && !settleTimer && !walk?.hasPendingFrame && !walk?.previewScene) paint(true);
   });
   function render() {
     direction.subVectors(camera.position, controls.target).normalize();
@@ -322,19 +341,25 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
         mat.needsUpdate = true;
         mesh.castShadow = !transparent;
         for (const part of mesh.children) part.castShadow = !transparent;
-        renderer.shadowMap.needsUpdate = true;
+        if (settleTimer) shadowsDirty = true;
+        else renderer.shadowMap.needsUpdate = true;
       }
     }
+    if (shadowsDirty && !settleTimer) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowsDirty = false;
+    }
     if (walk) {
-      walk.resize(canvas.clientWidth / Math.max(1, canvas.clientHeight));
+      walk.resize(viewWidth / Math.max(1, viewHeight));
       return;
     }
-    if (wiring?.root.visible) wiring.resize(canvas.clientWidth * camera.zoom / (camera.right - camera.left));
-    paint();
+    if (wiring?.root.visible) wiring.resize(viewWidth * camera.zoom / (camera.right - camera.left));
+    camera.updateMatrixWorld();
     activity.project();
+    paint();
     // 以设备顶部的投影为准，密集点位沿最近的空隙错开，避免手机上按钮相互覆盖。
     const placed: { x: number; y: number; extra: number }[] = [];
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = viewWidth, h = viewHeight;
     const layer = markers.dataset.layer;
     if (measuring || wiring?.root.visible) {
       const scale = w * camera.zoom / (camera.right - camera.left) / 1000;
@@ -374,7 +399,12 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     const occupied = (x: number, y: number, extra: number) =>
       x < margin + extra || x > w - margin - extra || y < margin || y > bottom ||
       badges.some(b => Math.abs(b.x - x) < b.half + margin + extra && Math.abs(b.y - y) < 18 + margin) ||
-      placed.some(p => Math.hypot(Math.max(0, Math.abs(p.x - x) - p.extra - extra), p.y - y) < spacing - .1);
+      placed.some(p => {
+        const dy = p.y - y;
+        if (Math.abs(dy) >= spacing) return false;
+        const dx = Math.max(0, Math.abs(p.x - x) - p.extra - extra);
+        return dx * dx + dy * dy < (spacing - .1) ** 2;
+      });
     // 先放较宽的温度标记，避免被相邻灯位挤到出风口上。
     for (const { id, button, point, item } of pins) {
       const active = id === selected;
@@ -413,7 +443,39 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
       place(button, pt.x, pt.y, active);
     }
   }
+  // 限制触屏设备的像素总量，尤其是高分屏平板。文字和按钮始终按原生尺寸布局。
+  function sizeBuffer(moving: boolean) {
+    const pixels = viewWidth * viewHeight;
+    const budget = walk ? 1_800_000 : !mobile ? Infinity : moving ? 950_000 : 2_400_000;
+    const ratio = Math.min(devicePixelRatio, walk ? 1.5 : mobile && moving ? 1.25 : 2,
+      Math.sqrt(budget / pixels), 2800 / Math.max(viewWidth, viewHeight));
+    if (renderer.getPixelRatio() !== ratio || canvas.width !== Math.floor(viewWidth * ratio) ||
+        canvas.height !== Math.floor(viewHeight * ratio)) {
+      renderer.setDrawingBufferSize(viewWidth, viewHeight, ratio);
+    }
+  }
+  function cancelMotion() {
+    cancelAnimationFrame(motionFrame);
+    clearTimeout(settleTimer);
+    motionFrame = settleTimer = 0;
+  }
+  // 双指操作会在一帧内多次改变相机。合并为一次投影，松手后再更新镜像与精细阴影。
+  function changeCamera() {
+    if (motionFrame || walk) return;
+    motionFrame = requestAnimationFrame(() => {
+      motionFrame = 0;
+      if (!settleTimer) sizeBuffer(true);
+      clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        sizeBuffer(false);
+        render();
+      }, 150);
+      render();
+    });
+  }
   function resize() {
+    cancelMotion();
     const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
     const aspect = w / h;
     // 正投影需在四条尺寸链之外给触控工具留白。放大后标注和墙线共享相机。
@@ -427,10 +489,9 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     camera.top = viewport;
     camera.bottom = -viewport;
     camera.updateProjectionMatrix();
-    // 只限制漫游的 3D 缓冲区，文字、准星和小地图仍按屏幕原生分辨率绘制。
-    const ratio = walk ? Math.min(devicePixelRatio, 1.5, Math.sqrt(1_800_000 / (w * h)))
-      : Math.min(devicePixelRatio, 2, 2800 / Math.max(w, h));
-    renderer.setDrawingBufferSize(w, h, ratio);
+    viewWidth = w;
+    viewHeight = h;
+    sizeBuffer(false);
     render();
   }
   function tint(id: string) {
@@ -616,8 +677,10 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', end);
   }
-  controls.addEventListener('change', render);
-  const observer = new ResizeObserver(resize);
+  controls.addEventListener('change', changeCamera);
+  const observer = new ResizeObserver(() => {
+    if (canvas.clientWidth !== viewWidth || canvas.clientHeight !== viewHeight) resize();
+  });
   observer.observe(canvas);
 
   return {
@@ -725,8 +788,10 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
       ambient.intensity = day ? (walk ? 1.36 : 1.65) : .95;
       sun.color.setHex(day ? 0xfff5e4 : 0x9fb6ff);
       sun.intensity = day ? 1.52 : .77;
+      // 首次取景或进出漫游时，紧接着的 focus 会按目标房间同步并绘制。
+      if (section === undefined) return;
       layers();
-      if (furnitureChanged && section !== undefined) {
+      if (furnitureChanged) {
         section = undefined;
         changeSection(zone);
       }
@@ -742,7 +807,9 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
       canvas.removeEventListener('pointerdown', begin);
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', end);
-      controls.removeEventListener('change', render);
+      controls.removeEventListener('change', changeCamera);
+      cancelMotion();
+      backdrop?.dispose();
       controls.dispose();
       activity.dispose();
       for (const { reflection } of mirrors) reflection.dispose();

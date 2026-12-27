@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from 'react';
 import styles from '@/app/admin/smart-home/floorplan/plan.module.css';
 import { useTheme } from '@/app/components/ThemeProvider';
 
-import type { createStage } from '@/app/admin/smart-home/floorplan/stage';
+import type { createStage, PickDevice } from '@/app/admin/smart-home/floorplan/stage';
 import type { HomePlan } from '@/app/server/smart-home/floorplan';
 
 /** 两种视图共用渲染生命周期。只读页不传拾取回调，只响应相机手势。 */
-export function useFloorplanStage(plan: HomePlan, choose?: Parameters<typeof createStage>[3]) {
+export function useFloorplanStage(plan: HomePlan, choose?: PickDevice) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const markers = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<ReturnType<typeof createStage> | null>(null);
@@ -18,23 +18,25 @@ export function useFloorplanStage(plan: HomePlan, choose?: Parameters<typeof cre
   useEffect(() => {
     const node = canvas.current, overlay = markers.current;
     if (!node || !overlay || failed) return;
-    let cancelled = false;
+    const controller = new AbortController();
     let scene: ReturnType<typeof createStage> | undefined;
     const fail = () => setFailed(true);
     node.addEventListener('webglcontextlost', fail);
     async function boot() {
       try {
-        const { createStage } = await import('@/app/admin/smart-home/floorplan/stage');
-        if (cancelled) return;
-        scene = createStage(node!, overlay!, plan, choose);
+        const { createStage, makeApartment } = await import('@/app/admin/smart-home/floorplan/stage');
+        if (controller.signal.aborted) return;
+        const apartment = await makeApartment(plan, controller.signal);
+        if (controller.signal.aborted) return;
+        scene = createStage(node!, overlay!, plan, apartment, choose);
         setStage(scene);
       } catch {
-        if (!cancelled) fail();
+        if (!controller.signal.aborted) fail();
       }
     }
     void boot();
     return () => {
-      cancelled = true;
+      controller.abort();
       node.removeEventListener('webglcontextlost', fail);
       setStage(null);
       scene?.dispose();

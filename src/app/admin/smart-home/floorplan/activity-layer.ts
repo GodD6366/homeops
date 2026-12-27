@@ -13,6 +13,8 @@ interface Instance {
 
 /** 特效不进入家具包围盒、阴影和拾取树。仅在屏内有运行中的设备时驱动 WebGL。 */
 export function createActivityLayer(scene: THREE.Scene, camera: THREE.Camera, paint: () => void) {
+  const root = new THREE.Group();
+  scene.add(root);
   const instances = new Map<string, Instance>();
   const visible: Instance[] = [];
   const frustum = new THREE.Frustum();
@@ -44,6 +46,8 @@ export function createActivityLayer(scene: THREE.Scene, camera: THREE.Camera, pa
   reduced.addEventListener('change', schedule);
 
   return {
+    root,
+    get animated() { return visible.length > 0 && !reduced.matches; },
     sync(item: Placement, mesh: ModelMesh, state?: ModelEffect) {
       const old = instances.get(item.id);
       if (old && old.state.kind === state?.kind && old.state.strength === state.strength &&
@@ -57,7 +61,7 @@ export function createActivityLayer(scene: THREE.Scene, camera: THREE.Camera, pa
       effect.root.position.copy(mesh.position);
       effect.root.quaternion.copy(mesh.quaternion);
       effect.update(seconds);
-      scene.add(effect.root);
+      root.add(effect.root);
       instances.set(item.id, { state, effect, bounds: new THREE.Box3().setFromObject(effect.root) });
     },
     project(view = camera) {
@@ -73,6 +77,7 @@ export function createActivityLayer(scene: THREE.Scene, camera: THREE.Camera, pa
       document.removeEventListener('visibilitychange', schedule);
       reduced.removeEventListener('change', schedule);
       for (const { effect } of instances.values()) effect.dispose();
+      root.removeFromParent();
       instances.clear();
       visible.length = 0;
     },

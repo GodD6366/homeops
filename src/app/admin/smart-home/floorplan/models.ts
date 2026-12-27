@@ -216,9 +216,10 @@ export function makeStructure(plan: HomePlan, walking = false) {
   return root;
 }
 
-export function makeApartment(plan: HomePlan, includeStructure = true) {
+/** 分批构建网格，允许浏览器在加载时响应返回和切换页面；此时尚未创建 GPU 资源。 */
+export async function makeApartment(plan: HomePlan, signal: AbortSignal) {
   const root = new THREE.Group();
-  if (includeStructure) root.add(makeStructure(plan));
+  let started = performance.now();
   const objects = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>();
   for (const item of plan.items) {
     const { model, width, height, depth, variant } = item;
@@ -228,6 +229,11 @@ export function makeApartment(plan: HomePlan, includeStructure = true) {
     mesh.name = item.name ?? item.id;
     root.add(mesh);
     objects.set(item.id, mesh);
+    if (performance.now() - started >= 12) {
+      await new Promise<void>(resolve => setTimeout(resolve, 0));
+      signal.throwIfAborted();
+      started = performance.now();
+    }
   }
   return { root, objects };
 }
