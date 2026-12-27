@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 
-import { component, createCompactGeometry, createModel, OAK, parts } from 'openhome-3d';
+import { cabinetWithSinks, component, createCompactGeometry, createModel, OAK, parts } from 'openhome-3d';
 
 import type { ModelMesh } from 'openhome-3d';
 import type { MapLayers } from '@/app/admin/smart-home/floorplan/map-layers';
 import type { HomePlan, Placement } from '@/app/server/smart-home/floorplan';
+import type { DevicePose } from '@/app/server/smart-home/placement';
 
 export const isCeiling = (item: Placement) => !!component(item.model).overhead;
 /** 组合视角明确列出所属区域，避免后加入的房间出现在公共区域。 */
@@ -32,6 +33,26 @@ const FLOOR_COLORS: Readonly<Record<string, number>> = {
   tile: 0xf8fbff,
 };
 
+const isDevice = (item: Placement) => !!(item.name || item.deviceId || item.readings.length);
+
+/** 用柜体局部坐标描述开孔。只匹配安装在本层台面上的槽，分享视图改写 ID 后也有效。 */
+function definitionFor(item: Placement, items: Placement[], simple = false) {
+  if (item.model !== 'cabinet') return component(item.model);
+  const angle = THREE.MathUtils.degToRad(item.yaw);
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const top = item.base + (simple ? item.height ?? 900 : 900);
+  const sinks = items.filter(sink => sink.model === 'sink' && Math.abs(sink.base - top) <= 10 &&
+    (!simple || isDevice(sink)));
+  if (!sinks.length) return component(item.model);
+  return cabinetWithSinks(sinks.map(sink => {
+    const dx = sink.x - item.x, dz = sink.z - item.z;
+    return {
+      x: dx * cos - dz * sin, z: dx * sin + dz * cos, yaw: sink.yaw - item.yaw,
+      width: sink.width, depth: sink.depth,
+    };
+  }));
+}
+
 /** 可查看的模型也属于设备，包括只读设备和仅接入网络的电脑。顶灯由独立图层控制。 */
 export function createFurnitureLayer(items: Placement[], objects: Map<string, ModelMesh>) {
   // 电视柜后沿的网口在柜内，保留布线坐标，不在柜面上方画面板。分享图会改写 ID，按位置判断。
@@ -40,14 +61,29 @@ export function createFurnitureLayer(items: Placement[], objects: Map<string, Mo
   const profiles = items.filter(item => item.model !== 'networkOutlet' ||
     !cabinets.some(box => box.containsPoint(objects.get(item.id)!.position))).map(item => {
     const mesh = objects.get(item.id)!;
-    const definition = component(item.model);
-    const device = !!(item.name || item.deviceId || item.readings.length);
+    const definition = definitionFor(item, items, true);
+    const device = isDevice(item);
     return { item, mesh, definition, device, full: mesh.geometry };
   });
   const reduced = new Map<string, THREE.BufferGeometry>();
   const visible = new Set<string>();
+  const counters = profiles.filter(p => p.item.model === 'cabinet');
+  const mounts = items.filter(item => item.model === 'sink' || item.model === 'cabinet').map(item => ({ ...item }));
   return {
     visible,
+    // 编辑器始终使用完整模型；移动时只替换柜体几何，保持选取对象和材质不变。
+    previewMount(id: string, pose: DevicePose) {
+      const moved = mounts.find(item => item.id === id);
+      if (!moved) return;
+      Object.assign(moved, pose);
+      for (const profile of counters) {
+        const spec = mounts.find(item => item.id === profile.item.id)!;
+        const replacement = createModel(spec, definitionFor(spec, mounts));
+        replacement.material.dispose();
+        profile.full.dispose();
+        profile.mesh.geometry = profile.full = replacement.geometry;
+      }
+    },
     apply(mode: MapLayers['furniture']) {
       visible.clear();
       for (const { item, mesh, definition, device, full } of profiles) {
@@ -223,7 +259,7 @@ export async function makeApartment(plan: HomePlan, signal: AbortSignal) {
   const objects = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>();
   for (const item of plan.items) {
     const { model, width, height, depth, variant } = item;
-    const mesh = createModel({ model, width, height, depth, variant });
+    const mesh = createModel({ model, width, height, depth, variant }, definitionFor(item, plan.items));
     mesh.rotation.y = THREE.MathUtils.degToRad(item.yaw);
     mesh.position.set(item.x / 1000, item.base / 1000, item.z / 1000);
     mesh.name = item.name ?? item.id;

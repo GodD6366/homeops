@@ -685,7 +685,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
 
   return {
     focus,
-    // 编辑态只移动现有网格，保存后由新户型重建碰撞、灯光与标记。
+    // 编辑态预览位置与台面开孔，保存后由新户型重建碰撞、灯光与标记。
     editorHandle(element?: HTMLElement) {
       handle = element;
       positionHandle();
@@ -695,6 +695,7 @@ export function createStage(canvas: HTMLCanvasElement, markers: HTMLElement, pla
       if (!mesh) return;
       mesh.position.set(pose.x / 1000, pose.base / 1000, pose.z / 1000);
       mesh.rotation.y = THREE.MathUtils.degToRad(pose.yaw);
+      furniture.previewMount(id, pose);
       screens.find(s => s.item.id === id)?.normal.set(0, 0, 1).applyQuaternion(mesh.quaternion);
       renderer.shadowMap.needsUpdate = true;
       render();
