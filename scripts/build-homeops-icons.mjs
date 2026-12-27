@@ -10,8 +10,11 @@ const maskable = icon
   .replace('</svg>', '  </g>\n</svg>');
 const png = (svg, size) => sharp(Buffer.from(svg), { density: 576 }).resize(size, size).png().toBuffer();
 await writeFile(new URL('public/icon-maskable.svg', root), maskable);
-await writeFile(new URL('public/icon-192.png', root), await png(icon, 192));
-await writeFile(new URL('public/icon-512.png', root), await png(maskable, 512));
+// 主屏幕图标使用带底色的版本并输出 RGB，避免系统将透明区域显示为黑色。
+for (const [name, size] of [['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512]]) {
+  const image = sharp(Buffer.from(maskable)).resize(size, size).removeAlpha();
+  await writeFile(new URL('public/' + name + '.png', root), await image.png().toBuffer());
+}
 
 // ICO 目录指向各自尺寸的 PNG，避免浏览器在标签页中缩小大图。
 const sizes = [16, 32, 48, 64, 256];

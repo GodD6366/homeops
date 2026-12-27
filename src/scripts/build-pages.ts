@@ -25,6 +25,7 @@ writeFileSync(out + '/demo.css', [
   readFileSync('scripts/pages/demo.css', 'utf8'),
 ].join('\n'));
 copyFileSync('public/icon.svg', out + '/icon.svg');
+copyFileSync('public/apple-touch-icon.png', out + '/apple-touch-icon.png');
 copyFileSync('LICENSE', out + '/LICENSE');
 const notices = ['three', 'react', 'react-dom', 'lucide-react'].map(
   (name) => name + '\n' + readFileSync('node_modules/' + name + '/LICENSE', 'utf8'),
@@ -128,7 +129,7 @@ void build({
   if (serverInput) throw new Error('浏览器包引入了服务端代码 ' + serverInput);
 
   const files = ['.nojekyll', 'index.html', 'console.html', 'dashboard.html', 'demo.css', 'demo.js',
-    'console.css', 'console.js', 'icon.svg', 'fixture.js', 'LICENSE', 'LICENSE.txt'];
+    'console.css', 'console.js', 'icon.svg', 'apple-touch-icon.png', 'fixture.js', 'LICENSE', 'LICENSE.txt'];
   const entries = readdirSync(out, { withFileTypes: true });
   if (entries.length !== files.length || entries.some(entry => !entry.isFile() || !files.includes(entry.name))) {
     throw new Error('发布目录与静态资源清单不一致');
