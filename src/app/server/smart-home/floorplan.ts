@@ -32,6 +32,7 @@ const placement = z.object({
   name: z.string().optional(),
   note: z.string().optional(),
   deviceId: z.string().optional(),
+  infraHostId: z.string().trim().min(1).max(160).optional(),
   readings: z.array(z.string()).default([]),
   channels: z.partialRecord(z.enum(BINDINGS), z.string().min(1)).optional(),
 });
