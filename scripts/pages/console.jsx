@@ -193,9 +193,11 @@ window.fetch = async (input, init = {}) => {
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <ConsoleLoading label="正在加载模块…" />
-    </div>
+    <main style={{ flex: 1, minWidth: 0, width: '100%' }}>
+      <div className="u5-page homeopsTheme">
+        <ConsoleLoading label="正在加载模块…" />
+      </div>
+    </main>
   );
 }
 
