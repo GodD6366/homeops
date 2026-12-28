@@ -150,7 +150,11 @@ export default function Topology({
   const groupPanelRef = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [index, setIndex] = useState(0);
-  const [dual, setDual] = useState(false);
+  const needsDnsForProxy = Boolean(
+    result && (result.directRule === 'chn' || result.dnsRule.startsWith('未命中 gfwlist')),
+  );
+  const [dualOverride, setDualOverride] = useState<boolean | null>(null);
+  const dual = dualOverride ?? needsDnsForProxy;
   const [groupQuery, setGroupQuery] = useState('');
   const [drag, setDrag] = useState<Drag | null>(null);
 
@@ -545,7 +549,7 @@ export default function Topology({
                 type="checkbox"
                 checked={dual}
                 disabled={writing}
-                onChange={event => setDual(event.target.checked)}
+                onChange={event => setDualOverride(event.target.checked)}
               />
               选组时联动加入 ChinaDNS-NG GFW 列表
             </label>
@@ -582,7 +586,11 @@ export default function Topology({
           <div className={s.groupsHeader}>
             <div className={s.groupsCaption}>
               Mihomo 策略组
-              <small>{groups.length} 组 · {dual ? '联动写入 DNS + 策略' : '仅修改 Mihomo 策略'}</small>
+              <small>
+                {groups.length} 组 · {dual
+                  ? (needsDnsForProxy ? '当前走国内直连，选组将自动联动写入 GFW 列表' : '联动写入 DNS + 策略')
+                  : '仅修改 Mihomo 策略'}
+              </small>
             </div>
             {groups.length > 8 && (
               <label className={s.groupFilterBox}>

@@ -116,7 +116,7 @@ if [ "$stage" != dns ]; then
   mihomo -t -d "$run" -f "$t/y.new" >"$t/check" 2>&1 || fail mihomo-validation
  fi
 fi
-if [ "$cy$cg" = 00 ]; then echo '{"ok":true}'; exit 0; fi
+if [ "$cy$cg" = 00 ]; then echo '{"ok":true,"unchanged":true}'; exit 0; fi
 u commit nikki && [ ! -s "$t/delta/nikki" ] && ! cmp -s "$t/old" "$t/nikki" || fail uci-stage
 cmp -s "$conf" "$t/old" && cmp -s "$yaml" "$t/y.old" && cmp -s "$gfw" "$t/g.old" &&
  [ -z "$(uci -q changes nikki)" ] || fail concurrent-change

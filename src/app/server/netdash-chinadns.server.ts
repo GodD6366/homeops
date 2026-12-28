@@ -3,6 +3,7 @@ import { parse as parseDomain } from 'tldts';
 import { z } from 'zod';
 
 import { getResolvedAppSetting } from '@/app/server/app-config.server';
+import { getConfiguredAdGuardClient } from '@/app/server/netdash-adguard.server';
 import { getNetDashSwrCachedResult, invalidateNetDashCache, NETDASH_CACHE_KEYS } from '@/app/server/netdash-cache.server';
 import { executeOpenWrtUbus } from '@/app/server/netdash-openwrt.server';
 import type { AuthContext } from '@/app/server/auth/guard.server';
@@ -451,6 +452,11 @@ export async function manageChinaDnsDomain(
   }
   if (result.ok !== true) {
     throw new Error('路由器未确认分流域名变更，请刷新核对当前状态');
+  }
+
+  if (result.unchanged !== true) {
+    const adg = await getConfiguredAdGuardClient().catch(() => null);
+    if (adg) await adg.clearCache();
   }
 
   invalidateNetDashCache(NETDASH_CACHE_KEYS.chinadns, NETDASH_CACHE_KEYS.flows, NETDASH_CACHE_KEYS.aggregate);

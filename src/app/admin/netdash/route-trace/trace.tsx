@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ChevronDown,
@@ -52,6 +53,23 @@ function pathText(trace: RouteTraceResult): string {
     ? `宽带直连 · ${trace.direct.wan} · ${trace.direct.address}`
     : observedPaths(trace).map(path => path.join(' → ')).join('；')
       || (trace.directRule === 'chn' ? '宽带直连（国内规则）' : '出口未确认');
+}
+
+function isDirectByChinaDns(trace: RouteTraceResult): boolean {
+  return trace.directRule === 'chn' || trace.dnsRule.startsWith('未命中 gfwlist');
+}
+
+function hasWriteChange(prev: RouteTraceResult | undefined, next: RouteTraceResult): boolean {
+  if (next.writeMeta?.unchanged) return false;
+  if (!prev) return true;
+  const prevNg = prev.dnsTopology?.chinaDns?.answer?.addresses.join(',') ?? '';
+  const nextNg = next.dnsTopology?.chinaDns?.answer?.addresses.join(',') ?? '';
+  return (
+    prev.managed !== next.managed
+    || prev.dnsRule !== next.dnsRule
+    || prevNg !== nextNg
+    || pathText(prev) !== pathText(next)
+  );
 }
 
 async function requestTrace(
@@ -298,7 +316,8 @@ export default function Trace({
   const [progress, setProgress] = useState<TraceProgress>();
   const [runId, setRunId] = useState(0);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
+  const [compareOutcome, setCompareOutcome] = useState<{ tone: 'ok' | 'warn'; badge: string } | null>(null);
 
   const result = snapshot?.result;
   const paths = snapshot?.paths ?? [];
@@ -336,10 +355,11 @@ export default function Trace({
     proposedRef.current = undefined;
     setChange(undefined);
     setError('');
-    setNotice('');
+    setNotice(null);
 
     if (isInspect) {
       setBefore(undefined);
+      setCompareOutcome(null);
       setSnapshot(null);
       setRunId(id => id + 1);
       setProgress(undefined);
@@ -356,16 +376,43 @@ export default function Trace({
 
       // 经典大盘拖动传入待确认分组时仅打开确认弹窗，绝不自动写入；URL 深链始终只读。
       if (isInspect && proposedGroup && next.domain === initialDomain) {
-        if (next.groups.includes(proposedGroup)) setChange({ stage: 'policy', policy: proposedGroup });
-        else setError('目标策略组已变化，请重新选择。');
+        if (next.groups.includes(proposedGroup)) {
+          setChange({ stage: isDirectByChinaDns(next) ? 'dual' : 'policy', policy: proposedGroup });
+        } else {
+          setError('目标策略组已变化，请重新选择。');
+        }
       }
 
       if (!isInspect) {
         if (next.domain !== domain) throw new Error('回读域名不一致');
+        const changed = hasWriteChange(result, next);
+        const stillDirect = isDirectByChinaDns(next);
         setBefore(result);
         setRunId(id => id + 1);
         onWritten?.();
-        setNotice('路由器已写入并完成回读。已有连接可能沿用旧规则，请建立新连接后复查。');
+        if (!changed) {
+          setCompareOutcome({ tone: 'warn', badge: '回读无变化' });
+          setNotice({
+            tone: 'warn',
+            text: stage === 'policy' && stillDirect
+              ? '未发生变更：目标策略组与当前托管规则一致，且域名未命中 ChinaDNS-NG GFW 列表，实际流量仍走宽带直连。请勾选「选组时联动加入 ChinaDNS-NG GFW 列表」或点击「加入 GFW 列表」。'
+              : stage === 'policy'
+                ? '目标策略组与当前托管规则一致，路由器未执行新的写入。'
+                : '路由器已完成回读，但托管规则与分流状态均未发生变化。',
+          });
+        } else if (stage === 'policy' && stillDirect) {
+          setCompareOutcome({ tone: 'warn', badge: '策略已写 · 仍走直连' });
+          setNotice({
+            tone: 'warn',
+            text: 'Mihomo 策略规则已写入并回读，但该域名当前未命中 ChinaDNS-NG GFW 列表，实际流量仍走宽带直连。如需切入代理，请点击「加入 GFW 列表」。',
+          });
+        } else {
+          setCompareOutcome({ tone: 'ok', badge: 'OpenWrt 已回读确认' });
+          setNotice({
+            tone: 'ok',
+            text: `路由器已写入并完成回读${next.writeMeta?.adguardCacheCleared ? '（已同步清理 AdGuard Home 缓存）' : ''}。已有连接可能沿用旧规则，请建立新连接后复查。`,
+          });
+        }
       }
 
       setSnapshot({
@@ -484,7 +531,7 @@ export default function Trace({
             disabled={isWriting}
             onChange={event => {
               setInput(event.target.value);
-              setNotice('');
+              setNotice(null);
               setError('');
             }}
           />
@@ -496,7 +543,7 @@ export default function Trace({
               onClick={() => {
                 setInput('');
                 setError('');
-                setNotice('');
+                setNotice(null);
                 inputRef.current?.focus({ preventScroll: true });
               }}
             >
@@ -629,27 +676,33 @@ export default function Trace({
         </div>
       )}
       {notice && (
-        <div className={s.noticeBanner} role="status">
-          <span>{notice}</span>
+        <div className={s.noticeBanner} data-tone={notice.tone} role="status">
+          <span>{notice.text}</span>
         </div>
       )}
 
       {/* 修改前后路由器回读对比 */}
       {result && before && (
-        <section className={s.compareCard} aria-label="修改前后回读对比">
+        <section
+          className={s.compareCard}
+          data-tone={compareOutcome?.tone ?? 'ok'}
+          aria-label="修改前后回读对比"
+        >
           <header className={s.compareHead}>
             <h2>
-              <CheckCircle2 size={16} />
+              {compareOutcome?.tone === 'warn' ? <AlertTriangle size={16} /> : <CheckCircle2 size={16} />}
               规则变更回读对比
             </h2>
-            <span className={s.compareBadge}>OpenWrt 已回读确认</span>
+            <span className={s.compareBadge} data-tone={compareOutcome?.tone ?? 'ok'}>
+              {compareOutcome?.badge ?? 'OpenWrt 已回读确认'}
+            </span>
           </header>
           <div className={s.compareGrid}>
             <div className={s.comparePane}>
               <div className={s.comparePaneTitle}>修改前</div>
               <CompareSummary trace={before} />
             </div>
-            <div className={`${s.comparePane} ${s.comparePaneAfter}`}>
+            <div className={`${s.comparePane} ${s.comparePaneAfter}`} data-tone={compareOutcome?.tone ?? 'ok'}>
               <div className={s.comparePaneTitle}>修改后 · 最新回读</div>
               <CompareSummary trace={result} counterpart={before} />
             </div>

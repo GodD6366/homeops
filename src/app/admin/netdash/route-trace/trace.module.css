@@ -452,6 +452,12 @@
   color: var(--tr-wan);
 }
 
+.noticeBanner[data-tone='warn'] {
+  border-color: var(--tr-warn-border);
+  background: var(--tr-warn-bg);
+  color: var(--tr-warn);
+}
+
 .busyBanner {
   border: 1px solid var(--tr-accent-border);
   background: var(--tr-accent-bg);
@@ -1111,6 +1117,10 @@
   background: var(--tr-panel);
 }
 
+.compareCard[data-tone='warn'] {
+  border-color: var(--tr-warn-border);
+}
+
 .compareHead {
   display: flex;
   align-items: center;
@@ -1133,6 +1143,10 @@
   color: var(--tr-wan);
 }
 
+.page .compareCard[data-tone='warn'] .compareHead h2 svg {
+  color: var(--tr-warn);
+}
+
 .compareBadge {
   padding: 2px 7px;
   border-radius: var(--tr-radius-xs);
@@ -1140,6 +1154,11 @@
   font-weight: 500;
   background: var(--tr-green-bg);
   color: var(--tr-wan);
+}
+
+.compareBadge[data-tone='warn'] {
+  background: var(--tr-warn-bg);
+  color: var(--tr-warn);
 }
 
 .compareGrid {
@@ -1156,6 +1175,10 @@
 
 .comparePaneAfter {
   background: var(--tr-green-bg);
+}
+
+.comparePaneAfter[data-tone='warn'] {
+  background: var(--tr-warn-bg);
 }
 
 .comparePaneTitle {

@@ -107,7 +107,52 @@ export interface AdGuardDashboard {
   filtering: AdGuardFilteringStatus | null;
 }
 
-interface AdGuardRawQuery {
+const ADGUARD_TRACE_CLOCK_SKEW_MS = 5_000;
+const ADGUARD_TRACE_BURST_MS = 1_000;
+
+/**
+ * 筛选本次链路追踪对应的 AdGuard Home 查询日志。
+ * 允许 HomeOps 主机与 OpenWrt 路由器之间存在数秒时钟偏差，并只取窗口内最新一波查询避免混入上一次旧记录。
+ */
+export function selectTraceEvidenceRows(
+  entries: AdGuardRawQuery[],
+  domain: string,
+  resolver: string,
+  since: number,
+  until: number,
+  expectedAddresses?: string[],
+): AdGuardRawQuery[] {
+  const minTime = since - ADGUARD_TRACE_CLOCK_SKEW_MS;
+  const maxTime = until + ADGUARD_TRACE_CLOCK_SKEW_MS;
+  const matched: Array<{ row: AdGuardRawQuery; time: number }> = [];
+  for (const row of entries) {
+    const time = Date.parse(row.time ?? '');
+    if (
+      row.client !== resolver
+      || row.question?.name?.toLowerCase().replace(/\.$/, '') !== domain
+      || !Number.isFinite(time)
+      || time < minTime
+      || time > maxTime
+    ) {
+      continue;
+    }
+    if (expectedAddresses?.length) {
+      // 路由器的 DNS 重定向可能绕开 ADG，补查必须核对同一次 A 记录应答。
+      const matchesExpected = row.question?.type === 'A' && expectedAddresses.every(ip =>
+        row.answer?.some(record => record.type === 'A' && record.value === ip),
+      );
+      if (!matchesExpected) continue;
+    }
+    matched.push({ row, time });
+  }
+  if (matched.length <= 1) return matched.map(item => item.row);
+  const latestTime = matched.reduce((max, item) => (item.time > max ? item.time : max), matched[0].time);
+  return matched
+    .filter(item => latestTime - item.time <= ADGUARD_TRACE_BURST_MS)
+    .map(item => item.row);
+}
+
+export interface AdGuardRawQuery {
   answer?: Array<{ type?: string; value?: string }>;
   cached?: boolean;
   client?: string;
@@ -425,19 +470,18 @@ export class AdGuardClient {
       this.http.get<{ upstream_dns?: string[] }>('/control/dns_info').catch(() => null),
       this.http.get<{ data?: AdGuardRawQuery[] }>('/control/querylog', {
         // 按域名搜索冷门站点时 ADG 可能扫描全部历史，仅读取最近一页并在下方精确匹配。
-        params: { limit: 100 },
+        params: { limit: 200 },
       }).catch(() => null),
     ]);
     if (!status?.running || status.dnsPort !== 53 || !status.dnsAddresses.includes(resolver)) return null;
-    const rows = (log?.data.data ?? []).filter(row => {
-      const time = Date.parse(row.time ?? '');
-      if (row.client !== resolver || row.question?.name?.toLowerCase().replace(/\.$/, '') !== domain ||
-        !Number.isFinite(time) || time < since || time > until) return false;
-      if (!expectedAddresses?.length) return true;
-      // 路由器的 DNS 重定向可能绕开 ADG，补查必须核对同一次 A 记录应答。
-      return row.question.type === 'A' && expectedAddresses.every(ip =>
-        row.answer?.some(record => record.type === 'A' && record.value === ip));
-    });
+    const rows = selectTraceEvidenceRows(
+      log?.data.data ?? [],
+      domain,
+      resolver,
+      since,
+      until,
+      expectedAddresses,
+    );
     return {
       address: `${resolver}:53`,
       observed: rows.length > 0,
@@ -445,6 +489,16 @@ export class AdGuardClient {
       defaultToNg: !!upstream && !!config?.data.upstream_dns?.includes(upstream),
       forwardedToNg: !!upstream && rows.some(row => row.cached === false && row.upstream === upstream),
     };
+  }
+
+  /** 清空 AdGuard Home DNS 缓存，使变更后的 ChinaDNS-NG 分流规则立即对入口解析生效。 */
+  async clearCache(): Promise<boolean> {
+    try {
+      await this.http.post('/control/cache_clear');
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async getDnsConfig(): Promise<AdGuardDnsConfig | null> {

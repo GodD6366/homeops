@@ -124,7 +124,9 @@ export default function RouteMap({
         ? '已转发至 NG'
         : adg?.observed
           ? '收到查询'
-          : '无匹配日志',
+          : adg
+            ? '无匹配日志'
+            : '未连接 ADG',
     icon: ShieldCheck,
     tone: 'dns',
     at: 1,

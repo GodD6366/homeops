@@ -155,6 +155,7 @@ export type RouteTraceResult = z.infer<typeof trace> & {
   directRule?: 'chn';
   probe?: { attempts: number; reason: string };
   proxyProbe?: 'mixed';
+  writeMeta?: { unchanged: boolean; adguardCacheCleared: boolean };
 };
 
 const CHINA_DEFAULT_RULE = '未命中 gfwlist → 默认 chn';
@@ -570,15 +571,26 @@ export async function handleRouteTrace(
   }
 
   let sent = false;
+  let unchanged = false;
+  let adguardCacheCleared = false;
   try {
     if (needsGroup && !(await inspect()).groups.includes(policy)) return fail(400, '策略组不存在，请重新查询');
     if (stage !== 'inspect') {
       sent = true;
       const result = await call({ object: 'homeops.route', method: 'apply', args: { domain, stage, policy }, timeoutMs: 30000 });
       if (result.ok !== true || result.error) return fail(409, '路由器未确认写入，请检查已有规则冲突或服务状态后重新查询');
+      unchanged = result.unchanged === true;
+      // 涉及 ChinaDNS-NG gfwlist 变更时，先清 AdGuard Home 缓存再回读，避免入口仍命中旧公网 IP 缓存。
+      if (!unchanged && stage !== 'policy') {
+        const adg = await getConfiguredAdGuardClient().catch(() => null);
+        if (adg) adguardCacheCleared = await adg.clearCache();
+      }
     }
     const observed = await inspectRoute();
-    if (sent) invalidateNetDashCache(NETDASH_CACHE_KEYS.flows, NETDASH_CACHE_KEYS.aggregate);
+    if (sent) {
+      observed.writeMeta = { unchanged, adguardCacheCleared };
+      invalidateNetDashCache(NETDASH_CACHE_KEYS.flows, NETDASH_CACHE_KEYS.aggregate);
+    }
     return Response.json(observed, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return fail(502, sent ? '操作结果未确认，请先重新查询，不要重复提交' : '无法读取 OpenWrt 链路，请检查路由服务');
