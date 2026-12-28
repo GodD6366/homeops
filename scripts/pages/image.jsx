@@ -6,7 +6,7 @@ const items = GROUPS.flatMap((group) => group.items);
 export default function Image({ src, alt, ...props }) {
   if (src.startsWith('/api/home/icons/')) {
     const id = src.split('?')[0].split('/').pop();
-    const href = demo.fixture.services.find((service) => service.id === id)?.href;
+    const href = demo.fixture.services?.find((service) => service.id === id)?.href;
     const Icon =
       items.find((item) => item.href === href || item.tabs?.some((tab) => tab.href === href))?.icon ?? House;
     return <Icon size={props.width} className={props.className} />;

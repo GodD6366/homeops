@@ -1,29 +1,11 @@
-import fixture from './fixture.js';
-
-// Keep relative ages intact even when the published snapshot is several days old.
-const delta = Date.now() - fixture.generatedAt;
-function shiftTimes(data) {
-  if (!data || typeof data !== 'object') return;
-  for (const [key, value] of Object.entries(data)) {
-    if (
-      typeof value === 'number' &&
-      /(?:At|^t|time|timestamp|updated|rangeEnd|rangeStart)$/.test(key) &&
-      value > 1e12 &&
-      value < 3e12
-    )
-      data[key] += delta;
-    else shiftTimes(value);
-  }
-}
-shiftTimes(fixture.api);
-const offset = Date.now() - fixture.router.updatedAt;
-for (const readings of Object.values(fixture.house.snapshot.history))
-  for (const row of readings) row.time += offset;
-for (const entity of fixture.house.snapshot.entities) entity.updated += offset;
+import { fixture, loadShard, onShardLoaded, shardForApiPath } from './shards';
 
 const { api } = fixture;
 const audit = [];
 const disabled = new Set();
+const infra = '/api/netdash/infra/';
+let hostTemplate = null;
+
 function log(reason) {
   audit.unshift({
     id: audit.length + 1,
@@ -35,26 +17,22 @@ function log(reason) {
     status: 'succeeded',
   });
 }
+
 export const demo = {
   fixture,
   audit,
   disabled,
   log,
-  settings: { tokens: api['/api/v1/admin/security/tokens'].data.tokens },
+  loadShard,
+  settings: { tokens: [] },
 };
 window.demo = demo;
 log('加载演示家庭');
+
 const ok = (data) => Response.json({ success: true, code: 0, data });
-const net = api['/api/netdash?mesh=1'].data;
-const infra = '/api/netdash/infra/';
-const speeds = api['/api/netdash/speedtest'].data;
-const services = api['/api/v1/admin/home/services'].data;
-const features = api['/api/v1/admin/features'].data.features;
-const settings = api['/api/settings'].data;
-const backups = api['/api/v1/admin/backups'].data.backups;
-const template = structuredClone(api[infra + 'servers'].data.hosts[1]);
 
 function sampleSpeed(mode, createdAt) {
+  const speeds = api['/api/netdash/speedtest'].data;
   const record = {
     id: 'demo-' + createdAt,
     mode,
@@ -73,9 +51,22 @@ function sampleSpeed(mode, createdAt) {
   speeds.latestWan = speeds.latestByMode.wan;
   return record;
 }
-for (let i = 6; i > 0; i--) sampleSpeed('wan', Date.now() - i * 3600000);
+
+onShardLoaded('netdash-main', () => {
+  for (let i = 6; i > 0; i--) sampleSpeed('wan', Date.now() - i * 3600000);
+});
+
+onShardLoaded('admin', () => {
+  demo.settings.tokens = api['/api/v1/admin/security/tokens'].data.tokens;
+});
+
+onShardLoaded('infra', () => {
+  hostTemplate = structuredClone(api[infra + 'servers'].data.hosts[1]);
+});
 
 function updateFeature(key, enabled, anonymousRead) {
+  const features = api['/api/v1/admin/features'].data.features;
+  const settings = api['/api/settings'].data;
   const feature = features.find((item) => item.key === key);
   if (!feature) return;
   feature.enabled = enabled;
@@ -133,7 +124,7 @@ function editHost(url, method, body) {
     data.hosts = data.hosts.filter((item) => item.hostId !== id);
     if (method !== 'DELETE' && host.enabled !== false && (row || type === 'servers')) {
       data.hosts.push({
-        ...(row ?? template),
+        ...(row ?? hostTemplate),
         hostId: id,
         hostName: host.name,
         role: host.role,
@@ -180,9 +171,11 @@ function containerRequest(params, body) {
   });
 }
 
-export function request(url, method, body) {
+export async function request(url, method, body) {
   const path = url.pathname;
   const params = url.searchParams;
+  const shard = shardForApiPath(path);
+  if (shard) await loadShard(shard);
   const now = Date.now();
   if (path === '/api/home/status')
     return ok({
@@ -195,7 +188,7 @@ export function request(url, method, body) {
   }
   if (method === 'GET') {
     const key = path + url.search;
-    if (path === '/api/netdash') net.xiaomi.data.updatedAt = now;
+    if (path === '/api/netdash') api['/api/netdash?mesh=1'].data.xiaomi.data.updatedAt = now;
     if (path.startsWith(infra) && api[path]?.data.sampledAt) api[path].data.sampledAt = now;
     if (path === '/api/netdash/dns/adguard' && params.get('view') === 'querylog') {
       const page = api[path + '?view=querylog'].data;
@@ -205,7 +198,7 @@ export function request(url, method, body) {
         items: query ? page.items.filter((row) => JSON.stringify(row).toLowerCase().includes(query)) : page.items,
       });
     }
-    const payload = api[key] ?? api[path] ?? api[Object.keys(api).find((key) => key.startsWith(path + '?'))];
+    const payload = api[key] ?? api[path] ?? api[Object.keys(api).find((k) => k.startsWith(path + '?'))];
     if (payload) return Response.json(payload);
   } else if (path === infra + 'hosts' || path === infra + 'hosts/probe') {
     return editHost(url, method, body);
@@ -213,6 +206,7 @@ export function request(url, method, body) {
     updateFeature(path.split('/').pop(), body.enabled, body.anonymousRead);
     return ok({ taskAction: 'noop' });
   } else if (path === '/api/settings') {
+    const settings = api['/api/settings'].data;
     if (body.feature) {
       const feature = settings.features.find((f) => f.key === body.feature.key);
       if (feature) updateFeature(feature.key, body.feature.reset ? feature.defaultValue : body.feature.value);
@@ -229,15 +223,18 @@ export function request(url, method, body) {
     }
     return ok(settings);
   } else if (path === '/api/v1/admin/home/services') {
+    const services = api['/api/v1/admin/home/services'].data;
     fixture.services = services.cards = body.cards;
     return ok(services);
   } else if (path === '/api/v1/admin/home/groups') {
+    const services = api['/api/v1/admin/home/services'].data;
     fixture.groups = services.groups = api[path].data.groups = body.groups;
     return ok(api[path].data);
   } else if (path === '/api/home/layout') {
     api[path].data.layout.sections = body.sections;
     return ok(api[path].data);
   } else if (path === '/api/v1/admin/backups') {
+    const backups = api['/api/v1/admin/backups'].data.backups;
     if (method === 'DELETE') {
       const ids = params.get('backupId').split(',');
       backups.splice(0, backups.length, ...backups.filter((item) => !ids.includes(item.id)));
@@ -248,6 +245,7 @@ export function request(url, method, body) {
     api[path].data.retainCount = body.retainCount;
     return ok({ ...body, message: '演示保留策略已更新' });
   } else if (path === '/api/netdash/device-owners') {
+    const net = api['/api/netdash?mesh=1'].data;
     const owners = api[path].data;
     if (body.people)
       owners.people = body.people.map((p, order) => ({ ...p, id: p.id || crypto.randomUUID(), order }));
@@ -263,6 +261,7 @@ export function request(url, method, body) {
     api[path].policies[body.mac] = body;
     return Response.json(api[path]);
   } else if (path === '/api/netdash/actions' && body.action === 'rename-device') {
+    const net = api['/api/netdash?mesh=1'].data;
     for (const item of [...net.xiaomi.data.devices, ...net.nikki.data.devices, ...net.recentDevices]) {
       if (item.deviceKey === body.deviceKey || 'mac:' + item.mac === body.deviceKey) item.name = body.name;
     }
