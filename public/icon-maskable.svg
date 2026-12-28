@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
-  <rect width="64" height="64" fill="#F1F6FF"/>
+  <rect width="64" height="64" fill="#FFFFFF"/>
   <g transform="translate(11 11) scale(.65625)">
   <defs>
     <linearGradient id="roof" x1="10" y1="9" x2="49" y2="62" gradientUnits="userSpaceOnUse">

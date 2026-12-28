@@ -6,7 +6,7 @@ import sharp from 'sharp';
 const root = new URL('../', import.meta.url);
 const icon = await readFile(new URL('public/icon.svg', root), 'utf8');
 const maskable = icon
-  .replace('width="64" height="64">', 'width="512" height="512">\n  <rect width="64" height="64" fill="#F1F6FF"/>\n  <g transform="translate(11 11) scale(.65625)">')
+  .replace('width="64" height="64">', 'width="512" height="512">\n  <rect width="64" height="64" fill="#FFFFFF"/>\n  <g transform="translate(11 11) scale(.65625)">')
   .replace('</svg>', '  </g>\n</svg>');
 const png = (svg, size) => sharp(Buffer.from(svg), { density: 576 }).resize(size, size).png().toBuffer();
 await writeFile(new URL('public/icon-maskable.svg', root), maskable);
