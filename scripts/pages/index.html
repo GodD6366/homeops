@@ -17,12 +17,13 @@
     <style>
       body{margin:0;background:#f5f6f8;color:#111827;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
       @media(prefers-color-scheme:dark){body{background:#0b0f17;color:#e5e7eb}}
-      .demo-boot{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
-      .demo-boot-mark{width:40px;height:40px;border-radius:12px;border:2px solid rgba(59,130,246,.22);border-top-color:#3b82f6;animation:demo-spin .8s linear infinite}
-      .demo-boot-title{font-size:15px;font-weight:600;letter-spacing:.01em}
-      .demo-boot-sub{font-size:12px;opacity:.62}
+      .demo-boot{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
+      .demo-boot-logo{width:44px;height:44px;display:block;border-radius:12px;box-shadow:0 6px 18px rgba(0,111,255,.18)}
+      .demo-boot-title{font-size:16px;font-weight:600;letter-spacing:.01em}
+      .demo-boot-sub{display:inline-flex;align-items:center;gap:8px;font-size:13px;opacity:.68}
+      .demo-boot-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(59,130,246,.22);border-top-color:#3b82f6;animation:demo-spin .75s linear infinite;flex:none}
       @keyframes demo-spin{to{transform:rotate(360deg)}}
-      @media(prefers-reduced-motion:reduce){.demo-boot-mark{animation:none}}
+      @media(prefers-reduced-motion:reduce){.demo-boot-spin{animation:none}}
     </style>
     <link rel="stylesheet" href="./globals.css" />
     <link rel="stylesheet" href="./console.css" />
@@ -33,9 +34,23 @@
   <body>
     <div id="root">
       <div class="demo-boot" role="status" aria-live="polite">
-        <div class="demo-boot-mark" aria-hidden="true"></div>
+        <svg class="demo-boot-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+          <defs>
+            <linearGradient id="boot-roof" x1="10" y1="9" x2="49" y2="62" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#179BFF"/>
+              <stop offset=".55" stop-color="#006FFF"/>
+              <stop offset="1" stop-color="#1648DB"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#boot-roof)" d="M26.6 3.9a9 9 0 0 1 10.8 0L58 19.35a10 10 0 0 1 4 8V50a12 12 0 0 1-12 12H14A12 12 0 0 1 2 50V27.35a10 10 0 0 1 4-8Z"/>
+          <path d="M21 24v24m0-12h22v12" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="43" cy="23.5" r="4.9" fill="#68F9DC"/>
+        </svg>
         <div class="demo-boot-title">HomeOps</div>
-        <div class="demo-boot-sub">正在加载演示环境…</div>
+        <div class="demo-boot-sub">
+          <span class="demo-boot-spin" aria-hidden="true"></span>
+          <span>正在加载演示环境…</span>
+        </div>
       </div>
     </div>
   </body>

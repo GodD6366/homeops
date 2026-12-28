@@ -223,11 +223,17 @@ root.render(
   </ThemeProvider>,
 );
 
-if (
-  'serviceWorker' in navigator &&
-  (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')
-) {
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+      .catch(() => {});
+    if (typeof caches !== 'undefined') {
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.filter((k) => k.startsWith('homeops-demo-')).map((k) => caches.delete(k))))
+        .catch(() => {});
+    }
   });
 }
